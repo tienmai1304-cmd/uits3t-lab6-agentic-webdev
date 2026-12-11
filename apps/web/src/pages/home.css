@@ -1,0 +1,94 @@
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: var(--space-6);
+  align-items: center;
+}
+.hero-copy p { max-width: 460px; margin-bottom: var(--space-5); }
+.hero-art { width: 100%; height: auto; }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; }
+}
+
+.stack-strip {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-7) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-weight: 500;
+  font-size: 1.15rem;
+  color: #6b6b6b;
+  filter: grayscale(1);
+}
+
+.ex-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-6);
+}
+.ex-card {
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-6);
+  background: var(--c-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.ex-card h3 { font-size: 1.15rem; line-height: 1.5; margin: 0; }
+.ex-card p { margin: 0; font-size: 0.95rem; flex: 1; }
+.ex-card--dark { background: var(--c-ink); color: #fff; }
+.ex-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-min);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.ex-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--c-ink);
+  color: var(--c-accent);
+}
+.ex-card--dark .ex-arrow { background: #fff; color: var(--c-ink); }
+
+.cta {
+  margin-top: var(--space-8);
+  background: var(--c-muted);
+  border-radius: var(--radius-l);
+  padding: var(--space-7);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-5);
+}
+.cta h2 { font-size: 1.6rem; }
+.cta p { max-width: 420px; }
+
+.hw-bar {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-7);
+  background: var(--c-ink);
+  color: #fff;
+  border-radius: var(--radius-l);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-6);
+}
+.hw-bar li { border-left: 1px solid #fff; padding-left: var(--space-5); }
+.hw-bar li:first-child { border-left: 0; padding-left: 0; }
+.hw-code { color: var(--c-accent); margin-bottom: var(--space-2); }
+.hw-soon { color: var(--c-accent); font-size: 0.8rem; margin: 0; }
