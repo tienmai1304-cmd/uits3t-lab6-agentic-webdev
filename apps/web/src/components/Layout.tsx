@@ -1,0 +1,47 @@
+import { NavLink, Outlet, Link } from 'react-router';
+import { Logo } from './Logo';
+
+const NAV = [
+  { to: '/exercises/0-1', label: 'Ex 0' },
+  { to: '/exercises/1-1', label: 'Ex 1' },
+  { to: '/exercises/2-1', label: 'Ex 2' },
+  { to: '/exercises/3-1', label: 'Ex 3' },
+] as const;
+
+export function Layout() {
+  return (
+    <div className="page">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <div className="frame">
+        <header className="site-header">
+          <Link to="/" aria-label="S3T Lab 6 home">
+            <Logo />
+          </Link>
+          <nav aria-label="Primary">
+            <ul className="nav-list">
+              {NAV.map((item) => (
+                <li key={item.to}>
+                  <NavLink to={item.to} className="nav-link">
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <a className="btn btn--ghost btn--small" href="https://github.com" rel="noreferrer" target="_blank">
+            View repo
+          </a>
+        </header>
+        <main id="main" tabIndex={-1}>
+          <Outlet />
+        </main>
+        <footer className="site-footer">
+          <Logo />
+          <p className="mono">UIT · S3T · Lab 6 — Generate with AI. Verify with Engineering.</p>
+        </footer>
+      </div>
+    </div>
+  );
+}
