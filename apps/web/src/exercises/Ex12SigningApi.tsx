@@ -1,3 +1,4 @@
+import { CodeBlock } from '../components/CodeBlock';
 import { useEffect, useState } from 'react';
 import { LegacyCompare } from '../components/LegacyCompare';
 import { getAuthClient, type AuthClient } from '../features/auth';
@@ -90,7 +91,7 @@ export default function Ex12SigningApi() {
                         {pass ? 'PASS' : 'CHECK'} · {String(r.status)}
                       </span>
                     </p>
-                    <pre>{r.body}</pre>
+                    <CodeBlock label="Response body">{r.body}</CodeBlock>
                   </div>
                 ) : null}
               </li>

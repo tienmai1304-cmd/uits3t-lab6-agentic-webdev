@@ -1,3 +1,4 @@
+import { CodeBlock } from '../components/CodeBlock';
 import { useId, useState } from 'react';
 import { auditWcagButtons, scanForLeaks } from '@lab6/mcp-audit-server/scanners';
 import { CLEAN, PLANTED } from './fixtures/plantedDefects';
@@ -84,7 +85,7 @@ export default function Ex21McpServer() {
                       isError: {String(result.body.isError)}
                     </span>
                   </p>
-                  <pre>{JSON.stringify({ jsonrpc: '2.0', id: 1, result: result.body }, null, 2)}</pre>
+                  <CodeBlock label="JSON-RPC result">{JSON.stringify({ jsonrpc: '2.0', id: 1, result: result.body }, null, 2)}</CodeBlock>
                 </>
               ) : (
                 <p className="muted">Pick a tool to see the JSON-RPC result frame.</p>
@@ -104,7 +105,7 @@ export default function Ex21McpServer() {
         <div className="grid-2">
           <div>
             <h3>.mcp.json (repo root)</h3>
-            <pre>{`{
+            <CodeBlock label=".mcp.json configuration">{`{
   "mcpServers": {
     "mcp-audit": {
       "command": "npx",
@@ -112,7 +113,7 @@ export default function Ex21McpServer() {
       "env": { "MCP_AUDIT_ROOT": "." }
     }
   }
-}`}</pre>
+}`}</CodeBlock>
           </div>
           <div>
             <h3>Transport rules</h3>
@@ -122,8 +123,8 @@ export default function Ex21McpServer() {
               <li>Expected failures return {'{ isError: true, content }'} instead of crashing</li>
               <li>Paths outside MCP_AUDIT_ROOT are refused</li>
             </ul>
-            <pre>{`npm run start -w @lab6/mcp-audit-server      # stdio
-npm run start:http -w @lab6/mcp-audit-server # HTTP`}</pre>
+            <CodeBlock label="Commands to start the server">{`npm run start -w @lab6/mcp-audit-server      # stdio
+npm run start:http -w @lab6/mcp-audit-server # HTTP`}</CodeBlock>
           </div>
         </div>
       </section>

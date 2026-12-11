@@ -1,3 +1,4 @@
+import { CodeBlock } from '../components/CodeBlock';
 import { useState } from 'react';
 import { LegacyCompare } from '../components/LegacyCompare';
 
@@ -85,7 +86,7 @@ export default function Ex22AgentLoop() {
                   <h3>
                     <span className="tag">tool-approval-request</span> {e.tool}
                   </h3>
-                  <pre>{e.diff}</pre>
+                  <CodeBlock label="Proposed patch diff">{e.diff}</CodeBlock>
                   {e.decided ? (
                     <p className="mono">Decision: {e.decided}</p>
                   ) : (
@@ -115,7 +116,7 @@ export default function Ex22AgentLoop() {
           <p>packages/qa-agent/src/qaAgent.ts and the browser QA servers.</p>
         </div>
         <div className="grid-2">
-          <pre>{`new ToolLoopAgent({
+          <CodeBlock label="ToolLoopAgent configuration">{`new ToolLoopAgent({
   model,
   instructions: QA_INSTRUCTIONS,
   tools: { scanSecrets, auditWcag, applyPatch },
@@ -125,15 +126,15 @@ export default function Ex22AgentLoop() {
     scanSecrets: 'not-applicable',
     auditWcag: 'not-applicable',
   },
-});`}</pre>
+});`}</CodeBlock>
           <div>
             <h3>Run it</h3>
-            <pre>{`# real model + interactive y/N approvals
+            <CodeBlock label="Commands to run the agent">{`# real model + interactive y/N approvals
 ANTHROPIC_API_KEY=… npm start -w @lab6/qa-agent -- apps/web/src
 
 # live a11y tree of the Sprint 1 feed via Playwright MCP
 npm run snapshot -w @lab6/qa-agent -- \\
-  http://localhost:5173/exercises/0-2`}</pre>
+  http://localhost:5173/exercises/0-2`}</CodeBlock>
             <p>
               Last run: <span className="badge badge--ok">11 buttons · 0 issues</span>
             </p>
