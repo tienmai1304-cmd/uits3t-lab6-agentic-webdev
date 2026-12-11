@@ -12,6 +12,7 @@
     "@fontsource/space-grotesk": "^5.3.1",
     "@fontsource/space-mono": "^5.3.1",
     "firebase": "^13.5.0",
+    "pusher-js": "^8.6.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router": "^7.18.0",
