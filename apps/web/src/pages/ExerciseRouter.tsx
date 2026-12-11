@@ -10,6 +10,7 @@ const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   '0-2': lazy(() => import('../exercises/Ex02FeedHygiene')),
   '1-1': lazy(() => import('../exercises/Ex11PresignedStorage')),
   '1-2': lazy(() => import('../exercises/Ex12SigningApi')),
+  '2-1': lazy(() => import('../exercises/Ex21McpServer')),
 };
 
 export default function ExerciseRouter() {

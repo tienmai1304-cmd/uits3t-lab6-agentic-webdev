@@ -102,3 +102,10 @@
 }
 .badge--ok { color: var(--c-ok); }
 .badge--bad { color: var(--c-danger); }
+
+.plain-list { list-style: none; padding: 0; margin: 0; }
+.mcp-play { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: start; }
+@media (max-width: 860px) { .mcp-play { grid-template-columns: 1fr; } }
+.mcp-play textarea { font-size: 0.8rem; line-height: 1.5; }
+.mcp-play pre { font-size: 0.72rem; max-height: 420px; }
+.mcp-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0; }
