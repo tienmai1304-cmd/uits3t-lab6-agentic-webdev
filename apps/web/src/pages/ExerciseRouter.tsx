@@ -7,6 +7,7 @@ import { NotFoundPage } from './NotFoundPage';
 /** Each exercise is code-split into its own chunk. */
 const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   '0-1': lazy(() => import('../exercises/Ex01AuthHygiene')),
+  '0-2': lazy(() => import('../exercises/Ex02FeedHygiene')),
 };
 
 export default function ExerciseRouter() {

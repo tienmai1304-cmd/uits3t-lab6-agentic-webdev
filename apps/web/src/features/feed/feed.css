@@ -1,0 +1,68 @@
+.stories {
+  list-style: none;
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+  padding: var(--space-2) var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-6);
+  scroll-snap-type: x mandatory;
+}
+.story {
+  flex: 0 0 160px;
+  scroll-snap-align: start;
+  border: 1px solid var(--c-ink);
+  border-radius: var(--radius-m);
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+  background: #fff;
+}
+.story-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c-accent);
+  border: 2px solid var(--c-ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+.story-player { font-weight: 500; }
+.story-headline { font-size: 0.8rem; color: var(--c-ink-soft); }
+
+.feed-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-6); align-items: start; }
+@media (max-width: 860px) { .feed-layout { grid-template-columns: 1fr; } }
+.feed-side { display: grid; gap: var(--space-5); position: sticky; top: var(--space-4); }
+
+.post-stream { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); }
+.post-card {
+  border: 1px solid var(--c-ink);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5);
+  background: #fff;
+}
+.post-card img { width: 100%; height: auto; border-radius: var(--radius-m); display: block; margin-bottom: var(--space-3); }
+.post-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.post-head h3 { margin: 0 0 var(--space-3); }
+.post-head time { font-family: var(--font-mono); font-size: 0.75rem; color: var(--c-ink-soft); }
+.post-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.post-action {
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--c-ink);
+  border-radius: 999px;
+  background: #fff;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+.post-action[aria-pressed='true'] { background: var(--c-accent); }
+
+.upload-form h3, .sim h3 { margin-bottom: var(--space-4); }
+.sim-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.sim-ghost { color: #fff; border-color: #fff; }
+.sim-stats { color: var(--c-accent); margin: var(--space-4) 0 var(--space-2); font-size: 0.8rem; }
+.sim-log { list-style: none; padding: 0; margin: 0; font-size: 0.75rem; color: #cfcfcf; display: grid; gap: var(--space-1); }
