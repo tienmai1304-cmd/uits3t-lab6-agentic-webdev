@@ -38,7 +38,7 @@
   margin-bottom: var(--space-4);
 }
 .upload-bar::-webkit-progress-bar { background: var(--c-muted); }
-.upload-bar::-webkit-progress-value { background: var(--c-accent); transition: width 0.2s ease; }
+.upload-bar::-webkit-progress-value { background: var(--c-accent); }
 .upload-bar::-moz-progress-bar { background: var(--c-accent); }
 .upload-result { word-break: break-all; font-size: 0.85rem; }
 .upload-actions { display: flex; gap: var(--space-3); }
