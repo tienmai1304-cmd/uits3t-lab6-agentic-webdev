@@ -1,0 +1,34 @@
+/* Design tokens — black / white / lime, inspired by the reference agency template */
+:root {
+  --c-bg: #e9e9e9;
+  --c-surface: #ffffff;
+  --c-ink: #191a23;
+  --c-ink-soft: #3d3f4a;
+  --c-muted: #f3f3f3;
+  --c-line: #191a23;
+  --c-accent: #b9ff66;
+  --c-accent-ink: #191a23;
+  --c-danger: #c62828;
+  --c-ok: #2e7d32;
+
+  --font-sans: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 28px;
+  --shadow-card: 0 5px 0 var(--c-line);
+  --focus-ring: 0 0 0 3px var(--c-surface), 0 0 0 6px var(--c-ink);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  --page-max: 1120px;
+  --tap-min: 44px;
+}
