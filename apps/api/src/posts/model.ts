@@ -1,0 +1,24 @@
+import { model, models, Schema, type InferSchemaType, type Model } from 'mongoose';
+
+/**
+ * Mongoose Post schema: async/await only (no error-first callbacks),
+ * timestamps for createdAt/updatedAt, and indexes that match the feed query
+ * `.find().sort({ createdAt: -1 })` and per-author lookups.
+ */
+const PostSchema = new Schema(
+  {
+    authorUid: { type: String, required: true, index: true },
+    username: { type: String, required: true, trim: true, maxlength: 40 },
+    caption: { type: String, required: true, trim: true, maxlength: 280 },
+    mediaUrl: { type: String, required: true },
+  },
+  { timestamps: true },
+);
+
+PostSchema.index({ createdAt: -1 });
+PostSchema.index({ authorUid: 1, createdAt: -1 });
+
+export type PostDoc = InferSchemaType<typeof PostSchema> & { _id: unknown };
+
+export const PostModel: Model<InferSchemaType<typeof PostSchema>> =
+  (models.Post as Model<InferSchemaType<typeof PostSchema>> | undefined) ?? model('Post', PostSchema);
