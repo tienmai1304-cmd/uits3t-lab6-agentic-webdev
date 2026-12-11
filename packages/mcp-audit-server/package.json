@@ -1,0 +1,26 @@
+{
+  "name": "@lab6/mcp-audit-server",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Custom MCP server (v2 SDK) with web-dev audit tools: check_env_leaks, audit_wcag_buttons",
+  "bin": {
+    "mcp-audit-server": "./src/index.ts"
+  },
+  "exports": {
+    ".": "./src/server.ts",
+    "./scanners": "./src/scanners/index.ts"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "start:http": "tsx src/http.ts",
+    "inspect": "npx @modelcontextprotocol/inspector tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3"
+  }
+}
