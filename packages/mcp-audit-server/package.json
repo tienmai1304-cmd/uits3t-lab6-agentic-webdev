@@ -9,7 +9,8 @@
   },
   "exports": {
     ".": "./src/server.ts",
-    "./scanners": "./src/scanners/index.ts"
+    "./scanners": "./src/scanners/index.ts",
+    "./package.json": "./package.json"
   },
   "scripts": {
     "start": "tsx src/index.ts",
