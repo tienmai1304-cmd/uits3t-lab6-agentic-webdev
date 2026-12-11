@@ -1,0 +1,16 @@
+{
+  "name": "uits3t-lab6-agentic-webdev",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "npm run dev -w @lab6/web",
+    "dev:api": "npm run dev -w @lab6/api",
+    "build": "npm run build -w @lab6/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "engines": { "node": ">=20" }
+}
