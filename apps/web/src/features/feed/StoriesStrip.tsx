@@ -15,12 +15,12 @@ function StoryChip({ story }: StoryProps) {
 /** Horizontally scrolling, keyboard-reachable list of player incident logs. */
 export function StoriesStrip({ stories }: { stories: readonly Story[] }) {
   return (
-    <section aria-label="Incident stories">
-      <ul className="stories" tabIndex={0} aria-label="Stories, scroll horizontally">
+    <div role="region" aria-label="Incident stories, scroll horizontally" tabIndex={0} className="stories-scroll">
+      <ul className="stories">
         {stories.map((s) => (
           <StoryChip key={s._id} story={s} />
         ))}
       </ul>
-    </section>
+    </div>
   );
 }

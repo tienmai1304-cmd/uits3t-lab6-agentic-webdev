@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SEED_POSTS } from './seed';
 import { EvidencePostCard } from './EvidencePostCard';
 import { PostStream } from './PostStream';
@@ -18,12 +18,10 @@ describe('EvidencePostCard', () => {
   });
 
   it('renders the stream without React key warnings', () => {
-    const errors: unknown[] = [];
-    const orig = console.error;
-    console.error = (...a: unknown[]) => errors.push(a);
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     render(<PostStream posts={SEED_POSTS} />);
-    console.error = orig;
-    expect(errors).toHaveLength(0);
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
     expect(screen.getAllByRole('article')).toHaveLength(SEED_POSTS.length);
   });
 });
