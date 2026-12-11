@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "mcp-audit": {
+      "command": "npx",
+      "args": ["tsx", "packages/mcp-audit-server/src/index.ts"],
+      "env": { "MCP_AUDIT_ROOT": "." }
+    }
+  }
+}
