@@ -1,4 +1,4 @@
-import { model, models, Schema, type InferSchemaType, type Model } from 'mongoose';
+import mongoose, { Schema, type InferSchemaType, type Model } from 'mongoose';
 
 /**
  * Mongoose Post schema: async/await only (no error-first callbacks),
@@ -20,5 +20,8 @@ PostSchema.index({ authorUid: 1, createdAt: -1 });
 
 export type PostDoc = InferSchemaType<typeof PostSchema> & { _id: unknown };
 
-export const PostModel: Model<InferSchemaType<typeof PostSchema>> =
-  (models.Post as Model<InferSchemaType<typeof PostSchema>> | undefined) ?? model('Post', PostSchema);
+type PostShape = InferSchemaType<typeof PostSchema>;
+
+// `models` is not a named ESM export of mongoose; reach it via the default export.
+export const PostModel: Model<PostShape> =
+  (mongoose.models.Post as Model<PostShape> | undefined) ?? mongoose.model<PostShape>('Post', PostSchema);
