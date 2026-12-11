@@ -19,7 +19,7 @@ export type SignRequest = z.infer<typeof SignRequestSchema>;
  * Object key is generated server-side from the verified uid; the client never
  * chooses a path, so it cannot overwrite someone else's object.
  */
-export function buildObjectKey(uid: string, mimeType: AllowedMime, now = Date.now(), rand = crypto.randomUUID()): string {
+export function buildObjectKey(uid: string, mimeType: AllowedMime, now = Date.now(), rand: string = crypto.randomUUID()): string {
   const safeUid = uid.replace(/[^a-zA-Z0-9_-]/g, '');
   return `evidence/${safeUid}/${now}-${rand}.${EXT[mimeType]}`;
 }
