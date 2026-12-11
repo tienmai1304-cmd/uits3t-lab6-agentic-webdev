@@ -1,16 +1,28 @@
+import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react';
 import { useParams } from 'react-router';
 import { findExercise } from '../data/exercises';
 import { ExerciseShell } from '../components/ExerciseShell';
 import { NotFoundPage } from './NotFoundPage';
 
-/** Maps /exercises/:slug to the matching exercise page. */
+/** Each exercise is code-split into its own chunk. */
+const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
+  '0-1': lazy(() => import('../exercises/Ex01AuthHygiene')),
+};
+
 export default function ExerciseRouter() {
   const { slug } = useParams();
   const meta = findExercise(slug);
   if (!meta) return <NotFoundPage />;
+  const Page = PAGES[meta.slug];
   return (
     <ExerciseShell meta={meta}>
-      <p className="muted">Implementation in progress.</p>
+      {Page ? (
+        <Suspense fallback={<p className="mono">Loading…</p>}>
+          <Page />
+        </Suspense>
+      ) : (
+        <p className="muted">Implementation in progress.</p>
+      )}
     </ExerciseShell>
   );
 }

@@ -62,3 +62,7 @@ main { padding: var(--space-7) 0; outline: none; }
 .exercise-summary { font-size: 1.1rem; }
 .exercise section { margin-bottom: var(--space-7); }
 .exercise-pager { display: flex; justify-content: space-between; margin-top: var(--space-8); }
+
+.auth-panel { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+.auth-panel p { margin: 0; font-size: 1.1rem; }
+.auth-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
