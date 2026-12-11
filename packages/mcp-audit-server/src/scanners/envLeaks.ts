@@ -33,7 +33,7 @@ const RULES: { kind: LeakKind; re: RegExp }[] = [
   { kind: 'heroku-url', re: /https?:\/\/[a-z0-9-]+\.herokuapp\.com/i },
   {
     kind: 'generic-secret-assignment',
-    re: /\b(secret|api[_-]?secret|secret[_-]?access[_-]?key|password|private[_-]?key)\b["']?\s*[:=]\s*["'][^"'\s]{8,}["']/i,
+    re: /(?<![\w-])(secret|api[_-]?secret|secret[_-]?access[_-]?key|password|private[_-]?key)\b["']?\s*[:=]\s*["'][^"'\s]{8,}["']/i,
   },
   { kind: 'secret-in-client-env', re: /\bVITE_[A-Z0-9_]*(SECRET|PRIVATE|PASSWORD)[A-Z0-9_]*\s*=\s*\S+/ },
 ];

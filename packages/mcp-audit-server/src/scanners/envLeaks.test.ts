@@ -25,6 +25,11 @@ describe('scanForLeaks', () => {
     expect(scanForLeaks(files, '.env\n')).toEqual([]);
   });
 
+  it('does not flag autocomplete tokens like new-password (regression)', () => {
+    const code = "autoComplete: mode === 'register' ? 'new-password' : 'current-password',";
+    expect(scanForLeaks([{ path: 'AuthForm.tsx', content: code }], '.env')).toEqual([]);
+  });
+
   it('returns nothing for clean code', () => {
     expect(scanForLeaks([{ path: 'x.ts', content: 'const key = import.meta.env.VITE_PUSHER_KEY;' }], '.env')).toEqual([]);
   });
