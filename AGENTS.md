@@ -1,0 +1,54 @@
+# AGENTS.md — UIT S3T Lab 6 (Linux Foundation AAIF format)
+
+Instructions for AI coding agents (Claude Code, Codex, Copilot, Gemini CLI, Cursor) working in this repo.
+A closer `AGENTS.md` inside a sub-package overrides this file for that package.
+
+## Project map
+- `apps/web` — React 19 (`createRoot`) + TypeScript strict + Zod v4 + React Router 7 (Vite). One route per exercise: `/exercises/:slug`.
+- `apps/api` — Express 5 + Mongoose + Multer 2.5 + R2/S3 presigner. See `apps/api/AGENTS.md`.
+- `packages/mcp-audit-server` — MCP server (`@modelcontextprotocol/server` v2). See its `AGENTS.md`.
+- `packages/qa-agent` — AI SDK 7 `ToolLoopAgent` + Playwright MCP.
+- `tests/e2e` — Playwright + axe suites.
+
+## Setup
+```bash
+npm ci
+npm run dev        # web  → http://localhost:5173
+npm run dev:api    # api  → http://127.0.0.1:4000 (no keys needed: demo auth, in-memory DB, dev bucket)
+```
+Env templates: `apps/web/.env.example`, `apps/api/.env.example`. Never create or commit a real `.env`.
+
+## Mandatory verification pipeline (run before every commit/PR)
+1. `npm run typecheck` — `tsc --noEmit` in every workspace, 0 errors
+2. `npm run lint` — ESLint incl. jsx-a11y and forbidden legacy imports
+3. `npm run audit:secrets` — 0 findings
+4. `npm test` — Vitest (web jsdom + node projects)
+5. `npx playwright test` — E2E + axe WCAG 2.2 AA (set `PW_CHANNEL=chrome` to reuse local Chrome)
+
+A bug fix starts with a failing test that reproduces the bug, committed before or with the fix.
+
+## Approved stack
+React 19, TypeScript strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), Zod v4, React Router 7,
+Express 5, Mongoose ≥ 9.13 (8.x pins a vulnerable mongodb driver), Multer ≥ 2.3, Firebase modular SDK,
+pusher-js, `@aws-sdk/s3-request-presigner`, `@modelcontextprotocol/server` v2, `ai` 7 `ToolLoopAgent`, Vitest, Playwright.
+
+## Strictly forbidden
+- `gridfs-stream`, `multer-gridfs-storage` or any binary storage in MongoDB
+- `ReactDOM.render` / `hydrate`, Create React App, MUI v4 `makeStyles`
+- Firebase v8 namespaced SDK (`import firebase from 'firebase'`)
+- Node-only `form-data` in browser code; manual multipart `Content-Type` headers
+- `*.herokuapp.com` URLs, hardcoded secrets, secrets in `VITE_*` variables, committed `.env` files
+- MCP v1 `server.tool(...)`, `SSEServerTransport`, `console.log` in an MCP stdio server
+- `maxSteps` agents or any agent loop without `stopWhen`; mutating agent tools without `toolApproval: 'user-approval'`
+- Clickable `<div>`/`<span>`; buttons without accessible names; list items keyed by array index
+
+## Code style
+- Validate every network/agent boundary with Zod (`safeParse` on untrusted input).
+- Express 5: async handlers throw; `errorHandler` maps errors. No try/catch boilerplate in routes.
+- Accessibility: native `<button>`, `<dialog>`, `<label htmlFor={useId()}>`, `aria-pressed` for toggles, 44px targets.
+- Effects that subscribe (auth, Pusher) depend only on what they subscribe to and always return a cleanup.
+
+## Commits & PRs
+- Atomic commits, Conventional Commit prefix with exercise scope: `feat(ex1.2): …`, `test(ex2.1): …`, `fix(ex3.1): …`.
+- One logical change per commit; tests in the same or the next commit.
+- PR description lists: what changed, how it was verified (commands + results), and any AI failure logged in `AI_FAILURE_AUDIT.md`.
