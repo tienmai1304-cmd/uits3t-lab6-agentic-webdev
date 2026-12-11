@@ -30,7 +30,7 @@ export function Layout() {
               ))}
             </ul>
           </nav>
-          <a className="btn btn--ghost btn--small" href="https://github.com" rel="noreferrer" target="_blank">
+          <a className="btn btn--ghost btn--small" href="https://github.com/tienmai1304-cmd/uits3t-lab6-agentic-webdev" rel="noreferrer" target="_blank">
             View repo
           </a>
         </header>
