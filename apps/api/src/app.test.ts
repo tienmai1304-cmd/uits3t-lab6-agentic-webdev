@@ -1,20 +1,6 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from './app.js';
-import { demoVerifier } from './auth/verifier.js';
-import { createLocalBucket } from './media/localBucket.js';
-import { createMemoryRepository } from './posts/repository.js';
-
-export function testApp() {
-  const bucket = createLocalBucket({ publicBaseUrl: 'http://127.0.0.1:4000' });
-  return createApp({
-    verify: demoVerifier,
-    storage: bucket.driver,
-    posts: createMemoryRepository(),
-    corsOrigins: ['http://localhost:5173'],
-    devRouter: bucket.router,
-  });
-}
+import { testApp } from './test/testApp.js';
 
 describe('api app', () => {
   it('responds to health checks with storage and db kinds', async () => {
