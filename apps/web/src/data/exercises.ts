@@ -33,7 +33,7 @@ export const EXERCISES: readonly ExerciseMeta[] = [
     slug: '1-2',
     code: '1.2',
     title: 'Express 5 Signing API & Multer Security',
-    summary: 'Bearer guard, Zod limits, magic-byte sniffing, Mongoose 8 Post schema with indexes.',
+    summary: 'Bearer guard, Zod limits, magic-byte sniffing, Mongoose Post schema with indexes.',
     sprint: 'Sprint 2',
   },
   {
