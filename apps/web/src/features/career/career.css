@@ -18,3 +18,5 @@
 .self-score meter { flex: 1; min-width: 160px; height: 14px; }
 
 details summary { cursor: pointer; font-family: var(--font-mono); font-size: 0.85rem; min-height: var(--tap-min); display: flex; align-items: center; }
+.challenge-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+@media (max-width: 760px) { .challenge-grid { grid-template-columns: 1fr; } }
