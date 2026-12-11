@@ -48,25 +48,6 @@
 .ex-card h3 { font-size: 1.15rem; line-height: 1.5; margin: 0; }
 .ex-card p { margin: 0; font-size: 0.95rem; flex: 1; }
 .ex-card--dark { background: var(--c-ink); color: #fff; }
-.ex-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--tap-min);
-  text-decoration: none;
-  font-size: 0.9rem;
-}
-.ex-arrow {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--c-ink);
-  color: var(--c-accent);
-}
-.ex-card--dark .ex-arrow { background: #fff; color: var(--c-ink); }
-
 .cta {
   margin-top: var(--space-8);
   background: var(--c-muted);

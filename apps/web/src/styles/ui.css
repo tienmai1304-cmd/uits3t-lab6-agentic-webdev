@@ -151,3 +151,24 @@
 }
 .flow-step p { font-size: 0.92rem; margin: 0; }
 
+
+/* Arrow link used on home cards and career evidence links */
+.ex-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-min);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.ex-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--c-ink);
+  color: var(--c-accent);
+}
+.ex-card--dark .ex-arrow, .card--dark .ex-arrow { background: #fff; color: var(--c-ink); }
+
