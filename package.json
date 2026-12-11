@@ -2,7 +2,10 @@
   "name": "uits3t-lab6-agentic-webdev",
   "private": true,
   "type": "module",
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "npm run dev -w @lab6/web",
     "dev:api": "npm run dev -w @lab6/api",
@@ -12,5 +15,15 @@
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "jsdom": "^31.2.0",
+    "vitest": "^5.1.2"
+  }
 }
