@@ -1,24 +1,6 @@
 import { useId, useState } from 'react';
 import { auditWcagButtons, scanForLeaks } from '@lab6/mcp-audit-server/scanners';
-
-const PLANTED = `const storage = { secretAccessKey: 'r2-plantedSecretValue-0123456789' };
-const API = 'https://lab6-api.herokuapp.com';
-
-export function LegacyPost() {
-  return (
-    <div className="post__option" onClick={() => like()}>
-      <p>Like</p>
-    </div>
-  );
-}`;
-
-const CLEAN = `export function Post({ liked, toggle }: Props) {
-  return (
-    <button type="button" aria-pressed={liked} aria-label="Like post" onClick={toggle}>
-      Like
-    </button>
-  );
-}`;
+import { CLEAN, PLANTED } from './fixtures/plantedDefects';
 
 type Tool = 'check_env_leaks' | 'audit_wcag_buttons';
 
