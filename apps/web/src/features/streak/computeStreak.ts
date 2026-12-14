@@ -10,6 +10,8 @@ export interface Streak {
   longest: number;
   /** Results of the last five played matches, oldest first. */
   form: Outcome[];
+  /** Same five with their match ids (stable React keys). */
+  recent: { id: string; outcome: Outcome }[];
   /** Id of the first defeat of the current streak, or null when not on a losing run. */
   currentSince: string | null;
   played: number;
@@ -54,5 +56,6 @@ export function computeStreak(matches: readonly Match[], club: string = CLUB): S
       since = null;
     }
   }
-  return { current: run, longest, form: results.slice(-5).map((r) => r.o), currentSince: since, played: results.length };
+  const recent = results.slice(-5).map((r) => ({ id: r.id, outcome: r.o }));
+  return { current: run, longest, form: recent.map((r) => r.outcome), recent, currentSince: since, played: results.length };
 }

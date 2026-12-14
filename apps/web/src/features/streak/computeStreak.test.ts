@@ -17,7 +17,7 @@ function m(day: number, r: string, opts: { away?: boolean; status?: Match['statu
 
 describe('computeStreak edge cases', () => {
   it('empty season → no streak', () => {
-    expect(computeStreak([], US)).toEqual({ current: 0, longest: 0, form: [], currentSince: null, played: 0 });
+    expect(computeStreak([], US)).toEqual({ current: 0, longest: 0, form: [], recent: [], currentSince: null, played: 0 });
   });
 
   it('all wins → 0 / 0', () => {
