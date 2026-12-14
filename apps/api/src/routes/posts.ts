@@ -2,16 +2,21 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth } from '../auth/requireAuth.js';
 import type { TokenVerifier } from '../auth/verifier.js';
+import { decodeCursor } from '../posts/cursor.js';
 import { CreatePostSchema, type PostRepository } from '../posts/repository.js';
 
-const ListQuery = z.object({ limit: z.coerce.number().int().min(1).max(50).default(20) });
+const ListQuery = z.object({
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+  cursor: z.string().min(1).max(256).optional(),
+});
 
 export function postsRouter(verify: TokenVerifier, repo: PostRepository): Router {
   const router = Router();
 
+  // Keyset pagination: newest first, 20 per page, ?cursor= from the previous page's nextCursor.
   router.get('/', async (req, res) => {
-    const { limit } = ListQuery.parse(req.query);
-    res.json(await repo.latest(limit));
+    const { limit, cursor } = ListQuery.parse(req.query);
+    res.json(await repo.list({ limit, cursor: cursor ? decodeCursor(cursor) : undefined }));
   });
 
   // Only JSON metadata arrives here: the binary already lives in object storage.

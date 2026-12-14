@@ -16,6 +16,8 @@ const PostSchema = new Schema(
 );
 
 PostSchema.index({ createdAt: -1 });
+// Keyset pagination sorts by { createdAt: -1, _id: -1 } (see posts/cursor.ts).
+PostSchema.index({ createdAt: -1, _id: -1 });
 PostSchema.index({ authorUid: 1, createdAt: -1 });
 
 export type PostDoc = InferSchemaType<typeof PostSchema> & { _id: unknown };

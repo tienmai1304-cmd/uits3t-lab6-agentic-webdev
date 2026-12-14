@@ -1,4 +1,7 @@
+import mongoose from 'mongoose';
 import { z } from 'zod';
+import { HttpError } from '../http/errors.js';
+import { compareFeedOrder, encodeCursor, isAfterCursor, type FeedCursor } from './cursor.js';
 import { PostModel } from './model.js';
 
 export interface PostDTO {
@@ -10,6 +13,12 @@ export interface PostDTO {
   createdAt: string;
 }
 
+export interface PostPage {
+  items: PostDTO[];
+  /** Pass back as ?cursor= to get the next page; null on the last page. */
+  nextCursor: string | null;
+}
+
 export const CreatePostSchema = z.object({
   username: z.string().trim().min(1).max(40),
   caption: z.string().trim().min(1).max(280),
@@ -17,18 +26,37 @@ export const CreatePostSchema = z.object({
 });
 export type CreatePostInput = z.infer<typeof CreatePostSchema>;
 
+export interface ListOptions {
+  limit: number;
+  cursor?: FeedCursor | undefined;
+}
+
 export interface PostRepository {
   readonly kind: 'mongo' | 'memory';
-  latest(limit: number): Promise<PostDTO[]>;
+  list(options: ListOptions): Promise<PostPage>;
   create(authorUid: string, input: CreatePostInput): Promise<PostDTO>;
+}
+
+/** Fetch limit + 1 rows: the extra row only tells us whether a next page exists. */
+function toPage(rows: PostDTO[], limit: number): PostPage {
+  const items = rows.slice(0, limit);
+  const last = items[items.length - 1];
+  return { items, nextCursor: rows.length > limit && last ? encodeCursor(last) : null };
 }
 
 export function createMongoRepository(): PostRepository {
   return {
     kind: 'mongo',
-    async latest(limit) {
-      const docs = await PostModel.find().sort({ createdAt: -1 }).limit(limit).lean();
-      return docs.map((d) => ({
+    async list({ limit, cursor }) {
+      let filter = {};
+      if (cursor) {
+        if (!mongoose.isValidObjectId(cursor.id)) throw new HttpError(400, 'Invalid cursor');
+        const t = new Date(cursor.t);
+        const id = new mongoose.Types.ObjectId(cursor.id);
+        filter = { $or: [{ createdAt: { $lt: t } }, { createdAt: t, _id: { $lt: id } }] };
+      }
+      const docs = await PostModel.find(filter).sort({ createdAt: -1, _id: -1 }).limit(limit + 1).lean();
+      const rows = docs.map((d) => ({
         _id: String(d._id),
         authorUid: d.authorUid,
         username: d.username,
@@ -36,6 +64,7 @@ export function createMongoRepository(): PostRepository {
         mediaUrl: d.mediaUrl,
         createdAt: new Date(d.createdAt).toISOString(),
       }));
+      return toPage(rows, limit);
     },
     async create(authorUid, input) {
       const doc = await PostModel.create({ ...input, authorUid });
@@ -49,17 +78,20 @@ export function createMongoRepository(): PostRepository {
   };
 }
 
-/** Used when MONGODB_URI is not set (lab demo, unit tests). */
-export function createMemoryRepository(): PostRepository {
+/** Used when MONGODB_URI is not set (lab demo, unit tests). Same ordering and cursor rules as Mongo. */
+export function createMemoryRepository(options: { now?: () => Date } = {}): PostRepository {
+  const now = options.now ?? (() => new Date());
   const items: PostDTO[] = [];
   return {
     kind: 'memory',
-    async latest(limit) {
-      return items.slice(0, limit);
+    async list({ limit, cursor }) {
+      const sorted = [...items].sort(compareFeedOrder);
+      const rows = cursor ? sorted.filter((p) => isAfterCursor(p, cursor)) : sorted;
+      return toPage(rows.slice(0, limit + 1), limit);
     },
     async create(authorUid, input) {
-      const post: PostDTO = { _id: crypto.randomUUID(), authorUid, ...input, createdAt: new Date().toISOString() };
-      items.unshift(post);
+      const post: PostDTO = { _id: crypto.randomUUID(), authorUid, ...input, createdAt: now().toISOString() };
+      items.push(post);
       return post;
     },
   };
