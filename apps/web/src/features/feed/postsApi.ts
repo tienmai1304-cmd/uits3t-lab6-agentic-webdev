@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PostSchema, type Post } from '../../types/post';
+import { PostSchema, type Post, type Reaction } from '../../types/post';
 
 /** Contract of GET /api/v2/posts (keyset pagination). */
 export const PostPageSchema = z.object({
@@ -34,6 +34,20 @@ export async function fetchPost(id: string, signal?: AbortSignal): Promise<Post 
   const res = await fetch(`/api/v2/posts/${encodeURIComponent(id)}`, signal ? { signal } : {});
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Loading the post failed (HTTP ${res.status})`);
+  const parsed = PostSchema.safeParse(await res.json());
+  if (!parsed.success) throw new Error('The post response did not match the Post contract');
+  return parsed.data;
+}
+
+/** PATCH /api/v2/posts/:id/{like|verify} with an absolute value (idempotent); returns the Zod-parsed post. */
+export async function setReaction(token: string, id: string, reaction: Reaction, on: boolean): Promise<Post> {
+  const body = reaction === 'like' ? { liked: on } : { verified: on };
+  const res = await fetch(`/api/v2/posts/${encodeURIComponent(id)}/${reaction}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`Saving your ${reaction === 'like' ? 'like' : 'verification'} failed (HTTP ${res.status})`);
   const parsed = PostSchema.safeParse(await res.json());
   if (!parsed.success) throw new Error('The post response did not match the Post contract');
   return parsed.data;

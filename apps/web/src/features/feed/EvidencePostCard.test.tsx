@@ -12,9 +12,24 @@ describe('EvidencePostCard', () => {
     const verify = screen.getByRole('button', { name: 'Verify evidence' });
     expect(verify).toHaveAttribute('aria-pressed', 'false');
     await user.click(verify);
-    expect(screen.getByRole('button', { name: 'Remove verification' })).toHaveAttribute('aria-pressed', 'true');
+    // Constant name, state only through aria-pressed.
+    expect(screen.getByRole('button', { name: 'Verify evidence' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Like post' })).toBeInTheDocument();
     expect(screen.getByRole('img')).toHaveAccessibleName(SEED_POSTS[0]!.caption);
+  });
+
+  it('controlled reactions: pressed state and counts come from props, clicks go to onToggle', async () => {
+    const user = userEvent.setup();
+    const onToggle = vi.fn();
+    render(
+      <EvidencePostCard post={SEED_POSTS[0]!} reactions={{ liked: true, verified: false, likeCount: 3, verifyCount: 1, onToggle }} />,
+    );
+    expect(screen.getByRole('button', { name: 'Like post' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('3 likes · 1 verification')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Verify evidence' }));
+    expect(onToggle).toHaveBeenCalledWith('verify');
+    // Controlled: no local flip until the parent re-renders.
+    expect(screen.getByRole('button', { name: 'Verify evidence' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('renders the stream without React key warnings', () => {

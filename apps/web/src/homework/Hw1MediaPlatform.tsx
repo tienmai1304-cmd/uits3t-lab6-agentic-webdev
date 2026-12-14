@@ -1,8 +1,11 @@
+import { useCallback } from 'react';
 import { Route, Routes } from 'react-router';
 import type { AuthUser } from '../features/auth';
 import { SignInGate, type SignedInSession } from '../features/auth/SignInGate';
 import { useAuthSession } from '../features/auth/useAuthSession';
+import type { CardReactions } from '../features/feed/EvidencePostCard';
 import { FailedUploadsBanner } from '../features/feed/FailedUploadsBanner';
+import { hasReacted } from '../features/feed/feedReducer';
 import { PostComposer } from '../features/feed/PostComposer';
 import { PostLightbox } from '../features/feed/PostLightbox';
 import { PostStream } from '../features/feed/PostStream';
@@ -11,9 +14,11 @@ import { StoriesStrip } from '../features/feed/StoriesStrip';
 import { useOptimisticPublish, type Publish } from '../features/feed/useOptimisticPublish';
 import { usePosts } from '../features/feed/usePosts';
 import { useRealtimePosts } from '../features/feed/usePusherDelta';
+import { useReactions } from '../features/feed/useReactions';
 import { realtimeMode } from '../features/realtime';
 import { demoBus } from '../features/realtime/demoRealtime';
 import { publishPost } from '../features/media/publishPost';
+import type { Post } from '../types/post';
 import '../features/feed/feed.css';
 import '../features/media/media.css';
 
@@ -43,6 +48,15 @@ function Feed({ client, user }: SignedInSession) {
     return post;
   };
   const { submit, retry, dismiss } = useOptimisticPublish(dispatch, publish, { uid: user.uid, username: handleOf(user) });
+  const getToken = useCallback(() => client.getIdToken(), [client]);
+  const reactions = useReactions(dispatch, getToken, user.uid);
+  const reactionsFor = (post: Post): CardReactions => ({
+    liked: hasReacted(post, 'like', user.uid),
+    verified: hasReacted(post, 'verify', user.uid),
+    likeCount: post.likedBy?.length ?? 0,
+    verifyCount: post.verifiedBy?.length ?? 0,
+    onToggle: (reaction) => void reactions.toggle(post, reaction),
+  });
 
   return (
     <div className="hw1-feed">
@@ -50,7 +64,17 @@ function Feed({ client, user }: SignedInSession) {
       <div className="feed-layout">
         <div className="hw1-stream">
           <FailedUploadsBanner failed={view.failed} onRetry={retry} onDismiss={dismiss} />
-          {phase === 'loading' ? <p className="mono muted">Loading feed…</p> : <PostStream posts={view.posts} pending={view.pending} detailHref={(p) => `${BASE}/post/${p._id}`} />}
+          {reactions.error ? (
+            <p role="alert" className="field-error">
+              {reactions.error}
+            </p>
+          ) : null}
+          {phase === 'loading' ? <p className="mono muted">Loading feed…</p> : <PostStream
+              posts={view.posts}
+              pending={view.pending}
+              detailHref={(p) => `${BASE}/post/${p._id}`}
+              reactionsFor={reactionsFor}
+            />}
           {error ? (
             <p role="alert" className="field-error">
               {error}

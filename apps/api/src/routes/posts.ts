@@ -13,6 +13,8 @@ const ListQuery = z.object({
 });
 
 const IdParam = z.object({ id: z.string().min(1).max(64) });
+const VerifyBody = z.object({ verified: z.boolean() }).strict();
+const LikeBody = z.object({ liked: z.boolean() }).strict();
 
 export function postsRouter(verify: TokenVerifier, repo: PostRepository, realtime: RealtimePublisher): Router {
   const router = Router();
@@ -37,6 +39,23 @@ export function postsRouter(verify: TokenVerifier, repo: PostRepository, realtim
     // Delta sync: subscribers prepend this one document instead of refetching /posts.
     await publishSafely(realtime, POSTS_CHANNEL, POST_CREATED, post);
     res.status(201).json(post);
+  });
+
+  // Absolute values instead of "toggle" make retries and double clicks idempotent.
+  router.patch('/:id/verify', requireAuth(verify), async (req, res) => {
+    const { id } = IdParam.parse(req.params);
+    const { verified } = VerifyBody.parse(req.body);
+    const post = await repo.setReaction(id, 'verify', req.user!.uid, verified);
+    if (!post) throw new HttpError(404, 'Post not found');
+    res.json(post);
+  });
+
+  router.patch('/:id/like', requireAuth(verify), async (req, res) => {
+    const { id } = IdParam.parse(req.params);
+    const { liked } = LikeBody.parse(req.body);
+    const post = await repo.setReaction(id, 'like', req.user!.uid, liked);
+    if (!post) throw new HttpError(404, 'Post not found');
+    res.json(post);
   });
 
   return router;

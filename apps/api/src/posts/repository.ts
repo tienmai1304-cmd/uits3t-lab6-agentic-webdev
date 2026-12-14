@@ -11,7 +11,12 @@ export interface PostDTO {
   caption: string;
   mediaUrl: string;
   createdAt: string;
+  likedBy: string[];
+  verifiedBy: string[];
 }
+
+export type Reaction = 'like' | 'verify';
+const REACTION_FIELD = { like: 'likedBy', verify: 'verifiedBy' } as const;
 
 export interface PostPage {
   items: PostDTO[];
@@ -37,6 +42,8 @@ export interface PostRepository {
   /** null when no post has this id (including ids that are not valid ObjectIds). */
   get(id: string): Promise<PostDTO | null>;
   create(authorUid: string, input: CreatePostInput): Promise<PostDTO>;
+  /** Idempotent set (not toggle): adds or removes `uid` for the reaction. null when the post does not exist. */
+  setReaction(id: string, reaction: Reaction, uid: string, on: boolean): Promise<PostDTO | null>;
 }
 
 /** Fetch limit + 1 rows: the extra row only tells us whether a next page exists. */
@@ -53,6 +60,8 @@ interface LeanPost {
   caption: string;
   mediaUrl: string;
   createdAt: Date | string;
+  likedBy?: string[] | null | undefined;
+  verifiedBy?: string[] | null | undefined;
 }
 
 function toDTO(d: LeanPost): PostDTO {
@@ -63,6 +72,8 @@ function toDTO(d: LeanPost): PostDTO {
     caption: d.caption,
     mediaUrl: d.mediaUrl,
     createdAt: new Date(d.createdAt).toISOString(),
+    likedBy: [...(d.likedBy ?? [])],
+    verifiedBy: [...(d.verifiedBy ?? [])],
   };
 }
 
@@ -87,12 +98,14 @@ export function createMongoRepository(): PostRepository {
     },
     async create(authorUid, input) {
       const doc = await PostModel.create({ ...input, authorUid });
-      return {
-        _id: String(doc._id),
-        authorUid,
-        ...input,
-        createdAt: doc.createdAt.toISOString(),
-      };
+      return toDTO(doc.toObject());
+    },
+    async setReaction(id, reaction, uid, on) {
+      if (!mongoose.isValidObjectId(id)) return null;
+      const field = REACTION_FIELD[reaction];
+      const update = on ? { $addToSet: { [field]: uid } } : { $pull: { [field]: uid } };
+      const doc = await PostModel.findByIdAndUpdate(id, update, { returnDocument: 'after' }).lean();
+      return doc ? toDTO(doc) : null;
     },
   };
 }
@@ -112,9 +125,24 @@ export function createMemoryRepository(options: { now?: () => Date } = {}): Post
       return items.find((p) => p._id === id) ?? null;
     },
     async create(authorUid, input) {
-      const post: PostDTO = { _id: crypto.randomUUID(), authorUid, ...input, createdAt: now().toISOString() };
+      const post: PostDTO = {
+        _id: crypto.randomUUID(),
+        authorUid,
+        ...input,
+        createdAt: now().toISOString(),
+        likedBy: [],
+        verifiedBy: [],
+      };
       items.push(post);
       return post;
+    },
+    async setReaction(id, reaction, uid, on) {
+      const post = items.find((p) => p._id === id);
+      if (!post) return null;
+      const field = REACTION_FIELD[reaction];
+      const without = post[field].filter((u) => u !== uid);
+      post[field] = on ? [...without, uid] : without;
+      return { ...post, likedBy: [...post.likedBy], verifiedBy: [...post.verifiedBy] };
     },
   };
 }

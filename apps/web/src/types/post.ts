@@ -8,8 +8,12 @@ export const PostSchema = z.object({
   caption: z.string(),
   mediaUrl: z.url(),
   createdAt: z.iso.datetime(),
+  /** Uids that liked / verified the post (HW1 API). Optional: Ex 0.2 seeds and older payloads omit them. */
+  likedBy: z.array(z.string()).optional(),
+  verifiedBy: z.array(z.string()).optional(),
 });
 export type Post = z.infer<typeof PostSchema>;
+export type Reaction = 'like' | 'verify';
 
 export const StorySchema = z.object({
   _id: z.string().min(1),

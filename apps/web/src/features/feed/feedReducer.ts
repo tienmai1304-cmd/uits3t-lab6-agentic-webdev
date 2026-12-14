@@ -1,4 +1,4 @@
-import type { Post } from '../../types/post';
+import type { Post, Reaction } from '../../types/post';
 import type { ComposerDraft } from './composerSchema';
 import { prependUnique } from './mergeDelta';
 import type { PostPage } from './postsApi';
@@ -37,7 +37,9 @@ export type FeedAction =
   | { type: 'optimisticFailed'; tempId: string; error: string }
   | { type: 'optimisticRetried'; tempId: string }
   | { type: 'optimisticDismissed'; tempId: string }
-  | { type: 'remoteInserted'; post: Post };
+  | { type: 'remoteInserted'; post: Post }
+  | { type: 'reactionSet'; id: string; reaction: Reaction; uid: string; on: boolean }
+  | { type: 'postReplaced'; post: Post };
 
 export const initialFeedState: FeedState = {
   posts: [],
@@ -66,6 +68,24 @@ function confirm(state: FeedState, tempId: string, post: Post): FeedState {
     optimistic: state.optimistic.filter((o) => o.tempId !== tempId),
     posts: prependUnique(state.posts, post),
   };
+}
+
+const FIELD = { like: 'likedBy', verify: 'verifiedBy' } as const;
+
+/** Adds/removes `uid` in a reaction list; used for the optimistic toggle and for its rollback. */
+export function withReaction(post: Post, reaction: Reaction, uid: string, on: boolean): Post {
+  const field = FIELD[reaction];
+  const without = (post[field] ?? []).filter((u) => u !== uid);
+  return { ...post, [field]: on ? [...without, uid] : without };
+}
+
+export function hasReacted(post: Post, reaction: Reaction, uid: string): boolean {
+  return (post[FIELD[reaction]] ?? []).includes(uid);
+}
+
+function mapPost(state: FeedState, id: string, fn: (p: Post) => Post): FeedState {
+  if (!state.posts.some((p) => p._id === id)) return state;
+  return { ...state, posts: state.posts.map((p) => (p._id === id ? fn(p) : p)) };
 }
 
 export function feedReducer(state: FeedState, action: FeedAction): FeedState {
@@ -107,6 +127,10 @@ export function feedReducer(state: FeedState, action: FeedAction): FeedState {
       const mine = state.optimistic.find((o) => o.status === 'pending' && o.mediaUrl === action.post.mediaUrl);
       return mine ? confirm(state, mine.tempId, action.post) : { ...state, posts: [action.post, ...state.posts] };
     }
+    case 'reactionSet':
+      return mapPost(state, action.id, (p) => withReaction(p, action.reaction, action.uid, action.on));
+    case 'postReplaced':
+      return mapPost(state, action.post._id, () => action.post);
   }
 }
 

@@ -11,6 +11,9 @@ const PostSchema = new Schema(
     username: { type: String, required: true, trim: true, maxlength: 40 },
     caption: { type: String, required: true, trim: true, maxlength: 280 },
     mediaUrl: { type: String, required: true },
+    // Reactions store verified uids (Firebase/demo), so a user can like/verify at most once.
+    likedBy: { type: [String], default: [] },
+    verifiedBy: { type: [String], default: [] },
   },
   { timestamps: true },
 );
