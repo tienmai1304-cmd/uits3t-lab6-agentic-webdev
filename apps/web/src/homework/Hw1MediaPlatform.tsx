@@ -1,28 +1,52 @@
-import { SignInGate } from '../features/auth/SignInGate';
+import type { AuthUser } from '../features/auth';
+import { SignInGate, type SignedInSession } from '../features/auth/SignInGate';
 import { useAuthSession } from '../features/auth/useAuthSession';
+import type { ComposerDraft } from '../features/feed/composerSchema';
+import { PostComposer } from '../features/feed/PostComposer';
 import { PostStream } from '../features/feed/PostStream';
 import { SEED_STORIES } from '../features/feed/seed';
 import { StoriesStrip } from '../features/feed/StoriesStrip';
 import { usePosts } from '../features/feed/usePosts';
+import { publishPost } from '../features/media/publishPost';
 import '../features/feed/feed.css';
+import '../features/media/media.css';
 
-function Feed() {
-  const { posts, phase, error, hasMore, loadingMore, loadMore } = usePosts();
-  if (phase === 'loading') return <p className="mono muted">Loading feed…</p>;
+/** Public handle sent with each post (the API caps it at 40 characters). */
+export function handleOf(user: AuthUser): string {
+  return (user.displayName || user.email.split('@')[0] || 'member').slice(0, 40);
+}
+
+function Feed({ client, user }: SignedInSession) {
+  const { posts, phase, error, hasMore, loadingMore, loadMore, prepend } = usePosts();
+
+  async function publish(draft: ComposerDraft, onProgress: (percent: number) => void) {
+    const token = await client.getIdToken();
+    if (!token) throw new Error('Your session expired. Sign in again.');
+    const post = await publishPost(token, { file: draft.file, caption: draft.caption, username: handleOf(user) }, { onProgress });
+    prepend(post);
+  }
+
   return (
     <div className="hw1-feed">
       <StoriesStrip stories={SEED_STORIES} label="Incident stories" />
-      {error ? (
-        <p role="alert" className="field-error">
-          {error}
-        </p>
-      ) : null}
-      <PostStream posts={posts} />
-      {hasMore ? (
-        <button type="button" className="btn btn--ghost hw1-more" onClick={() => void loadMore()} disabled={loadingMore}>
-          {loadingMore ? 'Loading…' : 'Load older posts'}
-        </button>
-      ) : null}
+      <div className="feed-layout">
+        <div className="hw1-stream">
+          {phase === 'loading' ? <p className="mono muted">Loading feed…</p> : <PostStream posts={posts} />}
+          {error ? (
+            <p role="alert" className="field-error">
+              {error}
+            </p>
+          ) : null}
+          {hasMore ? (
+            <button type="button" className="btn btn--ghost hw1-more" onClick={() => void loadMore()} disabled={loadingMore}>
+              {loadingMore ? 'Loading…' : 'Load older posts'}
+            </button>
+          ) : null}
+        </div>
+        <aside className="feed-side" aria-label="Post evidence">
+          <PostComposer onPublish={publish} />
+        </aside>
+      </div>
     </div>
   );
 }
@@ -35,10 +59,10 @@ export default function Hw1MediaPlatform() {
         <h2 id="hw1-feed">
           <span className="tag">Evidence feed</span>
         </h2>
-        <p>Signed-in members only. Newest evidence first, 20 posts per page.</p>
+        <p>Signed-in members only. Newest evidence first, 20 posts per page; images go straight to the bucket.</p>
       </div>
       <SignInGate client={client} user={user} ready={ready}>
-        {() => <Feed />}
+        {(session) => <Feed {...session} />}
       </SignInGate>
     </section>
   );

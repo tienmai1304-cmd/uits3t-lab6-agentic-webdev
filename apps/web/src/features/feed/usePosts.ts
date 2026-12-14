@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
+import type { Post } from '../../types/post';
 import { feedReducer, initialFeedState } from './feedReducer';
 import { fetchPostsPage, type FetchPostsPage } from './postsApi';
 
@@ -46,5 +47,8 @@ export function usePosts({ fetchPage = fetchPostsPage }: UsePostsOptions = {}) {
     }
   }, [fetchPage, nextCursor, loadingMore]);
 
-  return { ...state, hasMore: nextCursor !== null, loadMore };
+  /** Show a post the server just created (deduplicated by _id). */
+  const prepend = useCallback((post: Post) => dispatch({ type: 'prepended', post }), []);
+
+  return { ...state, hasMore: nextCursor !== null, loadMore, prepend };
 }

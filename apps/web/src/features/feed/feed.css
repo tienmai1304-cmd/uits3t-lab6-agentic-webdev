@@ -86,3 +86,5 @@
 
 .hw1-feed { display: grid; gap: var(--space-5); margin-top: var(--space-6); }
 .hw1-more { justify-self: center; }
+.hw1-stream { display: grid; gap: var(--space-5); }
+.composer h3 { margin-bottom: var(--space-4); }

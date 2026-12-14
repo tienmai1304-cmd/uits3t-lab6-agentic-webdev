@@ -1,4 +1,5 @@
 import type { Post } from '../../types/post';
+import { prependUnique } from './mergeDelta';
 import type { PostPage } from './postsApi';
 
 export interface FeedState {
@@ -11,6 +12,7 @@ export interface FeedState {
 
 export type FeedAction =
   | { type: 'loaded'; page: PostPage; append: boolean }
+  | { type: 'prepended'; post: Post }
   | { type: 'loadMoreStarted' }
   | { type: 'loadFailed'; error: string };
 
@@ -39,6 +41,10 @@ export function feedReducer(state: FeedState, action: FeedAction): FeedState {
         loadingMore: false,
         error: null,
       };
+    case 'prepended': {
+      const posts = prependUnique(state.posts, action.post);
+      return posts === state.posts ? state : { ...state, posts };
+    }
     case 'loadMoreStarted':
       return { ...state, loadingMore: true, error: null };
     case 'loadFailed':
