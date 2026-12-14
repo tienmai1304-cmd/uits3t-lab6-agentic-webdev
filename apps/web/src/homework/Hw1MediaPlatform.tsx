@@ -8,9 +8,16 @@ import { SEED_STORIES } from '../features/feed/seed';
 import { StoriesStrip } from '../features/feed/StoriesStrip';
 import { useOptimisticPublish, type Publish } from '../features/feed/useOptimisticPublish';
 import { usePosts } from '../features/feed/usePosts';
+import { useRealtimePosts } from '../features/feed/usePusherDelta';
+import { realtimeMode } from '../features/realtime';
+import { demoBus } from '../features/realtime/demoRealtime';
 import { publishPost } from '../features/media/publishPost';
 import '../features/feed/feed.css';
 import '../features/media/media.css';
+
+/** Must match apps/api/src/realtime/publisher.ts. */
+const POSTS_CHANNEL = 'posts';
+const POST_CREATED = 'post.created';
 
 /** Public handle sent with each post (the API caps it at 40 characters). */
 export function handleOf(user: AuthUser): string {
@@ -19,10 +26,17 @@ export function handleOf(user: AuthUser): string {
 
 function Feed({ client, user }: SignedInSession) {
   const { view, phase, error, hasMore, loadingMore, loadMore, dispatch } = usePosts();
+  // Delta sync: the API publishes post.created after every insert; dedupe happens in feedReducer.
+  useRealtimePosts({ channel: POSTS_CHANNEL, event: POST_CREATED, onPost: (post) => dispatch({ type: 'remoteInserted', post }) });
+
   const publish: Publish = async (draft, hooks) => {
     const token = await client.getIdToken();
     if (!token) throw new Error('Your session expired. Sign in again.');
-    return publishPost(token, { file: draft.file, caption: draft.caption, username: handleOf(user) }, hooks);
+    const post = await publishPost(token, { file: draft.file, caption: draft.caption, username: handleOf(user) }, hooks);
+    // Demo mode: the API cannot reach the in-browser bus, so replay the echo Pusher would deliver
+    // (it arrives before our own confirm, exercising the duplicate-prevention path).
+    if (realtimeMode === 'demo') demoBus.emit(POSTS_CHANNEL, POST_CREATED, post);
+    return post;
   };
   const { submit, retry, dismiss } = useOptimisticPublish(dispatch, publish, { uid: user.uid, username: handleOf(user) });
 
@@ -60,7 +74,10 @@ export default function Hw1MediaPlatform() {
         <h2 id="hw1-feed">
           <span className="tag">Evidence feed</span>
         </h2>
-        <p>Signed-in members only. Newest evidence first, 20 posts per page; images go straight to the bucket.</p>
+        <p>
+          Signed-in members only. Newest first, 20 per page; images go straight to the bucket. Realtime:{' '}
+          <code>{realtimeMode}</code>.
+        </p>
       </div>
       <SignInGate client={client} user={user} ready={ready}>
         {(session) => <Feed {...session} />}

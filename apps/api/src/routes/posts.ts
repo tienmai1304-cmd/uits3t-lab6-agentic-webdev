@@ -4,13 +4,14 @@ import { requireAuth } from '../auth/requireAuth.js';
 import type { TokenVerifier } from '../auth/verifier.js';
 import { decodeCursor } from '../posts/cursor.js';
 import { CreatePostSchema, type PostRepository } from '../posts/repository.js';
+import { POST_CREATED, POSTS_CHANNEL, publishSafely, type RealtimePublisher } from '../realtime/publisher.js';
 
 const ListQuery = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(20),
   cursor: z.string().min(1).max(256).optional(),
 });
 
-export function postsRouter(verify: TokenVerifier, repo: PostRepository): Router {
+export function postsRouter(verify: TokenVerifier, repo: PostRepository, realtime: RealtimePublisher): Router {
   const router = Router();
 
   // Keyset pagination: newest first, 20 per page, ?cursor= from the previous page's nextCursor.
@@ -23,6 +24,8 @@ export function postsRouter(verify: TokenVerifier, repo: PostRepository): Router
   router.post('/', requireAuth(verify), async (req, res) => {
     const input = CreatePostSchema.parse(req.body);
     const post = await repo.create(req.user!.uid, input);
+    // Delta sync: subscribers prepend this one document instead of refetching /posts.
+    await publishSafely(realtime, POSTS_CHANNEL, POST_CREATED, post);
     res.status(201).json(post);
   });
 

@@ -13,10 +13,20 @@ const ServerEnvSchema = z.object({
   CDN_BASE_URL: z.url().optional(),
   FIREBASE_PROJECT_ID: z.string().optional(),
   ALLOW_DEMO_AUTH: z.enum(['true', 'false']).default('true'),
+  PUSHER_APP_ID: z.string().optional(),
+  PUSHER_KEY: z.string().optional(),
+  PUSHER_SECRET: z.string().optional(),
+  PUSHER_CLUSTER: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): ServerEnv {
   return ServerEnvSchema.parse(source);
+}
+
+/** Complete Pusher config or null (→ no-op publisher in demo mode). */
+export function pusherConfig(env: ServerEnv) {
+  const { PUSHER_APP_ID: appId, PUSHER_KEY: key, PUSHER_SECRET: secret, PUSHER_CLUSTER: cluster } = env;
+  return appId && key && secret && cluster ? { appId, key, secret, cluster } : null;
 }
