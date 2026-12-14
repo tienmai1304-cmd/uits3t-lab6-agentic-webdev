@@ -6,6 +6,7 @@ describe('PostModel', () => {
     const indexes = PostModel.schema.indexes().map(([fields]) => fields);
     expect(indexes).toContainEqual({ createdAt: -1 });
     expect(indexes).toContainEqual({ authorUid: 1, createdAt: -1 });
+    expect(indexes).toContainEqual({ createdAt: -1, _id: -1 });
   });
 
   it('enables timestamps and requires core fields', () => {
