@@ -7,7 +7,7 @@ A closer `AGENTS.md` inside a sub-package overrides this file for that package.
 - `apps/web` — React 19 (`createRoot`) + TypeScript strict + Zod v4 + React Router 7 (Vite). One route per exercise: `/exercises/:slug`.
 - `apps/api` — Express 5 + Mongoose + Multer 2.5 + R2/S3 presigner. See `apps/api/AGENTS.md`.
 - `packages/mcp-audit-server` — MCP server (`@modelcontextprotocol/server` v2). See its `AGENTS.md`.
-- `packages/qa-agent` — AI SDK 7 `ToolLoopAgent` + Playwright MCP.
+- `packages/qa-agent` — AI SDK 7 `ToolLoopAgent` + Playwright MCP. HW 2 self-healing agent: `src/selfHealingAgent.ts`, CLI `npm run qa:agent -- --route /homework/1`.
 - `tests/e2e` — Playwright + axe suites.
 
 ## Setup
@@ -26,6 +26,17 @@ Env templates: `apps/web/.env.example`, `apps/api/.env.example`. Never create or
 5. `npx playwright test` — E2E + axe WCAG 2.2 AA (set `PW_CHANNEL=chrome` to reuse local Chrome)
 
 A bug fix starts with a failing test that reproduces the bug, committed before or with the fix.
+
+## MCP tools & autonomous policy (HW 2)
+Server: `packages/mcp-audit-server` (stdio: logs on stderr only; HTTP: `127.0.0.1` + Origin check). Agent: `packages/qa-agent/src/selfHealingAgent.ts`.
+
+| Tool | Permission | Autonomous policy | Scope |
+| --- | --- | --- | --- |
+| `scan_env_secrets` | read-only (`readOnlyHint: true`) | runs without asking (`not-applicable`) | one directory inside `MCP_AUDIT_ROOT`; regex + TypeScript AST; excerpts masked; flags `.env` not ignored by git |
+| `audit_wcag_route` | read-only (`readOnlyHint: true`) | runs without asking (`not-applicable`) | `http://localhost` / `127.0.0.1` only, every other request aborted; headless Playwright aria snapshot; browser closed in `finally` |
+| `propose_a11y_patch` | **mutating** (`readOnlyHint: false`, `destructiveHint: false`) | **`toolApproval: 'user-approval'`**: a human sees the diff and answers y/N | MCP side returns a unified diff only (never writes); after approval the agent's `applyUnifiedDiff` writes one file inside the repo root; stale diffs are refused |
+
+Limits: `stopWhen: isStepCount(15)` per `generate()`; at most 5 approval rounds per CLI run; a denied patch returns `execution-denied` and must not be retried; the agent passes route *paths*, never hosts; secrets are reported for rotation, never patched. Tests run without `ANTHROPIC_API_KEY` (`MockLanguageModelV4`).
 
 ## Approved stack
 React 19, TypeScript strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), Zod v4, React Router 7,

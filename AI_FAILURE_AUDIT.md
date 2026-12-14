@@ -89,6 +89,27 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **(3) Architectural root cause:** the generated banner was designed for a single failure; repeated controls without context are indistinguishable for screen-reader users (WCAG 2.4.6 / 2.4.9 link/button purpose).
 - **(4) Verified manual fix:** `aria-label="Retry “<caption>”"` per item — `9bd4725`; rollback + Retry Playwright test — `3e1360c`.
 
+## 13. `audit_wcag_route` assumed the bundled Chromium is installed
+- **Date:** 2026-12-14 · **Area:** HW 2
+- **(1) Prompt issued:** "`audit_wcag_route` tool: launches headless Playwright, navigates to a URL, takes the accessibility tree".
+- **(2) Faulty AI output:** `chromium.launch({ headless: true })` only. On a machine without `npx playwright install` every call returned `browserType.launch: Executable doesn't exist at …\ms-playwright\chromium_headless_shell-…`, so the tool reported an error for every route.
+- **(3) Architectural root cause:** the generated code mirrored the CI setup (where browsers are installed) and never considered the developer machine the MCP server actually runs on.
+- **(4) Verified manual fix:** `defaultLaunch` falls back to the installed `chrome` / `msedge` channels — `b768af1`; the fixture test runs when any browser exists and CI sets `REQUIRE_BROWSER=1` so a missing browser fails instead of skipping — `580d003`.
+
+## 14. Denied tool calls were recorded as successful in the transcript
+- **Date:** 2026-12-14 · **Area:** HW 2
+- **(1) Prompt issued:** "recorded run transcript" for the `/homework/2` page (convert `ModelMessage[]` to a flat transcript).
+- **(2) Faulty AI output:** `unwrapOutput()` only knew `{ type: 'json' | 'text' | 'error-*', value }`; a denied call's result is `{ type: 'execution-denied', reason }` (no `value`), so it was rendered with an "ok" badge.
+- **(3) Architectural root cause:** the AI SDK 7 output union was inferred from the common cases; the approval-specific variant only appears after a human says no, which the first happy-path recording did not exercise.
+- **(4) Verified manual fix:** `execution-denied` is mapped to `isError: true` — `33141bc`; `healRun.test.ts` asserts the denied result, and the page test/e2e count one "denied" entry.
+
+## 15. Test looked for the approved tool result in `result.steps`
+- **Date:** 2026-12-14 · **Area:** HW 2
+- **(1) Prompt issued:** "mock model: approval required, denied patch is not written".
+- **(2) Faulty AI output:** `second.steps.flatMap((s) => s.toolResults).find(...)` → `undefined`, although the file had been patched.
+- **(3) Architectural root cause:** in AI SDK 7 an approved call executes *before* the next model step, so its result is only in `responseMessages` as a `tool` message; the generated assertion assumed every tool result belongs to a step.
+- **(4) Verified manual fix:** the test reads `responseMessages` (`tool-result` for `propose_a11y_patch`) — `6320137`.
+
 ---
 
 ## Template (copy for new entries)

@@ -43,6 +43,21 @@ API surface used by HW 1:
 
 Demo mode needs no keys (demo auth, in-memory posts, dev bucket, in-browser bus that replays the Pusher echo). Real services: `VITE_FIREBASE_*`, `VITE_PUSHER_KEY/CLUSTER` in `apps/web/.env.local`; `MONGODB_URI`, `R2_*`/`CDN_BASE_URL`, `FIREBASE_PROJECT_ID` (+ `GOOGLE_APPLICATION_CREDENTIALS`), `PUSHER_APP_ID/KEY/SECRET/CLUSTER` in `apps/api/.env` — then set `ALLOW_DEMO_AUTH=false`.
 
+## Homework 2 — Web-dev MCP server & self-healing QA agent
+`/homework/2` documents the tools, replays a recorded run and lets you play the approver (`git log --oneline --grep "(hw2)"`).
+
+| Piece | How | Code |
+| --- | --- | --- |
+| `scan_env_secrets` | regex scanners + TypeScript AST pass over string literals assigned to `*key*/*secret*/*token*`; flags `.env` files git does not ignore; masked excerpts | `packages/mcp-audit-server/src/secrets/` |
+| `audit_wcag_route` | headless Playwright (bundled Chromium, falls back to Chrome/Edge), localhost allowlist, `ariaSnapshot()` → `parseA11ySnapshot()` (unnamed button/link, input without name, image without alt, heading jumps) | `src/a11y/auditRoute.ts`, `src/a11y/parseA11ySnapshot.ts` |
+| `propose_a11y_patch` | `{ file, violation }` → unified diff (jsdiff), never writes | `src/patch/proposeA11yPatch.ts` |
+| Agent | `ToolLoopAgent` with the 3 tools, `stopWhen: isStepCount(15)`, `toolApproval: { propose_a11y_patch: 'user-approval' }`; approved diffs applied by `applyUnifiedDiff` | `packages/qa-agent/src/selfHealingAgent.ts`, `applyPatch.ts`, `healRun.ts` |
+| CLI | `npm run qa:agent -- --route /homework/1 [--wait-for "Sign in"] [--transcript run.json]`; without `ANTHROPIC_API_KEY` (or with `--offline`) it runs the two read-only tools only | `packages/qa-agent/src/healCli.ts` |
+| Recorded run | `npm run record:demo -w @lab6/qa-agent`: scripted model, real MCP server, real Chromium, real diffs, fixture workspace | `packages/qa-agent/src/demo/recordDemo.ts` → `apps/web/src/homework/hw2/recordedRun.json` |
+| Tests | diff generation, mock-model approval/denial/step cap, local-fixture route audit, Playwright + axe for the page | `*.test.ts` next to each module, `tests/e2e/hw2.spec.ts` |
+
+Git Bash rewrites `/homework/1` arguments into Windows paths; use PowerShell/cmd or prefix `MSYS_NO_PATHCONV=1`.
+
 ## Stack
 React 19 (`createRoot`) · TypeScript strict · Zod v4 · React Router 7 · Vite · Express 5 · Mongoose 9.13 · Multer 2.5 · R2/S3 presigner · Firebase modular · pusher-js · `@modelcontextprotocol/server` v2 · AI SDK 7 `ToolLoopAgent` · Playwright MCP · Vitest · Playwright + axe
 
@@ -65,6 +80,7 @@ npx playwright install chromium && npx playwright test   # or PW_CHANNEL=chrome 
 npm run start -w @lab6/mcp-audit-server                      # stdio MCP server (also registered in .mcp.json)
 npm run start:http -w @lab6/mcp-audit-server                 # Streamable HTTP on 127.0.0.1:3333/mcp
 ANTHROPIC_API_KEY=… npm start -w @lab6/qa-agent -- apps/web/src   # bounded QA agent, y/N patch approvals
+npm run qa:agent -- --route /homework/1 --wait-for "Sign in"         # HW 2 self-healing agent (read-only without a key)
 npm run snapshot -w @lab6/qa-agent -- http://localhost:5173/exercises/0-2   # Playwright MCP a11y audit
 ```
 
