@@ -88,3 +88,12 @@
 .hw1-more { justify-self: center; }
 .hw1-stream { display: grid; gap: var(--space-5); }
 .composer h3 { margin-bottom: var(--space-4); }
+.post-card--pending { opacity: 0.85; border-style: dashed; }
+.post-pending { display: grid; gap: var(--space-1); margin-bottom: var(--space-3); }
+.post-pending p { margin: 0; font-size: 0.8rem; }
+.post-action:disabled { opacity: 0.5; cursor: not-allowed; }
+.upload-banner { border-color: var(--c-danger); display: grid; gap: var(--space-3); }
+.upload-banner-title { margin: 0; font-weight: 500; color: var(--c-danger); }
+.upload-banner-list { display: grid; gap: var(--space-3); }
+.upload-banner-list p { margin: 0 0 var(--space-2); }
+.upload-banner-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }

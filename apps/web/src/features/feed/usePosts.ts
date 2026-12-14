@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useReducer, useRef } from 'react';
-import type { Post } from '../../types/post';
-import { feedReducer, initialFeedState } from './feedReducer';
+import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import { feedReducer, initialFeedState, selectFeedView } from './feedReducer';
 import { fetchPostsPage, type FetchPostsPage } from './postsApi';
 
 interface UsePostsOptions {
@@ -47,8 +46,7 @@ export function usePosts({ fetchPage = fetchPostsPage }: UsePostsOptions = {}) {
     }
   }, [fetchPage, nextCursor, loadingMore]);
 
-  /** Show a post the server just created (deduplicated by _id). */
-  const prepend = useCallback((post: Post) => dispatch({ type: 'prepended', post }), []);
+  const view = useMemo(() => selectFeedView(state), [state]);
 
-  return { ...state, hasMore: nextCursor !== null, loadMore, prepend };
+  return { ...state, view, hasMore: nextCursor !== null, loadMore, dispatch };
 }

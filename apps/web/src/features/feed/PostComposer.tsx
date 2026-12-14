@@ -5,18 +5,20 @@ import { ComposerSchema, type ComposerDraft } from './composerSchema';
 type Field = keyof ComposerDraft;
 
 interface PostComposerProps {
-  /** Runs the upload; report progress 0–100 through onProgress. Rejects on failure. */
-  onPublish: (draft: ComposerDraft, onProgress: (percent: number) => void) => Promise<void>;
+  /**
+   * Receives a validated draft. The optimistic feed returns immediately (the
+   * card shows the upload progress); a returned promise keeps the form busy.
+   */
+  onSubmit: (draft: ComposerDraft) => void | Promise<void>;
 }
 
-/** Caption + image composer: native FormData, Zod-validated, labelled inputs, live progress bar. */
-export function PostComposer({ onPublish }: PostComposerProps) {
+/** Caption + image composer: native form, Zod-validated draft, labelled inputs and inline errors. */
+export function PostComposer({ onSubmit }: PostComposerProps) {
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
-  const busy = progress !== null;
+  const [busy, setBusy] = useState(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -32,14 +34,14 @@ export function PostComposer({ onPublish }: PostComposerProps) {
       return;
     }
     setErrors({});
-    setProgress(0);
+    setBusy(true);
     try {
-      await onPublish(parsed.data, setProgress);
+      await onSubmit(parsed.data);
       formRef.current?.reset();
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Upload failed');
     } finally {
-      setProgress(null);
+      setBusy(false);
     }
   }
 
@@ -71,18 +73,13 @@ export function PostComposer({ onPublish }: PostComposerProps) {
           </p>
         ) : null}
       </div>
-      {busy ? (
-        <progress className="upload-bar" max={100} value={progress ?? 0} aria-label="Upload progress">
-          {progress}%
-        </progress>
-      ) : null}
       {formError ? (
         <p role="alert" className="field-error">
           {formError}
         </p>
       ) : null}
       <button className="btn" type="submit" disabled={busy}>
-        {busy ? `Uploading ${progress}%` : 'Post evidence'}
+        {busy ? 'Posting…' : 'Post evidence'}
       </button>
     </form>
   );

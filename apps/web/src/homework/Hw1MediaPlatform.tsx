@@ -1,11 +1,12 @@
 import type { AuthUser } from '../features/auth';
 import { SignInGate, type SignedInSession } from '../features/auth/SignInGate';
 import { useAuthSession } from '../features/auth/useAuthSession';
-import type { ComposerDraft } from '../features/feed/composerSchema';
+import { FailedUploadsBanner } from '../features/feed/FailedUploadsBanner';
 import { PostComposer } from '../features/feed/PostComposer';
 import { PostStream } from '../features/feed/PostStream';
 import { SEED_STORIES } from '../features/feed/seed';
 import { StoriesStrip } from '../features/feed/StoriesStrip';
+import { useOptimisticPublish, type Publish } from '../features/feed/useOptimisticPublish';
 import { usePosts } from '../features/feed/usePosts';
 import { publishPost } from '../features/media/publishPost';
 import '../features/feed/feed.css';
@@ -17,21 +18,21 @@ export function handleOf(user: AuthUser): string {
 }
 
 function Feed({ client, user }: SignedInSession) {
-  const { posts, phase, error, hasMore, loadingMore, loadMore, prepend } = usePosts();
-
-  async function publish(draft: ComposerDraft, onProgress: (percent: number) => void) {
+  const { view, phase, error, hasMore, loadingMore, loadMore, dispatch } = usePosts();
+  const publish: Publish = async (draft, hooks) => {
     const token = await client.getIdToken();
     if (!token) throw new Error('Your session expired. Sign in again.');
-    const post = await publishPost(token, { file: draft.file, caption: draft.caption, username: handleOf(user) }, { onProgress });
-    prepend(post);
-  }
+    return publishPost(token, { file: draft.file, caption: draft.caption, username: handleOf(user) }, hooks);
+  };
+  const { submit, retry, dismiss } = useOptimisticPublish(dispatch, publish, { uid: user.uid, username: handleOf(user) });
 
   return (
     <div className="hw1-feed">
       <StoriesStrip stories={SEED_STORIES} label="Incident stories" />
       <div className="feed-layout">
         <div className="hw1-stream">
-          {phase === 'loading' ? <p className="mono muted">Loading feed…</p> : <PostStream posts={posts} />}
+          <FailedUploadsBanner failed={view.failed} onRetry={retry} onDismiss={dismiss} />
+          {phase === 'loading' ? <p className="mono muted">Loading feed…</p> : <PostStream posts={view.posts} pending={view.pending} />}
           {error ? (
             <p role="alert" className="field-error">
               {error}
@@ -44,7 +45,7 @@ function Feed({ client, user }: SignedInSession) {
           ) : null}
         </div>
         <aside className="feed-side" aria-label="Post evidence">
-          <PostComposer onPublish={publish} />
+          <PostComposer onSubmit={submit} />
         </aside>
       </div>
     </div>
