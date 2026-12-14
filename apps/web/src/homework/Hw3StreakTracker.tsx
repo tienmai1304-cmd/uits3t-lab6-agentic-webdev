@@ -1,20 +1,24 @@
+import { realtimeMode } from '../features/realtime';
+import { demoBus } from '../features/realtime/demoRealtime';
 import { computeStreak } from '../features/streak/computeStreak';
-import { relegationDelta, tableBefore } from '../features/streak/relegation';
+import { MatchdayControls } from '../features/streak/MatchdayControls';
+import { relegationDelta } from '../features/streak/relegation';
 import { RelegationSummary } from '../features/streak/RelegationSummary';
-import { CLUB, RELEGATION_SPOTS, SEED_MATCHES, SEED_TABLE } from '../features/streak/seed';
+import type { Match } from '../features/streak/schemas';
+import { CLUB, RELEGATION_SPOTS } from '../features/streak/seed';
 import { StandingsTable } from '../features/streak/StandingsTable';
 import { StreakCounter } from '../features/streak/StreakCounter';
+import { MATCHDAY_CHANNEL, RESULT_EVENT, useMatchday } from '../features/streak/useMatchday';
 import './hw3/hw3.css';
 
 /** HW 3 — Man Dan FC (a fictional club) losing-streak tracker. */
 export default function Hw3StreakTracker() {
-  const matches = SEED_MATCHES;
-  const table = SEED_TABLE;
-  const matchday = Math.max(0, ...matches.filter((m) => m.status === 'played').map((m) => m.matchday));
-  const previous = tableBefore(table, matches, matchday);
+  const { state, rejected } = useMatchday();
+  const { matches, table, previous, matchday, latest } = state;
   const streak = computeStreak(matches, CLUB);
   const delta = relegationDelta(table, CLUB, { previous, relegationSpots: RELEGATION_SPOTS });
-  const next = matches.find((m) => m.status === 'scheduled' && (m.home === CLUB || m.away === CLUB));
+  /** Demo mode: behave like the server and broadcast on the channel the page listens to. */
+  const publish = (m: Match) => demoBus.emit(MATCHDAY_CHANNEL, RESULT_EVENT, m);
 
   return (
     <div className="hw3">
@@ -30,13 +34,19 @@ export default function Hw3StreakTracker() {
           <div className="card hw3-side">
             <h3>Relegation watch</h3>
             <RelegationSummary delta={delta} sinceMatchday={matchday - 1} />
-            {next ? (
-              <p className="mono hw3-next">
-                Next: matchday {next.matchday}, {next.home} v {next.away}
-              </p>
-            ) : null}
+            {realtimeMode === 'demo' ? (
+              <MatchdayControls state={state} club={CLUB} publish={publish} />
+            ) : (
+              <p className="mono hw3-next">Live: results arrive on the Pusher “{MATCHDAY_CHANNEL}” channel.</p>
+            )}
           </div>
         </div>
+        <p role="status" className="mono hw3-latest">
+          {latest
+            ? `Matchday ${latest.matchday} result: ${latest.home} ${latest.homeGoals}–${latest.awayGoals} ${latest.away}.`
+            : ''}
+          {rejected > 0 ? ` ${rejected} invalid realtime message(s) ignored.` : ''}
+        </p>
       </section>
 
       <section aria-labelledby="hw3-table">

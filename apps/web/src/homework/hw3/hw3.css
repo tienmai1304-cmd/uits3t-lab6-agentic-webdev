@@ -35,3 +35,6 @@
 .drop-tag { margin-left: var(--space-2); font-size: 0.7rem; font-weight: 500; font-family: var(--font-mono); color: #a31515; }
 .move--up { color: #1b5e20; }
 .move--down { color: #a31515; }
+.matchday-controls { margin-top: var(--space-4); }
+.matchday-controls p { margin: 0; font-size: 0.85rem; }
+.hw3-latest { min-height: 1.5em; margin: var(--space-4) 0 0; font-size: 0.9rem; }
