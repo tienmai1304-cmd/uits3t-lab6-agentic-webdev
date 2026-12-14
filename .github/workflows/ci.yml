@@ -40,7 +40,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # audit_wcag_route tests drive a real headless browser against a local fixture.
+      - run: npx playwright install --with-deps chromium
       - run: npm test
+        env:
+          REQUIRE_BROWSER: '1'
 
   e2e:
     name: Playwright E2E + axe
