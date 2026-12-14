@@ -16,7 +16,8 @@
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test",
     "audit:secrets": "tsx scripts/audit-secrets.ts",
-    "qa:agent": "tsx packages/qa-agent/src/healCli.ts"
+    "qa:agent": "tsx packages/qa-agent/src/healCli.ts",
+    "lhci": "npm run build && lhci autorun"
   },
   "engines": {
     "node": ">=20"
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.5",
+    "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.66.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
