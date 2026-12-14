@@ -21,7 +21,12 @@ export function FailedUploadsBanner({ failed, onRetry, onDismiss }: FailedUpload
               <strong>“{entry.draft.caption}”</strong> — {entry.error}
             </p>
             <div className="upload-banner-actions">
-              <button type="button" className="btn btn--small" onClick={() => onRetry(entry)}>
+              <button
+                type="button"
+                className="btn btn--small"
+                aria-label={`Retry “${entry.draft.caption}”`}
+                onClick={() => onRetry(entry)}
+              >
                 Retry
               </button>
               <button
