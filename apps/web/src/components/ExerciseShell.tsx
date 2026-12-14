@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
 import { EXERCISES, type ExerciseMeta } from '../data/exercises';
+import { PageShell } from './PageShell';
 
 interface ExerciseShellProps {
   meta: ExerciseMeta;
@@ -12,32 +12,15 @@ export function ExerciseShell({ meta, children }: ExerciseShellProps) {
   const prev = EXERCISES[index - 1];
   const next = EXERCISES[index + 1];
   return (
-    <article className="exercise">
-      <header className="exercise-head">
-        <p className="mono muted">
-          Exercise {meta.code}
-          {meta.sprint ? ` · ${meta.sprint}` : ''}
-        </p>
-        <h1>
-          <span className="tag">{meta.title}</span>
-        </h1>
-        <p className="exercise-summary">{meta.summary}</p>
-      </header>
+    <PageShell
+      kicker={`Exercise ${meta.code}${meta.sprint ? ` · ${meta.sprint}` : ''}`}
+      title={meta.title}
+      summary={meta.summary}
+      pagerLabel="Exercise pagination"
+      prev={prev ? { to: `/exercises/${prev.slug}`, label: `Ex ${prev.code}` } : undefined}
+      next={next ? { to: `/exercises/${next.slug}`, label: `Ex ${next.code}` } : undefined}
+    >
       {children}
-      <nav className="exercise-pager" aria-label="Exercise pagination">
-        {prev ? (
-          <Link className="btn btn--ghost btn--small" to={`/exercises/${prev.slug}`}>
-            ← Ex {prev.code}
-          </Link>
-        ) : (
-          <span />
-        )}
-        {next ? (
-          <Link className="btn btn--small" to={`/exercises/${next.slug}`}>
-            Ex {next.code} →
-          </Link>
-        ) : null}
-      </nav>
-    </article>
+    </PageShell>
   );
 }
