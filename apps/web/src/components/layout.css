@@ -66,3 +66,4 @@ main { padding: var(--space-7) 0; outline: none; }
 .auth-panel { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 .auth-panel p { margin: 0; font-size: 1.1rem; }
 .auth-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.auth-switch { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin: var(--space-4) 0 0; }
