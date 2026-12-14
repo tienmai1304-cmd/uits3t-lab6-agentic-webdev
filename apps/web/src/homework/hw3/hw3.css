@@ -38,3 +38,4 @@
 .matchday-controls { margin-top: var(--space-4); }
 .matchday-controls p { margin: 0; font-size: 0.85rem; }
 .hw3-latest { min-height: 1.5em; margin: var(--space-4) 0 0; font-size: 0.9rem; }
+.hw3 .story { flex-basis: 230px; }

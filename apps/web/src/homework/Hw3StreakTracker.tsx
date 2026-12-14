@@ -1,6 +1,8 @@
 import { realtimeMode } from '../features/realtime';
 import { demoBus } from '../features/realtime/demoRealtime';
+import { StoriesStrip } from '../features/feed/StoriesStrip';
 import { computeStreak } from '../features/streak/computeStreak';
+import { fanStories, reactionFor } from '../features/streak/fanStories';
 import { MatchdayControls } from '../features/streak/MatchdayControls';
 import { relegationDelta } from '../features/streak/relegation';
 import { RelegationSummary } from '../features/streak/RelegationSummary';
@@ -8,17 +10,22 @@ import type { Match } from '../features/streak/schemas';
 import { CLUB, RELEGATION_SPOTS } from '../features/streak/seed';
 import { StandingsTable } from '../features/streak/StandingsTable';
 import { StreakCounter } from '../features/streak/StreakCounter';
-import { MATCHDAY_CHANNEL, RESULT_EVENT, useMatchday } from '../features/streak/useMatchday';
+import { MATCHDAY_CHANNEL, REACTION_EVENT, RESULT_EVENT, useMatchday } from '../features/streak/useMatchday';
+import '../features/feed/feed.css';
 import './hw3/hw3.css';
 
 /** HW 3 — Man Dan FC (a fictional club) losing-streak tracker. */
 export default function Hw3StreakTracker() {
   const { state, rejected } = useMatchday();
-  const { matches, table, previous, matchday, latest } = state;
+  const { matches, table, previous, matchday, latest, reactions } = state;
   const streak = computeStreak(matches, CLUB);
   const delta = relegationDelta(table, CLUB, { previous, relegationSpots: RELEGATION_SPOTS });
-  /** Demo mode: behave like the server and broadcast on the channel the page listens to. */
-  const publish = (m: Match) => demoBus.emit(MATCHDAY_CHANNEL, RESULT_EVENT, m);
+  /** Demo mode: behave like the server: broadcast the result, then a post-match fan reaction. */
+  const publish = (m: Match) => {
+    demoBus.emit(MATCHDAY_CHANNEL, RESULT_EVENT, m);
+    const reaction = reactionFor(m, CLUB);
+    if (reaction) demoBus.emit(MATCHDAY_CHANNEL, REACTION_EVENT, reaction);
+  };
 
   return (
     <div className="hw3">
@@ -64,8 +71,9 @@ export default function Hw3StreakTracker() {
           <h2 id="hw3-fans">
             <span className="tag">Fan reactions</span>
           </h2>
-          <p>Post-match stories from the away end.</p>
+          <p>Post-match stories from the away end; new ones arrive after each result.</p>
         </div>
+        <StoriesStrip stories={fanStories(reactions)} label="Fan reactions" />
       </section>
     </div>
   );
