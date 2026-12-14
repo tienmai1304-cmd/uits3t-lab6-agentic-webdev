@@ -7,6 +7,7 @@ import { NotFoundPage } from './NotFoundPage';
 /** Each homework is code-split into its own chunk (same pattern as ExerciseRouter). */
 const PAGES: Record<string, LazyExoticComponent<ComponentType>> = {
   '1': lazy(() => import('../homework/Hw1MediaPlatform')),
+  '2': lazy(() => import('../homework/Hw2McpQaAgent')),
 };
 
 export default function HomeworkRouter() {

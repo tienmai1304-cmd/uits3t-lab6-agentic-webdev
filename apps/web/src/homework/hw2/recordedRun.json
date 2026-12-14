@@ -1,0 +1,252 @@
+{
+  "meta": {
+    "recordedAt": "2026-12-14",
+    "route": "/fixture/post-tools",
+    "model": "MockLanguageModelV4 (scripted plan, no API key)",
+    "real": [
+      "MCP server",
+      "headless Chromium audit",
+      "propose_a11y_patch diffs",
+      "applyUnifiedDiff writes"
+    ],
+    "stepCap": 15,
+    "stepsUsed": 6
+  },
+  "approvals": [
+    {
+      "approvalId": "aitxt-bDSZhuB38bBMeOx8DWIDcrnn",
+      "file": "src/PostTools.tsx",
+      "rule": "button-name",
+      "diff": "--- a/src/PostTools.tsx\n+++ b/src/PostTools.tsx\n@@ -2,7 +2,7 @@\n   return (\n     <section className=\"post-tools\">\n       <h2>Post tools</h2>\n-      <button type=\"button\" className=\"icon-btn\" onClick={handleDelete}>\n+      <button aria-label=\"Delete\" type=\"button\" className=\"icon-btn\" onClick={handleDelete}>\n         <TrashIcon />\n       </button>\n       <a href={`/post/${id}`}>\n",
+      "approved": true,
+      "reason": "Approved by developer"
+    },
+    {
+      "approvalId": "aitxt-2O6jdTm0yRJlNrETiXik6VbK",
+      "file": "src/PostTools.tsx",
+      "rule": "image-name",
+      "diff": "--- a/src/PostTools.tsx\n+++ b/src/PostTools.tsx\n@@ -6,7 +6,7 @@\n         <TrashIcon />\n       </button>\n       <a href={`/post/${id}`}>\n-        <img src={thumb} />\n+        <img alt=\"\" src={thumb} />\n       </a>\n     </section>\n   );\n",
+      "approved": false,
+      "reason": "alt=\"\" hides the thumbnail; I will write a real description"
+    },
+    {
+      "approvalId": "aitxt-ZrXenWxBpi1qWtdjkjl6L4uS",
+      "file": "src/PostTools.tsx",
+      "rule": "link-name",
+      "diff": "--- a/src/PostTools.tsx\n+++ b/src/PostTools.tsx\n@@ -5,7 +5,7 @@\n       <button aria-label=\"Delete\" type=\"button\" className=\"icon-btn\" onClick={handleDelete}>\n         <TrashIcon />\n       </button>\n-      <a href={`/post/${id}`}>\n+      <a aria-label=\"Open post\" href={`/post/${id}`}>\n         <img src={thumb} />\n       </a>\n     </section>\n",
+      "approved": true,
+      "reason": "Approved by developer"
+    }
+  ],
+  "entries": [
+    {
+      "kind": "user",
+      "text": "Audit /fixture/post-tools and scan src for secrets, then propose fixes."
+    },
+    {
+      "kind": "tool-call",
+      "callId": "call_1",
+      "tool": "scan_env_secrets",
+      "input": {
+        "dir": "src"
+      }
+    },
+    {
+      "kind": "tool-result",
+      "callId": "call_1",
+      "tool": "scan_env_secrets",
+      "isError": true,
+      "output": {
+        "isError": true,
+        "text": "SECRETS FOUND: 1 high-severity issue(s) in 2 file(s)\n- [high] generic-secret-assignment (regex) src/LegacyPost.tsx:2 secret…9' (51 chars)",
+        "structured": {
+          "scannedFiles": 2,
+          "leakCount": 1,
+          "envFiles": [],
+          "findings": [
+            {
+              "kind": "generic-secret-assignment",
+              "severity": "high",
+              "detector": "regex",
+              "path": "src/LegacyPost.tsx",
+              "line": 2,
+              "excerpt": "secret…9' (51 chars)"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "tool-call",
+      "callId": "call_2",
+      "tool": "audit_wcag_route",
+      "input": {
+        "route": "/fixture/post-tools"
+      }
+    },
+    {
+      "kind": "tool-result",
+      "callId": "call_2",
+      "tool": "audit_wcag_route",
+      "isError": true,
+      "output": {
+        "isError": true,
+        "text": "WCAG VIOLATIONS on http://127.0.0.1:<port>/fixture/post-tools: 3\n- button-name (WCAG 4.1.2) button in main: Button has no accessible name: add visible text or aria-label.\n- link-name (WCAG 2.4.4) link in main: Link has no accessible name: add link text, or alt text on its image.\n- image-name (WCAG 1.1.1) img in main > link: Image has no text alternative: add alt text, or alt=\"\" if decorative.",
+        "structured": {
+          "url": "http://127.0.0.1:<port>/fixture/post-tools",
+          "finalUrl": "http://127.0.0.1:<port>/fixture/post-tools",
+          "status": 200,
+          "title": "Post tools",
+          "blockedRequests": 0,
+          "violationCount": 3,
+          "violations": [
+            {
+              "rule": "button-name",
+              "role": "button",
+              "line": 4,
+              "path": "main",
+              "snippet": "button",
+              "message": "Button has no accessible name: add visible text or aria-label.",
+              "wcag": "4.1.2"
+            },
+            {
+              "rule": "link-name",
+              "role": "link",
+              "line": 5,
+              "path": "main",
+              "snippet": "link",
+              "message": "Link has no accessible name: add link text, or alt text on its image.",
+              "wcag": "2.4.4"
+            },
+            {
+              "rule": "image-name",
+              "role": "img",
+              "line": 7,
+              "path": "main > link",
+              "snippet": "img",
+              "message": "Image has no text alternative: add alt text, or alt=\"\" if decorative.",
+              "wcag": "1.1.1"
+            }
+          ],
+          "stats": {
+            "buttons": 1,
+            "links": 1,
+            "inputs": 0,
+            "headings": 2
+          }
+        }
+      }
+    },
+    {
+      "kind": "tool-call",
+      "callId": "call_3",
+      "tool": "propose_a11y_patch",
+      "input": {
+        "file": "src/PostTools.tsx",
+        "violation": {
+          "rule": "button-name"
+        }
+      }
+    },
+    {
+      "kind": "approval-request",
+      "approvalId": "aitxt-bDSZhuB38bBMeOx8DWIDcrnn",
+      "callId": "call_3"
+    },
+    {
+      "kind": "approval-response",
+      "approvalId": "aitxt-bDSZhuB38bBMeOx8DWIDcrnn",
+      "approved": true,
+      "reason": "Approved by developer"
+    },
+    {
+      "kind": "tool-result",
+      "callId": "call_3",
+      "tool": "propose_a11y_patch",
+      "isError": false,
+      "output": {
+        "ok": true,
+        "message": "Patched src/PostTools.tsx",
+        "diff": "--- a/src/PostTools.tsx\n+++ b/src/PostTools.tsx\n@@ -2,7 +2,7 @@\n   return (\n     <section className=\"post-tools\">\n       <h2>Post tools</h2>\n-      <button type=\"button\" className=\"icon-btn\" onClick={handleDelete}>\n+      <button aria-label=\"Delete\" type=\"button\" className=\"icon-btn\" onClick={handleDelete}>\n         <TrashIcon />\n       </button>\n       <a href={`/post/${id}`}>\n",
+        "applied": true,
+        "file": "src/PostTools.tsx"
+      }
+    },
+    {
+      "kind": "tool-call",
+      "callId": "call_4",
+      "tool": "propose_a11y_patch",
+      "input": {
+        "file": "src/PostTools.tsx",
+        "violation": {
+          "rule": "image-name"
+        }
+      }
+    },
+    {
+      "kind": "approval-request",
+      "approvalId": "aitxt-2O6jdTm0yRJlNrETiXik6VbK",
+      "callId": "call_4"
+    },
+    {
+      "kind": "approval-response",
+      "approvalId": "aitxt-2O6jdTm0yRJlNrETiXik6VbK",
+      "approved": false,
+      "reason": "alt=\"\" hides the thumbnail; I will write a real description"
+    },
+    {
+      "kind": "tool-result",
+      "callId": "call_4",
+      "tool": "propose_a11y_patch",
+      "isError": true,
+      "output": {
+        "type": "execution-denied",
+        "reason": "alt=\"\" hides the thumbnail; I will write a real description"
+      }
+    },
+    {
+      "kind": "tool-call",
+      "callId": "call_5",
+      "tool": "propose_a11y_patch",
+      "input": {
+        "file": "src/PostTools.tsx",
+        "violation": {
+          "rule": "link-name",
+          "label": "Open post"
+        }
+      }
+    },
+    {
+      "kind": "approval-request",
+      "approvalId": "aitxt-ZrXenWxBpi1qWtdjkjl6L4uS",
+      "callId": "call_5"
+    },
+    {
+      "kind": "approval-response",
+      "approvalId": "aitxt-ZrXenWxBpi1qWtdjkjl6L4uS",
+      "approved": true,
+      "reason": "Approved by developer"
+    },
+    {
+      "kind": "tool-result",
+      "callId": "call_5",
+      "tool": "propose_a11y_patch",
+      "isError": false,
+      "output": {
+        "ok": true,
+        "message": "Patched src/PostTools.tsx",
+        "diff": "--- a/src/PostTools.tsx\n+++ b/src/PostTools.tsx\n@@ -5,7 +5,7 @@\n       <button aria-label=\"Delete\" type=\"button\" className=\"icon-btn\" onClick={handleDelete}>\n         <TrashIcon />\n       </button>\n-      <a href={`/post/${id}`}>\n+      <a aria-label=\"Open post\" href={`/post/${id}`}>\n         <img src={thumb} />\n       </a>\n     </section>\n",
+        "applied": true,
+        "file": "src/PostTools.tsx"
+      }
+    },
+    {
+      "kind": "assistant",
+      "text": "Report for /fixture/post-tools:\n- Secrets: 1 high-severity finding (src/LegacyPost.tsx:2, secretAccessKey). Not patched: rotate the key and move it to the server environment.\n- WCAG: 3 violations. Patched with approval: icon button named \"Delete\", link named \"Open post\".\n- Denied: alt=\"\" on the thumbnail. Not retried; it still needs a human-written alt text.\n- Next: re-run audit_wcag_route and the Playwright + axe suite on the real route."
+    }
+  ],
+  "after": {
+    "file": "src/PostTools.tsx",
+    "content": "export function PostTools({ id, thumb, handleDelete }: PostToolsProps) {\n  return (\n    <section className=\"post-tools\">\n      <h2>Post tools</h2>\n      <button aria-label=\"Delete\" type=\"button\" className=\"icon-btn\" onClick={handleDelete}>\n        <TrashIcon />\n      </button>\n      <a aria-label=\"Open post\" href={`/post/${id}`}>\n        <img src={thumb} />\n      </a>\n    </section>\n  );\n}\n"
+  }
+}

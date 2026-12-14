@@ -78,7 +78,9 @@ describe('runHealing', () => {
     const { root, mcp, agent } = await setup([['propose_a11y_patch', PROPOSE]]);
     const messages = await runHealing({ agent, mcp, prompt: 'Heal', decide: async () => ({ approved: false, reason: 'No' }) });
     expect(readFileSync(join(root, 'Toolbar.tsx'), 'utf8')).toBe(SRC);
-    expect(toTranscript(messages)).toContainEqual(expect.objectContaining({ kind: 'approval-response', approved: false, reason: 'No' }));
+    const t = toTranscript(messages);
+    expect(t).toContainEqual(expect.objectContaining({ kind: 'approval-response', approved: false, reason: 'No' }));
+    expect(t).toContainEqual(expect.objectContaining({ kind: 'tool-result', isError: true, output: { type: 'execution-denied', reason: 'No' } }));
   });
 
   it('stops asking after maxRounds even if the model keeps proposing', async () => {

@@ -16,8 +16,11 @@ type Part = { type: string } & Record<string, unknown>;
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
-/** Tool outputs are `{ type: 'json' | 'text' | 'error-text' | 'error-json', value }`. */
+/** Tool outputs are `{ type: 'json' | 'text' | 'error-text' | 'error-json', value }` or `{ type: 'execution-denied', reason }`. */
 function unwrapOutput(output: unknown): { isError: boolean; output: unknown } {
+  if (output && typeof output === 'object' && (output as { type?: unknown }).type === 'execution-denied') {
+    return { isError: true, output };
+  }
   if (output && typeof output === 'object' && 'type' in output && 'value' in output) {
     const { type, value } = output as { type: string; value: unknown };
     return { isError: type.startsWith('error') || isErrorPayload(value), output: value };
