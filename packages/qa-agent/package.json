@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "tsx src/cli.ts",
+    "heal": "tsx src/healCli.ts",
     "snapshot": "tsx src/playwrightSnapshot.ts",
     "typecheck": "tsc --noEmit"
   },
