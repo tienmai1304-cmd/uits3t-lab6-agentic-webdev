@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { collectFiles, readGitignore } from './fs.ts';
 import { auditWcagButtons, scanForLeaks } from './scanners/index.ts';
+import { scanEnvSecrets } from './secrets/scanEnvSecrets.ts';
 
 const DirInput = z.object({
   dir: z.string().min(1).describe('Directory to scan, relative to the workspace root, e.g. "apps/web/src"'),
@@ -20,6 +21,22 @@ const WcagOutput = z.object({
   violationCount: z.number().int(),
   violations: z.array(
     z.object({ rule: z.string(), path: z.string(), line: z.number().int(), snippet: z.string(), fix: z.string() }),
+  ),
+});
+
+const SecretsOutput = z.object({
+  scannedFiles: z.number().int(),
+  leakCount: z.number().int(),
+  envFiles: z.array(z.object({ path: z.string(), gitignored: z.boolean() })),
+  findings: z.array(
+    z.object({
+      kind: z.string(),
+      severity: z.enum(['high', 'info']),
+      detector: z.enum(['regex', 'ast']),
+      path: z.string(),
+      line: z.number().int(),
+      excerpt: z.string(),
+    }),
   ),
 });
 
@@ -82,6 +99,35 @@ export function createAuditServer(root: string): McpServer {
         return { isError: violations.length > 0, content: [{ type: 'text', text: summary }], structuredContent };
       } catch (err) {
         return toolError(`Audit failed: ${(err as Error).message}`);
+      }
+    },
+  );
+
+  server.registerTool(
+    'scan_env_secrets',
+    {
+      title: 'Scan env & secrets',
+      description:
+        'Read-only. Regex + TypeScript-AST scan of .env, config and source under `dir` for API keys, unmasked tokens, ' +
+        'string literals assigned to *key*/*secret*/*token* identifiers, and .env files that .gitignore does not cover ' +
+        '(would be committed). Values are always masked. Secrets inside a git-ignored .env are reported as severity "info"; ' +
+        'everything else is "high" and counted in leakCount. Returns isError=true when leakCount > 0.',
+      inputSchema: DirInput,
+      outputSchema: SecretsOutput,
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ dir }) => {
+      log(`scan_env_secrets dir=${dir}`);
+      try {
+        const files = await collectFiles(root, dir);
+        const report = scanEnvSecrets(files, await readGitignore(root));
+        const lines = report.findings.map((f) => `- [${f.severity}] ${f.kind} (${f.detector}) ${f.path}:${f.line} ${f.excerpt}`);
+        const summary = report.leakCount
+          ? `SECRETS FOUND: ${report.leakCount} high-severity issue(s) in ${report.scannedFiles} file(s)\n${lines.join('\n')}`
+          : `Clean: no exposed secrets in ${report.scannedFiles} file(s).${lines.length ? `\n${lines.join('\n')}` : ''}`;
+        return { isError: report.leakCount > 0, content: [{ type: 'text', text: summary }], structuredContent: report };
+      } catch (err) {
+        return toolError(`Scan failed: ${(err as Error).message}`);
       }
     },
   );

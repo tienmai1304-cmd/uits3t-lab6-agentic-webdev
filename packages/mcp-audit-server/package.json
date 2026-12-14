@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Custom MCP server (v2 SDK) with web-dev audit tools: check_env_leaks, audit_wcag_buttons",
+  "description": "Custom MCP server (v2 SDK) with web-dev audit tools: check_env_leaks, audit_wcag_buttons, scan_env_secrets, audit_wcag_route, propose_a11y_patch",
   "bin": {
     "mcp-audit-server": "./src/index.ts"
   },
@@ -21,11 +21,11 @@
   "devDependencies": {
     "@modelcontextprotocol/client": "^2.5.0",
     "@types/node": "^26.6.12",
-    "tsx": "^4.23.15",
-    "typescript": "~5.9.3"
+    "tsx": "^4.23.15"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.5.0",
+    "typescript": "~5.9.3",
     "zod": "^4.6.7"
   }
 }
