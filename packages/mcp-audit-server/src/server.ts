@@ -1,7 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { auditRoute, defaultLaunch, UrlNotAllowedError, type LaunchBrowser } from './a11y/auditRoute.ts';
-import { collectFiles, readGitignore } from './fs.ts';
+import { collectFiles, readGitignore, readInside } from './fs.ts';
+import { PATCHABLE_RULES, PatchError, proposeA11yPatch } from './patch/proposeA11yPatch.ts';
 import { auditWcagButtons, scanForLeaks } from './scanners/index.ts';
 import { scanEnvSecrets } from './secrets/scanEnvSecrets.ts';
 
@@ -66,6 +67,25 @@ const RouteOutput = z.object({
     }),
   ),
   stats: z.object({ buttons: z.number().int(), links: z.number().int(), inputs: z.number().int(), headings: z.number().int() }),
+});
+
+const PatchInput = z.object({
+  file: z.string().min(1).describe('Source file relative to the workspace root, e.g. "apps/web/src/features/feed/EvidencePostCard.tsx"'),
+  violation: z.object({
+    rule: z.enum(PATCHABLE_RULES).describe('Rule from audit_wcag_buttons or audit_wcag_route'),
+    line: z.number().int().positive().optional().describe('Line of the offending element (audit_wcag_buttons gives it)'),
+    label: z.string().min(1).max(120).optional().describe('Accessible name to add when it cannot be inferred'),
+    state: z.string().regex(/^[A-Za-z_$][\w$.]*$/).optional().describe('State expression for aria-pressed, e.g. "liked"'),
+  }),
+});
+
+const PatchOutput = z.object({
+  file: z.string(),
+  rule: z.enum(PATCHABLE_RULES),
+  line: z.number().int(),
+  description: z.string(),
+  diff: z.string(),
+  applied: z.literal(false),
 });
 
 export interface AuditServerOptions {
@@ -193,6 +213,33 @@ export function createAuditServer(root: string, options: AuditServerOptions = {}
       } catch (err) {
         const message = err instanceof UrlNotAllowedError ? `Refused: ${err.message}` : `Audit failed: ${(err as Error).message}`;
         return toolError(message);
+      }
+    },
+  );
+
+  server.registerTool(
+    'propose_a11y_patch',
+    {
+      title: 'Propose a11y patch [MUTATING]',
+      description:
+        'MUTATING (proposes a source change). Builds the smallest fix for one accessibility violation in `file` — clickable ' +
+        '<div> → <button type="button">, aria-label on unnamed/icon buttons, links and inputs, aria-pressed on toggles, alt on ' +
+        'images — and returns it as a unified diff. This tool itself never writes: the diff may only be applied after explicit ' +
+        "human approval (agent policy toolApproval: { propose_a11y_patch: 'user-approval' }).",
+      inputSchema: PatchInput,
+      outputSchema: PatchOutput,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ file, violation }) => {
+      log(`propose_a11y_patch file=${file} rule=${violation.rule}`);
+      try {
+        const patch = proposeA11yPatch(file, await readInside(root, file), violation);
+        return {
+          content: [{ type: 'text', text: `${patch.description}\n\n${patch.diff}` }],
+          structuredContent: { ...patch, applied: false as const },
+        };
+      } catch (err) {
+        return toolError(err instanceof PatchError ? `No patch: ${err.message}` : `Patch failed: ${(err as Error).message}`);
       }
     },
   );
