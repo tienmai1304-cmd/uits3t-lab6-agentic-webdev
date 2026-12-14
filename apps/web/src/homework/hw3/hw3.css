@@ -1,0 +1,2 @@
+/* HW 3 — streak tracker */
+.hw3 { display: grid; gap: var(--space-2); }
