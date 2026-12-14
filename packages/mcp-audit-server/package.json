@@ -11,6 +11,7 @@
     ".": "./src/server.ts",
     "./scanners": "./src/scanners/index.ts",
     "./a11y": "./src/a11y/parseA11ySnapshot.ts",
+    "./patch": "./src/patch/proposeA11yPatch.ts",
     "./package.json": "./package.json"
   },
   "scripts": {
