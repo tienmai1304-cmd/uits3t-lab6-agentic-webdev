@@ -3,7 +3,7 @@
 Journal of real AI-generated failures found while building Lab 6 (15% of the grade).
 Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2) faulty AI output → (3) root cause → (4) verified fix** (commit + test).
 
-> Entries 1–8 were logged while the exercises were generated with an AI coding agent. Add your own entries below the template as you continue with the homework.
+> Entries 1–8 were logged while the exercises were generated with an AI coding agent; entries 9+ while building the homework. Add your own entries above the template.
 
 ---
 
@@ -60,6 +60,34 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **(2) Faulty output:** plain `<pre>` with `overflow-x: auto` — keyboard users cannot scroll it (WCAG 2.1.1).
 - **(3) Root cause:** Generated UI looked fine visually; a11y of overflow containers is rarely in training examples.
 - **(4) Fix:** `CodeBlock` = labelled focusable region — `d72b689`; guarded by `tests/e2e/a11y.spec.ts` (`f2029e9`).
+
+## 9. Composer read the image with `FormData.get()` → every jsdom test saw an empty file
+- **Date:** 2026-12-14 · **Area:** HW 1
+- **(1) Prompt issued:** "HW1 step 7: composer caption + image → sign → direct PUT with progress; Zod on every user input" (plus the repo rule "use native FormData").
+- **(2) Faulty AI output:** `ComposerSchema.safeParse({ caption: data.get('caption'), file: data.get('media') })`. Three of four new Vitest cases failed: the image field always reported `Choose an image` although `user.upload()` had attached a 4-byte PNG.
+- **(3) Architectural root cause:** user-event attaches files by redefining the input's `files` property; jsdom's form-data-set algorithm reads its internal file list, so `new FormData(form).get('media')` is an empty `File`. The agent applied a rule ("native FormData") literally to a value that is a DOM `FileList`, and assumed jsdom behaves like Chromium.
+- **(4) Verified manual fix:** read the `File` from `form.elements.namedItem('media').files[0]` (still native, same object a browser `FormData` carries) — `7ca6b0c`; guarded by `PostComposer.test.tsx` (empty / wrong type / valid submit) and the real-browser upload in `tests/e2e/hw1.spec.ts` (`3e1360c`).
+
+## 10. Stories "scrollable region" was focusable but the scrolling element was its child
+- **Date:** 2026-12-14 · **Area:** HW 1 (latent since Ex 0.2)
+- **(1) Prompt issued:** Ex 0.2 "Stories strip: horizontally scrolling, keyboard-reachable" → HW1 step 6 "Stories carousel with prev/next buttons and keyboard arrows".
+- **(2) Faulty AI output:** `<div role="region" tabIndex={0}><ul className="stories">` with `overflow-x: auto` on `.stories` (the `<ul>`). The wrapper received focus, but arrow keys scrolled nothing because the wrapper itself never overflowed; axe passed because the `<ul>` had no focusable children to flag.
+- **(3) Architectural root cause:** the model satisfied the lint rule (`tabIndex` on a region) and the axe rule independently, without checking that the focused element is the one that scrolls. Static checks cannot see which box overflows.
+- **(4) Verified manual fix:** overflow moved to the focusable region, which is now the carousel track with `aria-roledescription="carousel"` and explicit ←/→/Home/End handling — `ddadd50`; `StoriesStrip.test.tsx` asserts the keyboard calls scroll the region, the HW1 Playwright flow clicks the Next button.
+
+## 11. Toggle buttons changed their accessible name *and* `aria-pressed`
+- **Date:** 2026-12-14 · **Area:** HW 1 (latent since Ex 0.2)
+- **(1) Prompt issued:** "WCAG 2.2 AA post cards: `<button aria-pressed>`".
+- **(2) Faulty AI output:** `aria-pressed={verified} aria-label={verified ? 'Remove verification' : 'Verify evidence'}` (same for Like/Unlike). Screen readers announce "Remove verification, toggle button, pressed" — the state twice, contradicting itself; the visible text "✔ Verified" was also not contained in the name (WCAG 2.5.3 Label in Name).
+- **(3) Architectural root cause:** two common patterns (label swap for action buttons, `aria-pressed` for toggles) were merged; no automated check catches it (axe's label-in-name rule is experimental and off by default).
+- **(4) Verified manual fix:** constant names "Like post" / "Verify evidence", state only via `aria-pressed`, icon `aria-hidden` — `18fae3c`; `EvidencePostCard.test.tsx` and `tests/e2e/flows.spec.ts` now assert the same name before and after pressing.
+
+## 12. Ambiguous "Retry" buttons in the failure banner
+- **Date:** 2026-12-14 · **Area:** HW 1
+- **(1) Prompt issued:** "rollback with a `role="alert"` banner and Retry button".
+- **(2) Faulty AI output:** every failed post rendered `<button>Retry</button>`; Playwright strict mode then failed with `getByRole('button', { name: 'Retry' }) resolved to 2 elements` because Discard's label "Discard “Retry me …”" also matched.
+- **(3) Architectural root cause:** the generated banner was designed for a single failure; repeated controls without context are indistinguishable for screen-reader users (WCAG 2.4.6 / 2.4.9 link/button purpose).
+- **(4) Verified manual fix:** `aria-label="Retry “<caption>”"` per item — `9bd4725`; rollback + Retry Playwright test — `3e1360c`.
 
 ---
 

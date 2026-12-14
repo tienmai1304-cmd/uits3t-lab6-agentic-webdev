@@ -17,7 +17,7 @@ Mỗi file là **một prompt riêng cho một bài** (không gộp một prompt
 | ex-2.2-tool-loop-agent.md | Exercise 2.2 | /exercises/2-2 | Đã làm trong repo |
 | ex-3.1-agents-md-ci.md | Exercise 3.1 | /exercises/3-1 | Đã làm trong repo |
 | ex-3.2-career-skills.md | Exercise 3.2 | /exercises/3-2 | Đã làm trong repo |
-| hw-1-media-social-platform.md | Homework 1 | /homework/1 | Chưa làm |
+| hw-1-media-social-platform.md | Homework 1 | /homework/1 | Đã làm trong repo |
 | hw-2-mcp-qa-agent.md | Homework 2 | /homework/2 | Chưa làm |
 | hw-3-man-dan-fc-ci-observability.md | Homework 3 | /homework/3 | Chưa làm |
 | bonus-1-optimistic-idempotency.md | Bonus A1 | /bonus/1 | Chưa làm |

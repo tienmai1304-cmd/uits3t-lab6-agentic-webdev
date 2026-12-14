@@ -13,6 +13,35 @@ One monorepo for every Lab 6 exercise. Each exercise is its own route in the web
 | `/exercises/2-2` | 2.2 ToolLoopAgent & Playwright MCP | `packages/qa-agent` |
 | `/exercises/3-1` | 3.1 AGENTS.md & CI gates | `AGENTS.md`, `.github/workflows/ci.yml`, `tests/e2e` |
 | `/exercises/3-2` | 3.2 Job-winning skills in 2026 | `apps/web/src/features/career` |
+| `/homework/1` (+ `/homework/1/post/:id`) | HW 1 media social platform | `apps/web/src/homework/Hw1MediaPlatform.tsx`, `features/feed`, `apps/api/src/routes/posts.ts` |
+
+## Homework 1 — #JusticeForHimassTanVuu media social platform
+`/homework/1` composes the exercise modules into one signed-in product page (`git log --oneline --grep "(hw1)"`).
+
+| Concern | How | Code |
+| --- | --- | --- |
+| Signed-in gate | Ex 0.1 `AuthForm` in the native `<dialog>`, auto-opened while signed out | `features/auth/SignInGate.tsx` |
+| Feed | `GET /api/v2/posts?cursor=` keyset pagination (`{ createdAt: -1, _id: -1 }`, 20/page, opaque base64url cursor); `usePosts()` aborts on unmount, Zod-parses every page, `loadMore()` | `apps/api/src/posts/cursor.ts`, `features/feed/usePosts.ts` |
+| Stories | APG carousel: focusable region with `aria-roledescription="carousel"`, prev/next buttons, ←/→/Home/End | `features/feed/StoriesStrip.tsx` |
+| Upload | Zod `ComposerSchema` → `POST /api/v2/media/sign` (TTL 120 s) → direct `PUT` to R2/S3/dev bucket with live progress → `POST /api/v2/posts` | `features/feed/PostComposer.tsx`, `features/media/publishPost.ts` |
+| Optimistic insert | `temp-<uuid>` card with preview + progress, swapped for the server post; on failure rolled back into a `role="alert"` banner with Retry/Discard | `features/feed/feedReducer.ts`, `useOptimisticPublish.ts` |
+| Realtime | API triggers `posts` / `post.created` via the `pusher` server SDK after insert (no-op without keys); web dedupes by `_id` and by the signed bucket URL when the echo beats our own response | `apps/api/src/realtime/publisher.ts`, `features/feed/usePusherDelta.ts` |
+| Detail | `/homework/1/post/:id` lightbox in `<dialog>`; deep links use `GET /api/v2/posts/:id` | `features/feed/PostLightbox.tsx` |
+| Like / verify | `PATCH /api/v2/posts/:id/{like,verify}` with absolute booleans (idempotent) behind the bearer guard; optimistic toggle with rollback and stale-response guard | `routes/posts.ts`, `features/feed/useReactions.ts` |
+| Guardrails | 401 on every mutation route (route discovery test), axe + zero-console Playwright flow | `apps/api/src/auth/mutationRoutes.test.ts`, `tests/e2e/hw1.spec.ts` |
+
+API surface used by HW 1:
+
+| Method | Path | Auth | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/v2/posts?cursor=&limit=` | public | `{ items, nextCursor }`, limit ≤ 50 |
+| GET | `/api/v2/posts/:id` | public | 404 when missing |
+| POST | `/api/v2/media/sign` | Bearer | `{ mimeType, size }` → presigned PUT (120 s) |
+| POST | `/api/v2/posts` | Bearer | JSON metadata only; publishes `post.created` |
+| PATCH | `/api/v2/posts/:id/verify` | Bearer | `{ verified: boolean }` |
+| PATCH | `/api/v2/posts/:id/like` | Bearer | `{ liked: boolean }` |
+
+Demo mode needs no keys (demo auth, in-memory posts, dev bucket, in-browser bus that replays the Pusher echo). Real services: `VITE_FIREBASE_*`, `VITE_PUSHER_KEY/CLUSTER` in `apps/web/.env.local`; `MONGODB_URI`, `R2_*`/`CDN_BASE_URL`, `FIREBASE_PROJECT_ID` (+ `GOOGLE_APPLICATION_CREDENTIALS`), `PUSHER_APP_ID/KEY/SECRET/CLUSTER` in `apps/api/.env` — then set `ALLOW_DEMO_AUTH=false`.
 
 ## Stack
 React 19 (`createRoot`) · TypeScript strict · Zod v4 · React Router 7 · Vite · Express 5 · Mongoose 9.13 · Multer 2.5 · R2/S3 presigner · Firebase modular · pusher-js · `@modelcontextprotocol/server` v2 · AI SDK 7 `ToolLoopAgent` · Playwright MCP · Vitest · Playwright + axe
