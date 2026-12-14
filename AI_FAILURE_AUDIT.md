@@ -3,7 +3,7 @@
 Journal of real AI-generated failures found while building Lab 6 (15% of the grade).
 Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2) faulty AI output → (3) root cause → (4) verified fix** (commit + test).
 
-> Entries 1–8 were logged while the exercises were generated with an AI coding agent. Add your own entries below the template as you continue with the homework.
+> Entries 1–8 were logged while the exercises were generated with an AI coding agent; entries 9+ while building the homework. Add your own entries above the template.
 
 ---
 
@@ -60,6 +60,69 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **(2) Faulty output:** plain `<pre>` with `overflow-x: auto` — keyboard users cannot scroll it (WCAG 2.1.1).
 - **(3) Root cause:** Generated UI looked fine visually; a11y of overflow containers is rarely in training examples.
 - **(4) Fix:** `CodeBlock` = labelled focusable region — `d72b689`; guarded by `tests/e2e/a11y.spec.ts` (`f2029e9`).
+
+## 9. Composer read the image with `FormData.get()` → every jsdom test saw an empty file
+- **Date:** 2026-12-14 · **Area:** HW 1
+- **(1) Prompt issued:** "HW1 step 7: composer caption + image → sign → direct PUT with progress; Zod on every user input" (plus the repo rule "use native FormData").
+- **(2) Faulty AI output:** `ComposerSchema.safeParse({ caption: data.get('caption'), file: data.get('media') })`. Three of four new Vitest cases failed: the image field always reported `Choose an image` although `user.upload()` had attached a 4-byte PNG.
+- **(3) Architectural root cause:** user-event attaches files by redefining the input's `files` property; jsdom's form-data-set algorithm reads its internal file list, so `new FormData(form).get('media')` is an empty `File`. The agent applied a rule ("native FormData") literally to a value that is a DOM `FileList`, and assumed jsdom behaves like Chromium.
+- **(4) Verified manual fix:** read the `File` from `form.elements.namedItem('media').files[0]` (still native, same object a browser `FormData` carries) — `7ca6b0c`; guarded by `PostComposer.test.tsx` (empty / wrong type / valid submit) and the real-browser upload in `tests/e2e/hw1.spec.ts` (`3e1360c`).
+
+## 10. Stories "scrollable region" was focusable but the scrolling element was its child
+- **Date:** 2026-12-14 · **Area:** HW 1 (latent since Ex 0.2)
+- **(1) Prompt issued:** Ex 0.2 "Stories strip: horizontally scrolling, keyboard-reachable" → HW1 step 6 "Stories carousel with prev/next buttons and keyboard arrows".
+- **(2) Faulty AI output:** `<div role="region" tabIndex={0}><ul className="stories">` with `overflow-x: auto` on `.stories` (the `<ul>`). The wrapper received focus, but arrow keys scrolled nothing because the wrapper itself never overflowed; axe passed because the `<ul>` had no focusable children to flag.
+- **(3) Architectural root cause:** the model satisfied the lint rule (`tabIndex` on a region) and the axe rule independently, without checking that the focused element is the one that scrolls. Static checks cannot see which box overflows.
+- **(4) Verified manual fix:** overflow moved to the focusable region, which is now the carousel track with `aria-roledescription="carousel"` and explicit ←/→/Home/End handling — `ddadd50`; `StoriesStrip.test.tsx` asserts the keyboard calls scroll the region, the HW1 Playwright flow clicks the Next button.
+
+## 11. Toggle buttons changed their accessible name *and* `aria-pressed`
+- **Date:** 2026-12-14 · **Area:** HW 1 (latent since Ex 0.2)
+- **(1) Prompt issued:** "WCAG 2.2 AA post cards: `<button aria-pressed>`".
+- **(2) Faulty AI output:** `aria-pressed={verified} aria-label={verified ? 'Remove verification' : 'Verify evidence'}` (same for Like/Unlike). Screen readers announce "Remove verification, toggle button, pressed" — the state twice, contradicting itself; the visible text "✔ Verified" was also not contained in the name (WCAG 2.5.3 Label in Name).
+- **(3) Architectural root cause:** two common patterns (label swap for action buttons, `aria-pressed` for toggles) were merged; no automated check catches it (axe's label-in-name rule is experimental and off by default).
+- **(4) Verified manual fix:** constant names "Like post" / "Verify evidence", state only via `aria-pressed`, icon `aria-hidden` — `18fae3c`; `EvidencePostCard.test.tsx` and `tests/e2e/flows.spec.ts` now assert the same name before and after pressing.
+
+## 12. Ambiguous "Retry" buttons in the failure banner
+- **Date:** 2026-12-14 · **Area:** HW 1
+- **(1) Prompt issued:** "rollback with a `role="alert"` banner and Retry button".
+- **(2) Faulty AI output:** every failed post rendered `<button>Retry</button>`; Playwright strict mode then failed with `getByRole('button', { name: 'Retry' }) resolved to 2 elements` because Discard's label "Discard “Retry me …”" also matched.
+- **(3) Architectural root cause:** the generated banner was designed for a single failure; repeated controls without context are indistinguishable for screen-reader users (WCAG 2.4.6 / 2.4.9 link/button purpose).
+- **(4) Verified manual fix:** `aria-label="Retry “<caption>”"` per item — `9bd4725`; rollback + Retry Playwright test — `3e1360c`.
+
+## 13. `audit_wcag_route` assumed the bundled Chromium is installed
+- **Date:** 2026-12-14 · **Area:** HW 2
+- **(1) Prompt issued:** "`audit_wcag_route` tool: launches headless Playwright, navigates to a URL, takes the accessibility tree".
+- **(2) Faulty AI output:** `chromium.launch({ headless: true })` only. On a machine without `npx playwright install` every call returned `browserType.launch: Executable doesn't exist at …\ms-playwright\chromium_headless_shell-…`, so the tool reported an error for every route.
+- **(3) Architectural root cause:** the generated code mirrored the CI setup (where browsers are installed) and never considered the developer machine the MCP server actually runs on.
+- **(4) Verified manual fix:** `defaultLaunch` falls back to the installed `chrome` / `msedge` channels — `b768af1`; the fixture test runs when any browser exists and CI sets `REQUIRE_BROWSER=1` so a missing browser fails instead of skipping — `580d003`.
+
+## 14. Denied tool calls were recorded as successful in the transcript
+- **Date:** 2026-12-14 · **Area:** HW 2
+- **(1) Prompt issued:** "recorded run transcript" for the `/homework/2` page (convert `ModelMessage[]` to a flat transcript).
+- **(2) Faulty AI output:** `unwrapOutput()` only knew `{ type: 'json' | 'text' | 'error-*', value }`; a denied call's result is `{ type: 'execution-denied', reason }` (no `value`), so it was rendered with an "ok" badge.
+- **(3) Architectural root cause:** the AI SDK 7 output union was inferred from the common cases; the approval-specific variant only appears after a human says no, which the first happy-path recording did not exercise.
+- **(4) Verified manual fix:** `execution-denied` is mapped to `isError: true` — `33141bc`; `healRun.test.ts` asserts the denied result, and the page test/e2e count one "denied" entry.
+
+## 15. Test looked for the approved tool result in `result.steps`
+- **Date:** 2026-12-14 · **Area:** HW 2
+- **(1) Prompt issued:** "mock model: approval required, denied patch is not written".
+- **(2) Faulty AI output:** `second.steps.flatMap((s) => s.toolResults).find(...)` → `undefined`, although the file had been patched.
+- **(3) Architectural root cause:** in AI SDK 7 an approved call executes *before* the next model step, so its result is only in `responseMessages` as a `tool` message; the generated assertion assumed every tool result belongs to a step.
+- **(4) Verified manual fix:** the test reads `responseMessages` (`tool-result` for `propose_a11y_patch`) — `6320137`.
+
+## 16. Lazy routes shifted the whole page sideways (CLS 0.87)
+- **Date:** 2026-12-14 · **Area:** HW 3 (affects every long route)
+- **(1) Prompt issued:** "add a Lighthouse CI step (`@lhci/cli`, a11y ≥ 0.95)".
+- **(2) Faulty AI output:** the first LHCI run passed accessibility (1.00) but reported performance 0.76 on `/homework/2` and `/homework/3`: CLS 0.80 / 0.87, all from `<div class="frame">`. The generated layout centred the frame with `margin: 0 auto` and lazily loaded long pages; when the content outgrew the viewport the scrollbar appeared and the whole frame moved.
+- **(3) Architectural root cause:** Playwright's headless Chromium hides scrollbars (`--hide-scrollbars`), so every existing e2e test ran in a layout where the shift cannot happen; only Lighthouse (and real users) saw it.
+- **(4) Verified manual fix:** `tests/e2e/cls.spec.ts` re-enables scrollbars and measures CLS with `PerformanceObserver` (failed with 0.798 / 0.872), then `html { scrollbar-gutter: stable; }` — `65451c7`; LHCI now reports performance 0.99 on those routes.
+
+## 17. `web-vitals` resolved to an old major
+- **Date:** 2026-12-14 · **Area:** HW 3
+- **(1) Prompt issued:** "Core Web Vitals (LCP, INP, CLS) via `web-vitals`".
+- **(2) Faulty AI output:** `npm install web-vitals -w @lab6/web` recorded `"web-vitals": "^4.2.4"` (a hoisted copy already in the tree) while the current major is 6.
+- **(3) Architectural root cause:** in a workspace, npm reused an existing hoisted version instead of the latest; nothing failed, so the old major would have shipped silently.
+- **(4) Verified manual fix:** pinned `web-vitals@^6` (6.2.3, the version `@sentry/browser-utils` also uses), verified with `npm ls web-vitals` — `e3b39ff`; `observability.test.tsx` covers the `onLCP/onINP/onCLS` wiring.
 
 ---
 

@@ -6,7 +6,7 @@ describe('api app', () => {
   it('responds to health checks with storage and db kinds', async () => {
     const res = await request(testApp()).get('/api/health');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true, storage: 'local-dev-bucket', db: 'memory' });
+    expect(res.body).toEqual({ ok: true, storage: 'local-dev-bucket', db: 'memory', realtime: 'noop' });
   });
 
   it('sends security headers and no x-powered-by', async () => {

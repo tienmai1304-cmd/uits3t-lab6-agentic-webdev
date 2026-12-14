@@ -9,6 +9,7 @@ import './styles/ui.css';
 import './components/layout.css';
 
 const ExerciseRouter = lazy(() => import('./pages/ExerciseRouter'));
+const HomeworkRouter = lazy(() => import('./pages/HomeworkRouter'));
 
 export function App() {
   return (
@@ -21,6 +22,14 @@ export function App() {
             element={
               <Suspense fallback={<p className="mono">Loading exercise…</p>}>
                 <ExerciseRouter />
+              </Suspense>
+            }
+          />
+          <Route
+            path="homework/:slug/*"
+            element={
+              <Suspense fallback={<p className="mono">Loading homework…</p>}>
+                <HomeworkRouter />
               </Suspense>
             }
           />

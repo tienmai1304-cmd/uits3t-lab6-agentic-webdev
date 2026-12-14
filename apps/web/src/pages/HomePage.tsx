@@ -1,15 +1,40 @@
 import { Link } from 'react-router';
 import { EXERCISES } from '../data/exercises';
+import { HOMEWORK } from '../data/homework';
 import { HeroArt } from '../components/HeroArt';
 import './home.css';
 
 const STACK = ['React 19', 'TypeScript', 'Zod v4', 'Express 5', 'MCP v2', 'Playwright'] as const;
 
-const HOMEWORKS = [
-  { code: 'HW 1', text: 'Full-stack #JusticeForHimassTanVuu media social platform with signed direct uploads.' },
-  { code: 'HW 2', text: 'Custom web-dev MCP server with three typed tools and a self-healing QA agent.' },
-  { code: 'HW 3', text: 'Man Dan FC streak tracker with GitHub Actions CI, Sentry RUM and portfolio delivery.' },
-] as const;
+/** Alternate light/dark like a checkerboard: L D / D L / L D ... */
+const isDark = (i: number) => (Math.floor(i / 2) % 2 === 0 ? i % 2 === 1 : i % 2 === 0);
+
+interface RouteCardProps {
+  index: number;
+  heading: string;
+  summary: string;
+  to: string;
+  linkLabel: string;
+  linkText: string;
+}
+
+function RouteCard({ index, heading, summary, to, linkLabel, linkText }: RouteCardProps) {
+  const dark = isDark(index);
+  return (
+    <li className={`ex-card${dark ? ' ex-card--dark' : ''}`}>
+      <h3>
+        <span className={`tag${dark ? ' tag--light' : ''}`}>{heading}</span>
+      </h3>
+      <p>{summary}</p>
+      <Link className="ex-link" to={to} aria-label={linkLabel}>
+        <span className="ex-arrow" aria-hidden="true">
+          ↗
+        </span>
+        {linkText}
+      </Link>
+    </li>
+  );
+}
 
 export function HomePage() {
   return (
@@ -42,26 +67,17 @@ export function HomePage() {
           <p>Eight in-class exercises across three sprints. Each one is a separate route with its own commits.</p>
         </div>
         <ul className="ex-grid">
-          {EXERCISES.map((ex, i) => {
-            // Alternate light/dark like a checkerboard: L D / D L / L D ...
-            const dark = Math.floor(i / 2) % 2 === 0 ? i % 2 === 1 : i % 2 === 0;
-            return (
-              <li key={ex.slug} className={`ex-card${dark ? ' ex-card--dark' : ''}`}>
-                <h3>
-                  <span className={`tag${dark ? ' tag--light' : ''}`}>
-                    Ex {ex.code} · {ex.title}
-                  </span>
-                </h3>
-                <p>{ex.summary}</p>
-                <Link className="ex-link" to={`/exercises/${ex.slug}`} aria-label={`Open exercise ${ex.code}`}>
-                  <span className="ex-arrow" aria-hidden="true">
-                    ↗
-                  </span>
-                  Open exercise
-                </Link>
-              </li>
-            );
-          })}
+          {EXERCISES.map((ex, i) => (
+            <RouteCard
+              key={ex.slug}
+              index={i}
+              heading={`Ex ${ex.code} · ${ex.title}`}
+              summary={ex.summary}
+              to={`/exercises/${ex.slug}`}
+              linkLabel={`Open exercise ${ex.code}`}
+              linkText="Open exercise"
+            />
+          ))}
         </ul>
       </section>
 
@@ -86,15 +102,19 @@ export function HomePage() {
           <h2 id="hw-title">
             <span className="tag">Homework</span>
           </h2>
-          <p>Take-home capstones, built after the exercises on the same repo.</p>
+          <p>Three take-home capstones, each on its own route and built on top of the exercise modules.</p>
         </div>
-        <ul className="hw-bar">
-          {HOMEWORKS.map((hw) => (
-            <li key={hw.code}>
-              <p className="mono hw-code">{hw.code}</p>
-              <p>{hw.text}</p>
-              <p className="hw-soon mono">Coming soon</p>
-            </li>
+        <ul className="ex-grid">
+          {HOMEWORK.map((hw, i) => (
+            <RouteCard
+              key={hw.slug}
+              index={i}
+              heading={`${hw.code} · ${hw.title}`}
+              summary={`${hw.summary} (${hw.weight})`}
+              to={`/homework/${hw.slug}`}
+              linkLabel={`Open homework ${hw.slug}`}
+              linkText="Open homework"
+            />
           ))}
         </ul>
       </section>

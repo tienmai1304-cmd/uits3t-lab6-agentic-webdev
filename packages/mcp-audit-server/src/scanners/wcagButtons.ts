@@ -22,7 +22,7 @@ const FIX: Record<WcagRule, string> = {
 };
 
 /** Finds the end of a JSX opening tag, skipping `>` inside {expressions} and quotes (e.g. arrow functions). */
-function tagEnd(content: string, from: number): number {
+export function tagEnd(content: string, from: number): number {
   let depth = 0;
   let quote: string | null = null;
   for (let i = from; i < content.length; i++) {
@@ -37,9 +37,19 @@ function tagEnd(content: string, from: number): number {
   return -1;
 }
 
+export interface OpeningTag {
+  attrs: string;
+  line: number;
+  inner: string;
+  /** Offset of `<` and of the closing `>` of the opening tag. */
+  start: number;
+  end: number;
+  selfClosing: boolean;
+}
+
 /** Collects every JSX opening tag with its starting line (handles multi-line tags). */
-function openingTags(content: string, tag: string): { attrs: string; line: number; inner: string }[] {
-  const out: { attrs: string; line: number; inner: string }[] = [];
+export function openingTags(content: string, tag: string): OpeningTag[] {
+  const out: OpeningTag[] = [];
   const re = new RegExp(`<${tag}(?=[\\s/>])`, 'g');
   let m: RegExpExecArray | null;
   while ((m = re.exec(content))) {
@@ -55,13 +65,13 @@ function openingTags(content: string, tag: string): { attrs: string; line: numbe
       const close = content.indexOf(`</${tag}>`, end);
       inner = close === -1 ? '' : content.slice(end + 1, close);
     }
-    out.push({ attrs, line, inner });
+    out.push({ attrs, line, inner, start: m.index, end, selfClosing });
     re.lastIndex = end;
   }
   return out;
 }
 
-const hasAttr = (attrs: string, name: string) => new RegExp(`\\b${name}\\s*=`).test(attrs);
+export const hasAttr = (attrs: string, name: string) => new RegExp(`\\b${name}\\s*=`).test(attrs);
 const visibleText = (inner: string) =>
   inner
     .replace(/<[^>]+>/g, '')

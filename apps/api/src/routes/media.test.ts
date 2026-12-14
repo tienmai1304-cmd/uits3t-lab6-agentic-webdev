@@ -45,6 +45,6 @@ describe('POST /api/v2/media/sign', () => {
     expect(created.body.authorUid).toMatch(/^demo-/);
 
     const feed = await request(app).get('/api/v2/posts').expect(200);
-    expect(feed.body[0]._id).toBe(created.body._id);
+    expect(feed.body.items[0]._id).toBe(created.body._id);
   });
 });

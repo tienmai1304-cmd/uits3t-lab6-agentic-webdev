@@ -3,6 +3,7 @@ import type { TokenVerifier } from './auth/verifier.js';
 import { errorHandler } from './http/errors.js';
 import type { StorageDriver } from './media/storage.js';
 import type { PostRepository } from './posts/repository.js';
+import { noopPublisher, type RealtimePublisher } from './realtime/publisher.js';
 import { avatarRouter } from './routes/avatar.js';
 import { mediaRouter } from './routes/media.js';
 import { postsRouter } from './routes/posts.js';
@@ -12,6 +13,8 @@ export interface AppDeps {
   storage: StorageDriver;
   posts: PostRepository;
   corsOrigins: readonly string[];
+  /** Pusher in production, no-op in demo mode and tests. */
+  realtime?: RealtimePublisher | undefined;
   /** Dev bucket emulator routes, mounted only when no R2/S3 is configured. */
   devRouter?: Router | undefined;
 }
@@ -24,7 +27,7 @@ function cors(origins: readonly string[]): RequestHandler {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, OPTIONS');
     }
     if (req.method === 'OPTIONS') {
       res.status(204).end();
@@ -43,6 +46,7 @@ const securityHeaders: RequestHandler = (_req, res, next) => {
 
 /** Builds the Express 5 app without listening, so tests can mount it with supertest. */
 export function createApp(deps: AppDeps): Express {
+  const realtime = deps.realtime ?? noopPublisher;
   const app = express();
   app.disable('x-powered-by');
   app.use(securityHeaders, cors(deps.corsOrigins));
@@ -50,10 +54,10 @@ export function createApp(deps: AppDeps): Express {
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, storage: deps.storage.name, db: deps.posts.kind });
+    res.json({ ok: true, storage: deps.storage.name, db: deps.posts.kind, realtime: realtime.name });
   });
   app.use('/api/v2/media', mediaRouter(deps.verify, deps.storage));
-  app.use('/api/v2/posts', postsRouter(deps.verify, deps.posts));
+  app.use('/api/v2/posts', postsRouter(deps.verify, deps.posts, realtime));
   app.use('/api/v2/avatar', avatarRouter(deps.verify));
 
   app.use((_req, res) => {

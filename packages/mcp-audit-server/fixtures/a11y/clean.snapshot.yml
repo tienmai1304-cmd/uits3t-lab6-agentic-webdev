@@ -1,0 +1,13 @@
+- main:
+  - heading "Evidence feed" [level=1]
+  - heading "Latest posts" [level=2]
+  - article:
+    - heading "@mod_team" [level=3]
+    - button "Like post"
+    - button "Verify evidence" [pressed]
+    - link "Open post by @mod_team":
+      - /url: /post/p2
+  - form "New post":
+    - text: Caption
+    - textbox "Caption"
+    - button "Post evidence"
