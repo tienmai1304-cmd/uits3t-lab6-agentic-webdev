@@ -32,10 +32,27 @@ const isLocalRequest = (raw: string) => {
 
 export type LaunchBrowser = () => Promise<Browser>;
 
-/** Headless Chromium; set MCP_AUDIT_BROWSER_CHANNEL=chrome (or PW_CHANNEL) to reuse an installed Chrome. */
-export const defaultLaunch: LaunchBrowser = () => {
+/**
+ * Headless Chromium. MCP_AUDIT_BROWSER_CHANNEL (or PW_CHANNEL) picks a channel
+ * explicitly; otherwise the bundled Chromium is used and, when it was never
+ * downloaded (`npx playwright install`), an installed Chrome or Edge.
+ */
+export const defaultLaunch: LaunchBrowser = async () => {
   const channel = process.env.MCP_AUDIT_BROWSER_CHANNEL ?? process.env.PW_CHANNEL;
-  return chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
+  if (channel) return chromium.launch({ headless: true, channel });
+  try {
+    return await chromium.launch({ headless: true });
+  } catch (bundledError) {
+    if (!/Executable doesn't exist/i.test(String(bundledError))) throw bundledError;
+    for (const fallback of ['chrome', 'msedge']) {
+      try {
+        return await chromium.launch({ headless: true, channel: fallback });
+      } catch {
+        // try the next installed browser
+      }
+    }
+    throw bundledError;
+  }
 };
 
 export interface RouteAuditInput {
