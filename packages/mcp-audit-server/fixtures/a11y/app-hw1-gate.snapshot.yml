@@ -1,0 +1,66 @@
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "S3T Lab 6 home":
+    - /url: /
+    - text: S3T Lab6
+  - navigation "Primary":
+    - list:
+      - listitem:
+        - link "Ex 0":
+          - /url: /exercises/0-1
+      - listitem:
+        - link "Ex 1":
+          - /url: /exercises/1-1
+      - listitem:
+        - link "Ex 2":
+          - /url: /exercises/2-1
+      - listitem:
+        - link "Ex 3":
+          - /url: /exercises/3-1
+      - listitem:
+        - link "HW 1":
+          - /url: /homework/1
+      - listitem:
+        - link "HW 2":
+          - /url: /homework/2
+      - listitem:
+        - link "HW 3":
+          - /url: /homework/3
+  - link "View repo":
+    - /url: https://github.com/tienmai1304-cmd/uits3t-lab6-agentic-webdev
+- main:
+  - article:
+    - paragraph: Homework 1 · 20% of the grade
+    - heading "#JusticeForHimassTanVuu Media Social Platform" [level=1]
+    - paragraph: "Signed-in evidence feed: stories carousel, signed direct uploads with optimistic posts and Pusher delta sync."
+    - region "Evidence feed":
+      - heading "Evidence feed" [level=2]
+      - paragraph:
+        - text: "Signed-in members only. Newest first, 20 per page; images go straight to the bucket. Realtime:"
+        - code: demo
+        - text: .
+      - paragraph: Sign in to see and post evidence.
+      - button "Sign in"
+      - button "Create account"
+      - dialog "Create account":
+        - heading "Create account" [level=2]
+        - button "Close dialog": ×
+        - text: Username
+        - textbox "Username"
+        - text: Email
+        - textbox "Email"
+        - text: Password
+        - textbox "Password"
+        - text: Confirm password
+        - textbox "Confirm password"
+        - button "Create account"
+        - paragraph:
+          - text: Already registered?
+          - button "Sign in instead"
+    - navigation "Homework pagination":
+      - link "HW 2 →":
+        - /url: /homework/2
+- contentinfo:
+  - text: S3T Lab6
+  - paragraph: UIT · S3T · Lab 6 — Generate with AI. Verify with Engineering.
