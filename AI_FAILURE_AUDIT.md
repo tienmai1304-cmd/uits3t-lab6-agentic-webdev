@@ -110,6 +110,20 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **(3) Architectural root cause:** in AI SDK 7 an approved call executes *before* the next model step, so its result is only in `responseMessages` as a `tool` message; the generated assertion assumed every tool result belongs to a step.
 - **(4) Verified manual fix:** the test reads `responseMessages` (`tool-result` for `propose_a11y_patch`) — `6320137`.
 
+## 16. Lazy routes shifted the whole page sideways (CLS 0.87)
+- **Date:** 2026-12-14 · **Area:** HW 3 (affects every long route)
+- **(1) Prompt issued:** "add a Lighthouse CI step (`@lhci/cli`, a11y ≥ 0.95)".
+- **(2) Faulty AI output:** the first LHCI run passed accessibility (1.00) but reported performance 0.76 on `/homework/2` and `/homework/3`: CLS 0.80 / 0.87, all from `<div class="frame">`. The generated layout centred the frame with `margin: 0 auto` and lazily loaded long pages; when the content outgrew the viewport the scrollbar appeared and the whole frame moved.
+- **(3) Architectural root cause:** Playwright's headless Chromium hides scrollbars (`--hide-scrollbars`), so every existing e2e test ran in a layout where the shift cannot happen; only Lighthouse (and real users) saw it.
+- **(4) Verified manual fix:** `tests/e2e/cls.spec.ts` re-enables scrollbars and measures CLS with `PerformanceObserver` (failed with 0.798 / 0.872), then `html { scrollbar-gutter: stable; }` — `65451c7`; LHCI now reports performance 0.99 on those routes.
+
+## 17. `web-vitals` resolved to an old major
+- **Date:** 2026-12-14 · **Area:** HW 3
+- **(1) Prompt issued:** "Core Web Vitals (LCP, INP, CLS) via `web-vitals`".
+- **(2) Faulty AI output:** `npm install web-vitals -w @lab6/web` recorded `"web-vitals": "^4.2.4"` (a hoisted copy already in the tree) while the current major is 6.
+- **(3) Architectural root cause:** in a workspace, npm reused an existing hoisted version instead of the latest; nothing failed, so the old major would have shipped silently.
+- **(4) Verified manual fix:** pinned `web-vitals@^6` (6.2.3, the version `@sentry/browser-utils` also uses), verified with `npm ls web-vitals` — `e3b39ff`; `observability.test.tsx` covers the `onLCP/onINP/onCLS` wiring.
+
 ---
 
 ## Template (copy for new entries)

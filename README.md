@@ -58,6 +58,22 @@ Demo mode needs no keys (demo auth, in-memory posts, dev bucket, in-browser bus 
 
 Git Bash rewrites `/homework/1` arguments into Windows paths; use PowerShell/cmd or prefix `MSYS_NO_PATHCONV=1`.
 
+## Homework 3 — Man Dan FC streak tracker, CI/CD & observability
+`/homework/3` tracks a fictional club's losing run live (`git log --oneline --grep "(hw3)"`). Architecture diagrams and deploy notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+| Concern | How | Code |
+| --- | --- | --- |
+| Data contracts | Zod `Match` (score required iff played), `StandingRow` (played = W+D+L, points = 3W+D), `FanReaction` (≤ 140 chars); fictional seed validated at load | `features/streak/schemas.ts`, `seed.ts` |
+| Streak | pure `computeStreak()`: current + longest losing run; draws break it, postponed/scheduled ignored, unsorted input and same-day kick-offs handled | `features/streak/computeStreak.ts` |
+| Table | pure `rankTable()` (points → GD → goals → name), `relegationDelta()` (position, gap to safety, places moved since last matchday), `applyResult()` | `features/streak/relegation.ts` |
+| UI | counter in an `aria-live="polite"` + `aria-atomic` region; `<table>` with `<caption>`, `scope` headers, drop zone and arrows spelled out in text | `StreakCounter.tsx`, `StandingsTable.tsx` |
+| Realtime | `matchday` channel through the shared realtime adapter (Pusher with keys, demo bus without); payloads Zod-validated; reducer idempotent per match id | `useMatchday.ts`, `leagueReducer.ts` |
+| Fan stories | reactions mapped onto the HW 1 `StoriesStrip` carousel; a post-match reaction follows each result | `fanStories.ts` |
+| Observability | `@sentry/react` `browserTracingIntegration()`, `Sentry.ErrorBoundary`, web-vitals LCP/INP/CLS → `Sentry.setMeasurement`; no-op without `VITE_SENTRY_DSN` | `lib/observability.ts`, `components/AppErrorBoundary.tsx` |
+| CI | streak regression step, Vitest, Playwright + axe, Lighthouse CI (`lighthouserc.json`, accessibility ≥ 0.95 is an error), one `CI required checks` gate | `.github/workflows/ci.yml` |
+
+Local Lighthouse: `npm run lhci` (builds, serves `vite preview` on :4173, audits `/`, `/homework/1-3`). Last local run: accessibility 1.00 on all four routes, performance 0.99–1.00.
+
 ## Stack
 React 19 (`createRoot`) · TypeScript strict · Zod v4 · React Router 7 · Vite · Express 5 · Mongoose 9.13 · Multer 2.5 · R2/S3 presigner · Firebase modular · pusher-js · `@modelcontextprotocol/server` v2 · AI SDK 7 `ToolLoopAgent` · Playwright MCP · Vitest · Playwright + axe
 
@@ -73,6 +89,7 @@ Real services are optional: copy `apps/web/.env.example` → `apps/web/.env.loca
 ```bash
 npm run typecheck && npm run lint && npm run audit:secrets && npm test
 npx playwright install chromium && npx playwright test   # or PW_CHANNEL=chrome npx playwright test
+npm run lhci                                             # Lighthouse CI, accessibility >= 0.95
 ```
 
 ## MCP & agent
