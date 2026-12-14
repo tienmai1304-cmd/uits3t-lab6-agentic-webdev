@@ -12,11 +12,13 @@
     "@fontsource/space-grotesk": "^5.3.1",
     "@fontsource/space-mono": "^5.3.1",
     "@lab6/mcp-audit-server": "*",
+    "@sentry/react": "^11.27.0",
     "firebase": "^13.5.0",
     "pusher-js": "^8.6.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router": "^7.18.0",
+    "web-vitals": "^6.2.3",
     "zod": "^4.1.0"
   },
   "devDependencies": {

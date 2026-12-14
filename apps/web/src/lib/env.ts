@@ -12,6 +12,9 @@ const EnvSchema = z.object({
   VITE_FIREBASE_APP_ID: z.string().min(1).optional(),
   VITE_PUSHER_KEY: z.string().min(1).optional(),
   VITE_PUSHER_CLUSTER: z.string().min(1).optional(),
+  /** Sentry DSNs are public ingest URLs, not secrets; empty → observability is a no-op. */
+  VITE_SENTRY_DSN: z.url().optional().or(z.literal('').transform(() => undefined)),
+  VITE_SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
 });
 
 export type ClientEnv = z.infer<typeof EnvSchema>;
