@@ -66,3 +66,6 @@
 .sim-ghost { color: #fff; border-color: #fff; }
 .sim-stats { color: var(--c-accent); margin: var(--space-4) 0 var(--space-2); font-size: 0.8rem; }
 .sim-log { list-style: none; padding: 0; margin: 0; font-size: 0.75rem; color: #cfcfcf; display: grid; gap: var(--space-1); }
+
+.hw1-feed { display: grid; gap: var(--space-5); margin-top: var(--space-6); }
+.hw1-more { justify-self: center; }

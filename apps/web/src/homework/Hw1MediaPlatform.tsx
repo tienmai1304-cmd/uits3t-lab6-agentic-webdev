@@ -1,5 +1,28 @@
 import { SignInGate } from '../features/auth/SignInGate';
 import { useAuthSession } from '../features/auth/useAuthSession';
+import { PostStream } from '../features/feed/PostStream';
+import { usePosts } from '../features/feed/usePosts';
+import '../features/feed/feed.css';
+
+function Feed() {
+  const { posts, phase, error, hasMore, loadingMore, loadMore } = usePosts();
+  if (phase === 'loading') return <p className="mono muted">Loading feed…</p>;
+  return (
+    <div className="hw1-feed">
+      {error ? (
+        <p role="alert" className="field-error">
+          {error}
+        </p>
+      ) : null}
+      <PostStream posts={posts} />
+      {hasMore ? (
+        <button type="button" className="btn btn--ghost hw1-more" onClick={() => void loadMore()} disabled={loadingMore}>
+          {loadingMore ? 'Loading…' : 'Load older posts'}
+        </button>
+      ) : null}
+    </div>
+  );
+}
 
 export default function Hw1MediaPlatform() {
   const { client, user, ready } = useAuthSession();
@@ -9,10 +32,10 @@ export default function Hw1MediaPlatform() {
         <h2 id="hw1-feed">
           <span className="tag">Evidence feed</span>
         </h2>
-        <p>Signed-in members only. Stories, composer and the live feed land here step by step.</p>
+        <p>Signed-in members only. Newest evidence first, 20 posts per page.</p>
       </div>
       <SignInGate client={client} user={user} ready={ready}>
-        {({ user: me }) => <p className="muted">Welcome, {me.displayName ?? me.email}.</p>}
+        {() => <Feed />}
       </SignInGate>
     </section>
   );
