@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import type { PostProps } from '../../types/post';
 
 /**
@@ -8,16 +9,18 @@ import type { PostProps } from '../../types/post';
 interface EvidencePostCardProps extends PostProps {
   /** Upload progress (0–100) while the post is optimistic; omitted once the server confirmed it. */
   pendingProgress?: number | undefined;
+  /** In-app route of the post's detail view; also used as the share link. */
+  detailHref?: string | undefined;
 }
 
-export function EvidencePostCard({ post, pendingProgress }: EvidencePostCardProps) {
+export function EvidencePostCard({ post, pendingProgress, detailHref }: EvidencePostCardProps) {
   const pending = pendingProgress !== undefined;
   const [liked, setLiked] = useState(false);
   const [verified, setVerified] = useState(false);
   const [shared, setShared] = useState(false);
 
   async function share() {
-    const url = `${location.origin}/exercises/0-2#${post._id}`;
+    const url = detailHref ? `${location.origin}${detailHref}` : `${location.origin}/exercises/0-2#${post._id}`;
     try {
       await navigator.clipboard?.writeText(url);
     } finally {
@@ -70,6 +73,11 @@ export function EvidencePostCard({ post, pendingProgress }: EvidencePostCardProp
         <button type="button" className="post-action" aria-label="Copy link to post" disabled={pending} onClick={() => void share()}>
           {shared ? 'Link copied' : 'Share'}
         </button>
+        {detailHref && !pending ? (
+          <Link className="post-action post-open" to={detailHref} aria-label={`Open post by @${post.username}`}>
+            Open
+          </Link>
+        ) : null}
       </div>
     </article>
   );

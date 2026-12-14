@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth } from '../auth/requireAuth.js';
 import type { TokenVerifier } from '../auth/verifier.js';
+import { HttpError } from '../http/errors.js';
 import { decodeCursor } from '../posts/cursor.js';
 import { CreatePostSchema, type PostRepository } from '../posts/repository.js';
 import { POST_CREATED, POSTS_CHANNEL, publishSafely, type RealtimePublisher } from '../realtime/publisher.js';
@@ -11,6 +12,8 @@ const ListQuery = z.object({
   cursor: z.string().min(1).max(256).optional(),
 });
 
+const IdParam = z.object({ id: z.string().min(1).max(64) });
+
 export function postsRouter(verify: TokenVerifier, repo: PostRepository, realtime: RealtimePublisher): Router {
   const router = Router();
 
@@ -18,6 +21,13 @@ export function postsRouter(verify: TokenVerifier, repo: PostRepository, realtim
   router.get('/', async (req, res) => {
     const { limit, cursor } = ListQuery.parse(req.query);
     res.json(await repo.list({ limit, cursor: cursor ? decodeCursor(cursor) : undefined }));
+  });
+
+  router.get('/:id', async (req, res) => {
+    const { id } = IdParam.parse(req.params);
+    const post = await repo.get(id);
+    if (!post) throw new HttpError(404, 'Post not found');
+    res.json(post);
   });
 
   // Only JSON metadata arrives here: the binary already lives in object storage.

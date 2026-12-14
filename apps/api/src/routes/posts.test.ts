@@ -92,3 +92,14 @@ describe('GET /api/v2/posts cursor pagination', () => {
     expect(JSON.parse(Buffer.from(cursor, 'base64url').toString())).toEqual({ t: '2026-12-01T00:00:00.000Z', id: 'abc' });
   });
 });
+
+describe('GET /api/v2/posts/:id', () => {
+  it('returns one post by id and 404 for unknown ids', async () => {
+    const posts = createMemoryRepository();
+    const created = await posts.create('a', { username: 'fan', caption: 'detail', mediaUrl: MEDIA });
+    const app = testApp({ posts });
+    const res = await request(app).get(`/api/v2/posts/${created._id}`).expect(200);
+    expect(res.body).toEqual(created);
+    await request(app).get('/api/v2/posts/does-not-exist').expect(404);
+  });
+});

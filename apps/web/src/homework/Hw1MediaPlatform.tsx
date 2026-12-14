@@ -1,8 +1,10 @@
+import { Route, Routes } from 'react-router';
 import type { AuthUser } from '../features/auth';
 import { SignInGate, type SignedInSession } from '../features/auth/SignInGate';
 import { useAuthSession } from '../features/auth/useAuthSession';
 import { FailedUploadsBanner } from '../features/feed/FailedUploadsBanner';
 import { PostComposer } from '../features/feed/PostComposer';
+import { PostLightbox } from '../features/feed/PostLightbox';
 import { PostStream } from '../features/feed/PostStream';
 import { SEED_STORIES } from '../features/feed/seed';
 import { StoriesStrip } from '../features/feed/StoriesStrip';
@@ -14,6 +16,8 @@ import { demoBus } from '../features/realtime/demoRealtime';
 import { publishPost } from '../features/media/publishPost';
 import '../features/feed/feed.css';
 import '../features/media/media.css';
+
+const BASE = '/homework/1';
 
 /** Must match apps/api/src/realtime/publisher.ts. */
 const POSTS_CHANNEL = 'posts';
@@ -46,7 +50,7 @@ function Feed({ client, user }: SignedInSession) {
       <div className="feed-layout">
         <div className="hw1-stream">
           <FailedUploadsBanner failed={view.failed} onRetry={retry} onDismiss={dismiss} />
-          {phase === 'loading' ? <p className="mono muted">Loading feed…</p> : <PostStream posts={view.posts} pending={view.pending} />}
+          {phase === 'loading' ? <p className="mono muted">Loading feed…</p> : <PostStream posts={view.posts} pending={view.pending} detailHref={(p) => `${BASE}/post/${p._id}`} />}
           {error ? (
             <p role="alert" className="field-error">
               {error}
@@ -62,6 +66,9 @@ function Feed({ client, user }: SignedInSession) {
           <PostComposer onSubmit={submit} />
         </aside>
       </div>
+      <Routes>
+        <Route path="post/:id" element={<PostLightbox posts={view.posts} backTo={BASE} />} />
+      </Routes>
     </div>
   );
 }

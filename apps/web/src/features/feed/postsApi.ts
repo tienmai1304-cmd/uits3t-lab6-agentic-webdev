@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PostSchema } from '../../types/post';
+import { PostSchema, type Post } from '../../types/post';
 
 /** Contract of GET /api/v2/posts (keyset pagination). */
 export const PostPageSchema = z.object({
@@ -28,3 +28,13 @@ export const fetchPostsPage: FetchPostsPage = async ({ cursor, limit, signal }) 
   if (!parsed.success) throw new Error('The feed response did not match the Post contract');
   return parsed.data;
 };
+
+/** GET one post for the detail route (Zod-parsed); null on 404. */
+export async function fetchPost(id: string, signal?: AbortSignal): Promise<Post | null> {
+  const res = await fetch(`/api/v2/posts/${encodeURIComponent(id)}`, signal ? { signal } : {});
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Loading the post failed (HTTP ${res.status})`);
+  const parsed = PostSchema.safeParse(await res.json());
+  if (!parsed.success) throw new Error('The post response did not match the Post contract');
+  return parsed.data;
+}
