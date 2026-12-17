@@ -124,6 +124,13 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **(3) Architectural root cause:** in a workspace, npm reused an existing hoisted version instead of the latest; nothing failed, so the old major would have shipped silently.
 - **(4) Verified manual fix:** pinned `web-vitals@^6` (6.2.3, the version `@sentry/browser-utils` also uses), verified with `npm ls web-vitals` — `e3b39ff`; `observability.test.tsx` covers the `onLCP/onINP/onCLS` wiring.
 
+## 18. Focus was dropped because the drawer was still hidden
+- **Date:** 2026-12-17 · **Area:** Mini project M1
+- **(1) Prompt issued:** "`@container` sliding drawer" with keyboard support.
+- **(2) Faulty AI output:** `transition: transform 0.2s, visibility 0.2s` on the drawer, plus `headingRef.current?.focus()` in the effect that runs when it opens. The component test passed, but in Chrome the heading never received focus.
+- **(3) Architectural root cause:** a transitioned `visibility` is still `hidden` on the first frame, and browsers silently refuse to focus hidden elements. jsdom does no layout or transitions, so the unit test could not see it.
+- **(4) Verified manual fix:** `visibility` is delayed only while closing (`visibility 0s 0.2s`) and flips at once on opening — `5689d49`; `tests/e2e/pulse.spec.ts` "evidence is a side column…" checks the focused heading in a real browser.
+
 ---
 
 ## Template (copy for new entries)

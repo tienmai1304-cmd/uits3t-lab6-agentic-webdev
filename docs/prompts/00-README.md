@@ -24,6 +24,6 @@ Mỗi file là **một prompt riêng cho một bài** (không gộp một prompt
 | bonus-2-polyglot-postgres.md | Bonus A2 | /bonus/2 | Chưa làm |
 | bonus-3-remote-mcp-pr-reviewer.md | Bonus A3 | (CI) | Chưa làm |
 | bonus-4-hardening.md | Bonus A4 | /bonus/4 | Chưa làm |
-| mini-project-s3t-pulse.md | Mini project S3T Pulse | /pulse | Chưa làm |
+| mini-project-s3t-pulse.md | Mini project S3T Pulse | /pulse | Đang làm: M1 xong |
 
 Prompt exercise dùng để làm lại / đối chiếu (ví dụ khi giảng viên hỏi "prompt nào sinh ra commit này"). Prompt homework / bonus / mini project được viết để chạy tiếp trên chính repo này.
