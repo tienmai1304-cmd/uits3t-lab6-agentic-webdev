@@ -38,6 +38,19 @@ Server: `packages/mcp-audit-server` (stdio: logs on stderr only; HTTP: `127.0.0.
 
 Limits: `stopWhen: isStepCount(15)` per `generate()`; at most 5 approval rounds per CLI run; a denied patch returns `execution-denied` and must not be retried; the agent passes route *paths*, never hosts; secrets are reported for rotation, never patched. Tests run without `ANTHROPIC_API_KEY` (`MockLanguageModelV4`).
 
+### S3T Pulse (`/pulse`)
+`npm run qa:pulse` points the same server and agent at every Pulse page (`packages/qa-agent/src/pulseRoutes.ts`; a test fails when a route is missing). Add `-- --offline` to run the read-only tools only, without a model.
+
+Browser-side WebMCP tools (`apps/web/src/pulse/agent`), registered while a `/pulse` page is open in a browser that has the API:
+
+| Page tool | Permission | Policy | Scope |
+| --- | --- | --- | --- |
+| `open_dossier` | read-only (`readOnlyHint: true`) | runs without asking; a notice tells the person | navigates this tab to one dossier |
+| `sign_petition` | **mutating** (`readOnlyHint: false`) | **consent dialog on every call**, through `requestUserInteraction` when the browser offers it | one signature for the signed-in account; a "no" lasts for the visit |
+| `summarize_streak` | read-only (`readOnlyHint: true`) | runs without asking | reads the fictional Man Dan FC league |
+
+Rules: a new mutating page tool must go through `consentFor()`; only the answer `'approved'` may lead to a write; agents use the normal API with the person's own sign-in, never a separate key. Keep this table and `apps/web/public/llms.txt` in step with `pulseTools.ts` (`agentDocs.test.ts` checks both).
+
 ## Approved stack
 React 19, TypeScript strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), Zod v4, React Router 7,
 Express 5, Mongoose ≥ 9.13 (8.x pins a vulnerable mongodb driver), Multer ≥ 2.3, Firebase modular SDK,
