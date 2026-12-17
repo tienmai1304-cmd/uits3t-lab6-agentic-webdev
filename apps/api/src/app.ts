@@ -3,16 +3,22 @@ import type { TokenVerifier } from './auth/verifier.js';
 import { errorHandler } from './http/errors.js';
 import type { StorageDriver } from './media/storage.js';
 import type { PostRepository } from './posts/repository.js';
+import { createMemoryDossiers, type DossierRepository } from './pulse/repository.js';
 import { noopPublisher, type RealtimePublisher } from './realtime/publisher.js';
 import { avatarRouter } from './routes/avatar.js';
 import { mediaRouter } from './routes/media.js';
 import { postsRouter } from './routes/posts.js';
+import { dossiersRouter } from './routes/pulseDossiers.js';
 
 export interface AppDeps {
   verify: TokenVerifier;
   storage: StorageDriver;
   posts: PostRepository;
   corsOrigins: readonly string[];
+  /** S3T Pulse dossiers; an empty in-memory store when omitted. */
+  dossiers?: DossierRepository | undefined;
+  /** Uids that may edit any dossier and award the "verified" status. */
+  moderatorUids?: readonly string[] | undefined;
   /** Pusher in production, no-op in demo mode and tests. */
   realtime?: RealtimePublisher | undefined;
   /** Dev bucket emulator routes, mounted only when no R2/S3 is configured. */
@@ -27,7 +33,7 @@ function cors(origins: readonly string[]): RequestHandler {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, OPTIONS');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     }
     if (req.method === 'OPTIONS') {
       res.status(204).end();
@@ -59,6 +65,14 @@ export function createApp(deps: AppDeps): Express {
   app.use('/api/v2/media', mediaRouter(deps.verify, deps.storage));
   app.use('/api/v2/posts', postsRouter(deps.verify, deps.posts, realtime));
   app.use('/api/v2/avatar', avatarRouter(deps.verify));
+  app.use(
+    '/api/v2/pulse/dossiers',
+    dossiersRouter({
+      verify: deps.verify,
+      dossiers: deps.dossiers ?? createMemoryDossiers(),
+      moderators: new Set(deps.moderatorUids ?? []),
+    }),
+  );
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });

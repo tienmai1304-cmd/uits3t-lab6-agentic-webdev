@@ -14,6 +14,9 @@ const MUTATIONS = [
   { method: 'patch', path: '/api/v2/posts/:id/verify', body: { verified: true } },
   { method: 'patch', path: '/api/v2/posts/:id/like', body: { liked: true } },
   { method: 'post', path: '/api/v2/avatar', body: {} },
+  { method: 'post', path: '/api/v2/pulse/dossiers', body: { title: 'A dossier', summary: 'Long enough summary.' } },
+  { method: 'patch', path: '/api/v2/pulse/dossiers/:id', body: { title: 'New title' } },
+  { method: 'delete', path: '/api/v2/pulse/dossiers/:id', body: {} },
 ] as const;
 
 /** The dev bucket PUT is authenticated by its HMAC URL signature, not a bearer token (tested in localBucket.test). */

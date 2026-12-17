@@ -17,6 +17,8 @@ const ServerEnvSchema = z.object({
   PUSHER_KEY: z.string().optional(),
   PUSHER_SECRET: z.string().optional(),
   PUSHER_CLUSTER: z.string().optional(),
+  /** Comma-separated uids that may mark dossiers as verified and edit any of them. */
+  PULSE_MODERATOR_UIDS: z.string().default(''),
 });
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;
@@ -29,4 +31,9 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): ServerEnv {
 export function pusherConfig(env: ServerEnv) {
   const { PUSHER_APP_ID: appId, PUSHER_KEY: key, PUSHER_SECRET: secret, PUSHER_CLUSTER: cluster } = env;
   return appId && key && secret && cluster ? { appId, key, secret, cluster } : null;
+}
+
+/** "a, b,,c" → ["a", "b", "c"]. */
+export function csv(value: string): string[] {
+  return value.split(',').map((s) => s.trim()).filter(Boolean);
 }

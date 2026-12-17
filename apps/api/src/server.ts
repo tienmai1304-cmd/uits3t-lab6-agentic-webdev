@@ -1,9 +1,12 @@
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { chainVerifiers, createFirebaseVerifier, demoVerifier, type TokenVerifier } from './auth/verifier.js';
-import { loadEnv, pusherConfig } from './config.js';
+import { csv, loadEnv, pusherConfig } from './config.js';
 import { selectStorage } from './media/index.js';
 import { createMemoryRepository, createMongoRepository } from './posts/repository.js';
+import { createMongoDossiers } from './pulse/mongoRepository.js';
+import { createMemoryDossiers } from './pulse/repository.js';
+import { SEED_DOSSIERS } from './pulse/seed.js';
 import { connectPusher, noopPublisher } from './realtime/publisher.js';
 
 const env = loadEnv();
@@ -13,10 +16,12 @@ if (env.FIREBASE_PROJECT_ID) verifiers.push(await createFirebaseVerifier(env.FIR
 if (env.ALLOW_DEMO_AUTH === 'true') verifiers.push(demoVerifier);
 
 let posts = createMemoryRepository();
+let dossiers = createMemoryDossiers({ seed: SEED_DOSSIERS });
 if (env.MONGODB_URI) {
   // Mongoose 6+ needs no useNewUrlParser / useUnifiedTopology flags.
   await mongoose.connect(env.MONGODB_URI);
   posts = createMongoRepository();
+  dossiers = createMongoDossiers();
 }
 
 const pusher = pusherConfig(env);
@@ -27,7 +32,9 @@ const app = createApp({
   verify: chainVerifiers(...verifiers),
   storage: driver,
   posts,
-  corsOrigins: env.CORS_ORIGINS.split(',').map((s) => s.trim()),
+  dossiers,
+  moderatorUids: csv(env.PULSE_MODERATOR_UIDS),
+  corsOrigins: csv(env.CORS_ORIGINS),
   devRouter,
   realtime,
 });
