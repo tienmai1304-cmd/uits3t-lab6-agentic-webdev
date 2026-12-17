@@ -8,7 +8,8 @@ import { broadcastPetitionChanges, type PetitionBroadcast } from './pulse/change
 import { preparePulseIndexes } from './pulse/model.js';
 import { createMongoDossiers } from './pulse/mongoRepository.js';
 import { createMemoryDossiers } from './pulse/repository.js';
-import { SEED_DOSSIERS } from './pulse/seed.js';
+import { createMemoryReels, createMongoReels } from './pulse/reels.js';
+import { SEED_DOSSIERS, SEED_REELS } from './pulse/seed.js';
 import { connectPusher, noopPublisher } from './realtime/publisher.js';
 
 const env = loadEnv();
@@ -19,11 +20,13 @@ if (env.ALLOW_DEMO_AUTH === 'true') verifiers.push(demoVerifier);
 
 let posts = createMemoryRepository();
 let dossiers = createMemoryDossiers({ seed: SEED_DOSSIERS });
+let reels = createMemoryReels({ seed: SEED_REELS });
 if (env.MONGODB_URI) {
   // Mongoose 6+ needs no useNewUrlParser / useUnifiedTopology flags.
   await mongoose.connect(env.MONGODB_URI);
   posts = createMongoRepository();
   dossiers = createMongoDossiers();
+  reels = createMongoReels();
   await preparePulseIndexes();
 }
 
@@ -39,6 +42,7 @@ const app = createApp({
   storage: driver,
   posts,
   dossiers,
+  reels,
   moderatorUids: csv(env.PULSE_MODERATOR_UIDS),
   corsOrigins: csv(env.CORS_ORIGINS),
   devRouter,

@@ -1,4 +1,6 @@
+import type { ReelDTO } from './reels.js';
 import type { DossierDTO } from './schemas.js';
+import { demoTelemetry } from './telemetry.js';
 
 /**
  * Demo dossiers. Everything here is synthetic lab data: the recordings, logs and
@@ -54,5 +56,34 @@ export const SEED_DOSSIERS: readonly DossierDTO[] = [
     authorUid: SEED_AUTHOR,
     createdAt: '2026-12-05T08:00:00.000Z',
     updatedAt: '2026-12-05T08:00:00.000Z',
+  },
+];
+
+/** The clip is a computer-drawn animation in apps/web/public/pulse, rendered from demoTelemetry(). */
+export const SEED_REELS: readonly ReelDTO[] = [
+  {
+    _id: '64c000000000000000000001',
+    title: 'Desk camera, 20-shot spray (animated demo)',
+    dossierId: SEED_DOSSIERS[0]!._id,
+    sources: [
+      { src: '/pulse/handcam-demo.webm', type: 'video/webm' },
+      { src: '/pulse/handcam-demo.mp4', type: 'video/mp4' },
+    ],
+    captionsVtt: [
+      'WEBVTT',
+      '',
+      '00:00.000 --> 00:01.000',
+      '[No sound. The hand rests on the mouse.]',
+      '',
+      '00:01.000 --> 00:03.000',
+      '[The spray starts: the mouse is pulled down, then sideways.]',
+      '',
+      '00:03.000 --> 00:05.000',
+      '[The spray ends and the aim returns to the centre.]',
+      '',
+    ].join('\n'),
+    telemetry: demoTelemetry(),
+    authorUid: SEED_AUTHOR,
+    createdAt: '2026-12-11T08:00:00.000Z',
   },
 ];

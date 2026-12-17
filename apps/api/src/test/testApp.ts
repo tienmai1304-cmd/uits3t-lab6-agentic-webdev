@@ -3,7 +3,8 @@ import { demoVerifier } from '../auth/verifier.js';
 import { createLocalBucket } from '../media/localBucket.js';
 import { createMemoryRepository, type PostRepository } from '../posts/repository.js';
 import { createMemoryDossiers, type DossierRepository } from '../pulse/repository.js';
-import { SEED_DOSSIERS } from '../pulse/seed.js';
+import { createMemoryReels } from '../pulse/reels.js';
+import { SEED_DOSSIERS, SEED_REELS } from '../pulse/seed.js';
 import type { RealtimePublisher } from '../realtime/publisher.js';
 
 export const TEST_UID = 'demo-123e4567-e89b-12d3-a456-426614174000';
@@ -31,6 +32,7 @@ export function testApp(overrides: TestAppOverrides = {}) {
     devRouter: bucket.router,
     realtime: overrides.realtime,
     dossiers: overrides.dossiers ?? createMemoryDossiers({ seed: SEED_DOSSIERS }),
+    reels: createMemoryReels({ seed: SEED_REELS }),
     moderatorUids: overrides.moderatorUids,
     changeStreamActive: overrides.changeStreamActive,
   });

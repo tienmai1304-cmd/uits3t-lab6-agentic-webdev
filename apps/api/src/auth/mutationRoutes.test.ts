@@ -21,6 +21,8 @@ const MUTATIONS = [
     path: '/api/v2/pulse/dossiers/:id/petition',
     body: { clientRequestId: '123e4567-e89b-42d3-a456-426614174000' },
   },
+  { method: 'post', path: '/api/v2/pulse/reels/sign', body: { mimeType: 'video/mp4', size: 10 } },
+  { method: 'post', path: '/api/v2/pulse/reels', body: { key: 'reels/x/1.mp4', title: 'Reel', captionsVtt: 'WEBVTT\n\n00:00.000 --> 00:01.000\nx' } },
   { method: 'delete', path: '/api/v2/pulse/dossiers/:id', body: {} },
 ] as const;
 

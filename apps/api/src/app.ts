@@ -4,11 +4,13 @@ import { errorHandler } from './http/errors.js';
 import type { StorageDriver } from './media/storage.js';
 import type { PostRepository } from './posts/repository.js';
 import { createMemoryDossiers, type DossierRepository } from './pulse/repository.js';
+import { createMemoryReels, type ReelRepository } from './pulse/reels.js';
 import { noopPublisher, type RealtimePublisher } from './realtime/publisher.js';
 import { avatarRouter } from './routes/avatar.js';
 import { mediaRouter } from './routes/media.js';
 import { postsRouter } from './routes/posts.js';
 import { dossiersRouter } from './routes/pulseDossiers.js';
+import { reelsRouter } from './routes/pulseReels.js';
 
 export interface AppDeps {
   verify: TokenVerifier;
@@ -17,6 +19,7 @@ export interface AppDeps {
   corsOrigins: readonly string[];
   /** S3T Pulse dossiers; an empty in-memory store when omitted. */
   dossiers?: DossierRepository | undefined;
+  reels?: ReelRepository | undefined;
   /** Uids that may edit any dossier and award the "verified" status. */
   moderatorUids?: readonly string[] | undefined;
   /** Pusher in production, no-op in demo mode and tests. */
@@ -77,6 +80,7 @@ export function createApp(deps: AppDeps): Express {
       ...(deps.changeStreamActive ? { changeStreamActive: deps.changeStreamActive } : {}),
     }),
   );
+  app.use('/api/v2/pulse/reels', reelsRouter(deps.verify, deps.storage, deps.reels ?? createMemoryReels()));
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });
