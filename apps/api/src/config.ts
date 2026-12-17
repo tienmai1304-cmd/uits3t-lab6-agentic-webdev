@@ -4,7 +4,8 @@ import { z } from 'zod';
 const ServerEnvSchema = z.object({
   PORT: z.coerce.number().default(4000),
   PUBLIC_API_URL: z.url().default('http://127.0.0.1:4000'),
-  CORS_ORIGINS: z.string().default('http://localhost:5173'),
+  /** Dev server and `vite preview`. Set it to the real web origin in production. */
+  CORS_ORIGINS: z.string().default('http://localhost:5173,http://localhost:4173'),
   MONGODB_URI: z.string().optional(),
   R2_BUCKET: z.string().optional(),
   R2_ENDPOINT: z.url().optional(),

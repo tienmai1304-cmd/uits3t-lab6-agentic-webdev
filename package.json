@@ -18,6 +18,8 @@
     "audit:secrets": "tsx scripts/audit-secrets.ts",
     "qa:agent": "tsx packages/qa-agent/src/healCli.ts",
     "qa:pulse": "tsx packages/qa-agent/src/healCli.ts --suite pulse",
+    "preview:stack": "tsx scripts/preview-stack.ts",
+    "test:preview": "npm run build && playwright test -c playwright.preview.config.ts",
     "lhci": "npm run build && lhci autorun"
   },
   "engines": {
