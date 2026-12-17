@@ -9,7 +9,7 @@ export default defineConfig({
           name: 'web',
           root: './apps/web',
           environment: 'jsdom',
-          include: ['src/**/*.test.{ts,tsx}'],
+          include: ['src/**/*.test.{ts,tsx}', 'security/**/*.test.ts'],
           setupFiles: ['./src/test/setup.ts'],
           // Vitest stubs CSS by default; `?raw` imports (token contrast test) need the real text.
           css: { include: [/\.css\?raw$/] },
