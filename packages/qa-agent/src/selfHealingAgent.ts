@@ -3,6 +3,7 @@ import { isStepCount, tool, ToolLoopAgent, type LanguageModel } from 'ai';
 import { z } from 'zod';
 import { applyUnifiedDiff, type PatchResult } from './applyPatch.ts';
 import type { McpCaller } from './mcpBridge.ts';
+import { PULSE_ROUTES, type QaRoute } from './pulseRoutes.ts';
 
 /**
  * HW2 self-healing QA agent.
@@ -31,7 +32,8 @@ export const ROUTE_SOURCES: Record<string, readonly string[]> = {
     'apps/web/src/features/feed/PostLightbox.tsx',
   ],
   '/homework/2': ['apps/web/src/homework/Hw2McpQaAgent.tsx'],
-  '/homework/3': ['apps/web/src/homework/Hw3StreakTracker.tsx'],
+  '/homework/3': ['apps/web/src/homework/Hw3StreakTracker.tsx', 'apps/web/src/features/streak/StreakTracker.tsx'],
+  ...Object.fromEntries(PULSE_ROUTES.map(({ route, sources }) => [route, sources])),
 };
 
 export function sourcesFor(route: string): readonly string[] {
@@ -55,12 +57,19 @@ export const ProposeInput = z.object({
 });
 export type ProposeInput = z.infer<typeof ProposeInput>;
 
-export function selfHealingInstructions(route: string): string {
+export function toQaRoute(route: string, waitForText?: string): QaRoute {
+  return { route, sources: sourcesFor(route), ...(waitForText ? { waitForText } : {}) };
+}
+
+export function selfHealingInstructions(routes: readonly QaRoute[]): string {
   return [
     'You are a self-healing QA agent for a React 19 + Express 5 repository.',
-    `Target route: ${route}. Its source files: ${sourcesFor(route).join(', ')}.`,
+    ...routes.map(
+      ({ route, waitForText, sources }) =>
+        `Target route: ${route}${waitForText ? ` (waitForText: "${waitForText}")` : ''}. Its source files: ${sources.join(', ')}.`,
+    ),
     '1. Call scan_env_secrets on apps/web/src and apps/api/src. Never patch secrets: list them for a human to rotate.',
-    '2. Call audit_wcag_route for the route (pass waitForText for lazy pages).',
+    '2. Call audit_wcag_route once per target route (pass waitForText when one is given).',
     '3. For each violation, call propose_a11y_patch once with the source file and the rule;',
     'pass violation.label when the accessible name cannot be inferred from code.',
     'propose_a11y_patch writes the file only after a human approves the diff.',
@@ -130,10 +139,10 @@ export const TOOL_APPROVAL = {
  * Bounded loop: stopWhen isStepCount(MAX_STEPS) caps token spend, and the only
  * mutating tool waits for a human decision (tool-approval-request).
  */
-export function createSelfHealingAgent(model: LanguageModel, tools: SelfHealingTools, route = '/homework/1') {
+export function createSelfHealingAgent(model: LanguageModel, tools: SelfHealingTools, target: string | readonly QaRoute[] = '/homework/1') {
   return new ToolLoopAgent({
     model,
-    instructions: selfHealingInstructions(route),
+    instructions: selfHealingInstructions(typeof target === 'string' ? [toQaRoute(target)] : target),
     tools,
     stopWhen: isStepCount(MAX_STEPS),
     toolApproval: TOOL_APPROVAL,
