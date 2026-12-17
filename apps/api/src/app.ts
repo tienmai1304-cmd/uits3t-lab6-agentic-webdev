@@ -1,6 +1,7 @@
 import express, { type Express, type RequestHandler, type Router } from 'express';
 import type { TokenVerifier } from './auth/verifier.js';
 import { errorHandler } from './http/errors.js';
+import { securityHeaders } from './http/securityHeaders.js';
 import type { StorageDriver } from './media/storage.js';
 import type { PostRepository } from './posts/repository.js';
 import { createMemoryDossiers, type DossierRepository } from './pulse/repository.js';
@@ -47,13 +48,6 @@ function cors(origins: readonly string[]): RequestHandler {
     next();
   };
 }
-
-const securityHeaders: RequestHandler = (_req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('X-Frame-Options', 'DENY');
-  next();
-};
 
 /** Builds the Express 5 app without listening, so tests can mount it with supertest. */
 export function createApp(deps: AppDeps): Express {

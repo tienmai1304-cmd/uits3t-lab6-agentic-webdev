@@ -102,6 +102,8 @@ export function createLocalBucket(opts: LocalBucketOptions) {
       res.status(404).end();
       return;
     }
+    // Loaded by <video> and <img> on the web app's origin, like a public CDN.
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     res.type(type);
     res.sendFile(path, { immutable: true, maxAge: '365d', dotfiles: 'allow' });
   });
