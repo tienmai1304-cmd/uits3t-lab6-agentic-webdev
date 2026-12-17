@@ -41,7 +41,7 @@ export function PulseLayout() {
         Skip to content
       </a>
       <header className="pulse-header">
-        <Link className="pulse-brand" to="/pulse" aria-label="S3T Pulse home">
+        <Link className="pulse-brand" to="/pulse" aria-label="S3T Lab6 Pulse home">
           <Logo />
           <span className="tag">Pulse</span>
         </Link>

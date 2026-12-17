@@ -20,7 +20,7 @@ export function Layout() {
       </a>
       <div className="frame">
         <header className="site-header">
-          <Link to="/" aria-label="S3T Lab 6 home">
+          <Link to="/" aria-label="S3T Lab6 home">
             <Logo />
           </Link>
           <nav aria-label="Primary">
