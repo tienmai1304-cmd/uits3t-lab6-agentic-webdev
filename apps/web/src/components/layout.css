@@ -42,7 +42,8 @@
 .nav-link:hover { background: var(--c-muted); }
 .nav-link.active { background: var(--c-accent); }
 
-main { padding: var(--space-7) 0; outline: none; }
+/* Keeps the footer below the fold while a lazy route loads, so it is not pushed out of view (CLS). */
+main { padding: var(--space-7) 0; outline: none; min-height: calc(100vh - 100px); }
 
 .site-footer {
   background: var(--c-ink);

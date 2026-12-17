@@ -14,7 +14,7 @@
   margin-inline: auto;
   padding-inline: clamp(var(--space-4), 4vw, var(--space-6));
 }
-.pulse > main { flex: 1; padding-block: var(--space-6) var(--space-8); }
+.pulse > main { flex: 1; min-height: calc(100vh - 60px); padding-block: var(--space-6) var(--space-8); }
 .pulse-header {
   display: flex;
   align-items: center;

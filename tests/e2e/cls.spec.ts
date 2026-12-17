@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 // Playwright hides scrollbars in headless Chromium; Lighthouse (and users) do not.
 test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } });
 
-for (const route of ['/homework/2', '/homework/3', '/exercises/2-2']) {
+for (const route of ['/homework/2', '/homework/3', '/exercises/2-2', '/pulse', '/pulse/dossiers']) {
   test(`${route} keeps cumulative layout shift under 0.1 while loading`, async ({ page }) => {
     await page.setViewportSize({ width: 1350, height: 940 });
     await page.addInitScript(() => {
@@ -20,7 +20,7 @@ for (const route of ['/homework/2', '/homework/3', '/exercises/2-2']) {
       }).observe({ type: 'layout-shift', buffered: true });
     });
     await page.goto(route);
-    await expect(page.locator('.exercise-pager')).toBeVisible();
+    await expect(page.locator('.exercise-pager, .dossier-card').first()).toBeVisible();
     await page.waitForTimeout(500);
     const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
     expect(cls).toBeLessThan(0.1);
