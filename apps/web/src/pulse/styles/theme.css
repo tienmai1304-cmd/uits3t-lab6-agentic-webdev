@@ -1,0 +1,26 @@
+/* S3T Pulse theme tokens. Pairs are contrast-checked in theme.test.ts. */
+.pulse {
+  --c-on-ink: #ffffff;
+  --c-field: #ffffff;
+  --c-drop-row: #fdecec;
+  --c-drop-text: #a31515;
+  --c-rise-text: #1b5e20;
+  color-scheme: light;
+}
+
+.pulse[data-theme='dark'] {
+  --c-bg: #101117;
+  --c-surface: #1a1b25;
+  --c-ink: #f3f3f3;
+  --c-ink-soft: #c4c6d0;
+  --c-muted: #282a38;
+  --c-line: #7c7f92;
+  --c-danger: #ff9b93;
+  --c-ok: #8fd694;
+  --c-on-ink: #191a23;
+  --c-field: #12131a;
+  --c-drop-row: #3a1f24;
+  --c-drop-text: #ffb4ab;
+  --c-rise-text: #8fd694;
+  color-scheme: dark;
+}

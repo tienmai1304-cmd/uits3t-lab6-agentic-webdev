@@ -11,6 +11,8 @@ export default defineConfig({
           environment: 'jsdom',
           include: ['src/**/*.test.{ts,tsx}'],
           setupFiles: ['./src/test/setup.ts'],
+          // Vitest stubs CSS by default; `?raw` imports (token contrast test) need the real text.
+          css: { include: [/\.css\?raw$/] },
         },
       },
       {
