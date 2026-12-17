@@ -18,7 +18,7 @@ export const SEED_DOSSIERS: readonly DossierDTO[] = [
     status: 'under-review',
     tags: ['JusticeForHimassTanVuu', 'handcam', 'round-12'],
     evidence: [
-      { id: 'e1', kind: 'handcam', label: 'Desk camera, 60 fps', note: 'Mouse hand in frame for the whole spray. Recorded for this demo.' },
+      { id: 'e1', kind: 'handcam', label: 'Desk camera, 60 fps', note: 'Mouse hand in frame for the whole spray. An animation drawn for this demo.' },
       { id: 'e2', kind: 'telemetry', label: 'Recoil samples, 60 Hz', note: 'Horizontal and vertical offset per frame, with shot markers.' },
       { id: 'e3', kind: 'server-log', label: 'Server tick excerpt', note: 'Tick numbers used to align the video clock with the telemetry clock.' },
     ],
