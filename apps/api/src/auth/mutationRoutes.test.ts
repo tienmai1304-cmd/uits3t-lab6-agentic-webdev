@@ -16,6 +16,11 @@ const MUTATIONS = [
   { method: 'post', path: '/api/v2/avatar', body: {} },
   { method: 'post', path: '/api/v2/pulse/dossiers', body: { title: 'A dossier', summary: 'Long enough summary.' } },
   { method: 'patch', path: '/api/v2/pulse/dossiers/:id', body: { title: 'New title' } },
+  {
+    method: 'post',
+    path: '/api/v2/pulse/dossiers/:id/petition',
+    body: { clientRequestId: '123e4567-e89b-42d3-a456-426614174000' },
+  },
   { method: 'delete', path: '/api/v2/pulse/dossiers/:id', body: {} },
 ] as const;
 

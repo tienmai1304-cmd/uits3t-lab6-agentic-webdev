@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import type { PetitionStore, SignatureInput } from './petition.js';
 import type { CreateDossierInput, DossierDTO, ListDossiersOptions, UpdateDossierInput } from './schemas.js';
 
 export interface DossierList {
@@ -7,12 +8,13 @@ export interface DossierList {
   total: number;
 }
 
-export interface DossierRepository {
+export interface DossierRepository extends PetitionStore {
   readonly kind: 'mongo' | 'memory';
   list(options: ListDossiersOptions): Promise<DossierList>;
   get(id: string): Promise<DossierDTO | null>;
   create(authorUid: string, input: CreateDossierInput): Promise<DossierDTO>;
   update(id: string, patch: UpdateDossierInput): Promise<DossierDTO | null>;
+  /** Also removes the dossier's signatures. */
   remove(id: string): Promise<boolean>;
 }
 
@@ -23,6 +25,9 @@ const newestFirst = (a: DossierDTO, b: DossierDTO) => b.createdAt.localeCompare(
 export function createMemoryDossiers(options: { seed?: readonly DossierDTO[]; now?: () => Date } = {}): DossierRepository {
   const now = options.now ?? (() => new Date());
   const rows = new Map<string, DossierDTO>((options.seed ?? []).map((d) => [d._id, structuredClone(d)]));
+  const signatures = new Map<string, SignatureInput>();
+  const find = (dossierId: string, uid: string) =>
+    [...signatures.values()].some((s) => s.dossierId === dossierId && s.uid === uid);
   return {
     kind: 'memory',
     async list({ status, limit }) {
@@ -53,7 +58,22 @@ export function createMemoryDossiers(options: { seed?: readonly DossierDTO[]; no
       return structuredClone(row);
     },
     async remove(id) {
+      for (const [key, s] of signatures) if (s.dossierId === id) signatures.delete(key);
       return rows.delete(id);
+    },
+    async hasSigned(dossierId, uid) {
+      return find(dossierId, uid);
+    },
+    // No await between the checks and the increment: one event-loop turn is atomic here.
+    async sign({ dossierId, uid, clientRequestId }) {
+      const row = rows.get(dossierId);
+      if (!row) return { kind: 'not-found' };
+      const same = signatures.get(clientRequestId);
+      if (same && (same.dossierId !== dossierId || same.uid !== uid)) return { kind: 'conflict' };
+      if (same || find(dossierId, uid)) return { kind: 'already-signed', petitionCount: row.petitionCount };
+      signatures.set(clientRequestId, { dossierId, uid, clientRequestId });
+      row.petitionCount += 1;
+      return { kind: 'signed', petitionCount: row.petitionCount };
     },
   };
 }

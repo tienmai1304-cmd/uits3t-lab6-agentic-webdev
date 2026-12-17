@@ -34,3 +34,21 @@ export type DossierShape = InferSchemaType<typeof DossierDocSchema>;
 export const DossierModel: Model<DossierShape> =
   (mongoose.models.PulseDossier as Model<DossierShape> | undefined) ??
   mongoose.model<DossierShape>('PulseDossier', DossierDocSchema);
+
+/** One row per signature. The unique indexes, not application checks, are what make signing idempotent. */
+const SignatureDocSchema = new Schema(
+  {
+    dossierId: { type: Schema.Types.ObjectId, required: true },
+    uid: { type: String, required: true },
+    clientRequestId: { type: String, required: true },
+  },
+  { timestamps: { createdAt: true, updatedAt: false }, collection: 'pulse_signatures' },
+);
+SignatureDocSchema.index({ clientRequestId: 1 }, { unique: true });
+SignatureDocSchema.index({ dossierId: 1, uid: 1 }, { unique: true });
+
+type SignatureShape = InferSchemaType<typeof SignatureDocSchema>;
+
+export const SignatureModel: Model<SignatureShape> =
+  (mongoose.models.PulseSignature as Model<SignatureShape> | undefined) ??
+  mongoose.model<SignatureShape>('PulseSignature', SignatureDocSchema);

@@ -18,6 +18,7 @@ export interface TestAppOverrides {
   realtime?: RealtimePublisher;
   dossiers?: DossierRepository;
   moderatorUids?: readonly string[];
+  changeStreamActive?: () => boolean;
 }
 
 export function testApp(overrides: TestAppOverrides = {}) {
@@ -31,5 +32,6 @@ export function testApp(overrides: TestAppOverrides = {}) {
     realtime: overrides.realtime,
     dossiers: overrides.dossiers ?? createMemoryDossiers({ seed: SEED_DOSSIERS }),
     moderatorUids: overrides.moderatorUids,
+    changeStreamActive: overrides.changeStreamActive,
   });
 }

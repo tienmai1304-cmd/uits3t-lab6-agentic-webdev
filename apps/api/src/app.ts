@@ -21,6 +21,8 @@ export interface AppDeps {
   moderatorUids?: readonly string[] | undefined;
   /** Pusher in production, no-op in demo mode and tests. */
   realtime?: RealtimePublisher | undefined;
+  /** See DossierRouterDeps.changeStreamActive. */
+  changeStreamActive?: (() => boolean) | undefined;
   /** Dev bucket emulator routes, mounted only when no R2/S3 is configured. */
   devRouter?: Router | undefined;
 }
@@ -71,6 +73,8 @@ export function createApp(deps: AppDeps): Express {
       verify: deps.verify,
       dossiers: deps.dossiers ?? createMemoryDossiers(),
       moderators: new Set(deps.moderatorUids ?? []),
+      realtime,
+      ...(deps.changeStreamActive ? { changeStreamActive: deps.changeStreamActive } : {}),
     }),
   );
 

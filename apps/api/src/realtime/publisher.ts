@@ -2,6 +2,10 @@
 export const POSTS_CHANNEL = 'posts';
 export const POST_CREATED = 'post.created';
 
+/** S3T Pulse petition counters; payload { dossierId, petitionCount }. */
+export const PULSE_CHANNEL = 'pulse';
+export const PETITION_UPDATED = 'petition.updated';
+
 export interface RealtimePublisher {
   readonly name: 'pusher' | 'noop';
   publish(channel: string, event: string, data: unknown): Promise<void>;

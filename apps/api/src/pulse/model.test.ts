@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DossierModel } from './model.js';
+import { DossierModel, SignatureModel } from './model.js';
 import { toDossierDTO } from './mongoRepository.js';
 import { SEED_DOSSIERS } from './seed.js';
 
@@ -8,6 +8,11 @@ describe('PulseDossier model', () => {
     const keys = DossierModel.schema.indexes().map(([k]) => k);
     expect(keys).toContainEqual({ createdAt: -1, _id: -1 });
     expect(keys).toContainEqual({ status: 1, createdAt: -1, _id: -1 });
+  });
+
+  it('makes signatures unique per request and per person', () => {
+    const unique = SignatureModel.schema.indexes().filter(([, o]) => o.unique).map(([k]) => k);
+    expect(unique).toEqual([{ clientRequestId: 1 }, { dossierId: 1, uid: 1 }]);
   });
 
   it('round-trips every seed dossier through a document', async () => {
