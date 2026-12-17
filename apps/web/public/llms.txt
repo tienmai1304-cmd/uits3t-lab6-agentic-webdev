@@ -14,7 +14,7 @@
 
 - [Dossier list](/api/v2/pulse/dossiers): `GET`, returns `{ items, total }`
 - [One dossier](/api/v2/pulse/dossiers/64b000000000000000000001): `GET`
-- [Reels](/api/v2/pulse/reels): `GET`, includes links to video, captions and telemetry
+- [Reels](/api/v2/pulse/reels): `GET`, each with its video URL, WebVTT captions and recoil telemetry
 
 Every other endpoint changes data or is personal. It needs the signed-in person's Firebase bearer token and answers 401 without one.
 
