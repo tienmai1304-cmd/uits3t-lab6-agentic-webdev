@@ -54,6 +54,14 @@
 .pulse-hero p { font-size: 1.1rem; max-width: 60ch; }
 .pulse-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 
+/* The reserved scrollbar gutter shows the page background next to the dark shell. */
+html:has(.pulse[data-theme='dark']) { background: #101117; color-scheme: dark; }
+html:has(.pulse[data-theme='dark']) body { background: #101117; }
+@media (max-width: 480px) {
+  .pulse .nav-link { padding-inline: var(--space-2); }
+  .pulse-header .nav-list { gap: 0; }
+}
+
 /* Shared primitives re-coloured with theme tokens */
 .pulse .btn { color: var(--c-on-ink); }
 .pulse .btn--ghost { color: var(--c-ink); }
@@ -82,7 +90,7 @@
 .dossier-link { display: inline-flex; align-items: center; min-height: var(--tap-min); }
 .dossier-count { font-weight: 500; font-variant-numeric: tabular-nums; }
 .dossier-card .dossier-count { margin: 0; }
-.dossier-meta { margin-bottom: var(--space-2); font-size: 0.875rem; color: var(--c-ink-soft); }
+.dossier-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-bottom: var(--space-2); font-size: 0.875rem; color: var(--c-ink-soft); }
 .back-link { display: inline-flex; align-items: center; min-height: var(--tap-min); }
 .tag-list { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: 0; margin: 0 0 var(--space-5); color: var(--c-ink-soft); overflow-wrap: anywhere; }
 
@@ -103,9 +111,10 @@
   border-radius: var(--radius-m);
   transform: translateX(100%);
   visibility: hidden;
-  transition: transform 0.2s ease, visibility 0.2s;
+  /* Visibility waits for the slide-out, but flips at once on opening: a still-hidden element cannot take focus. */
+  transition: transform 0.2s ease, visibility 0s 0.2s;
 }
-.drawer[data-open='true'] { transform: none; visibility: visible; }
+.drawer[data-open='true'] { transform: none; visibility: visible; transition: transform 0.2s ease; }
 .drawer-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-4); }
 .drawer-head h2 { margin: 0; font-size: 1.35rem; }
 .drawer-toggle { margin-bottom: var(--space-5); }
