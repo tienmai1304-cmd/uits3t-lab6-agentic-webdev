@@ -131,6 +131,27 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **(3) Architectural root cause:** a transitioned `visibility` is still `hidden` on the first frame, and browsers silently refuse to focus hidden elements. jsdom does no layout or transitions, so the unit test could not see it.
 - **(4) Verified manual fix:** `visibility` is delayed only while closing (`visibility 0s 0.2s`) and flips at once on opening — `5689d49`; `tests/e2e/pulse.spec.ts` "evidence is a side column…" checks the focused heading in a real browser.
 
+## 19. The tracker made phone pages wider than the screen
+- **Date:** 2026-12-17 · **Area:** Mini project M2 (found in HW 3 code)
+- **(1) Prompt issued:** "Man Dan FC tracker embedded" in `/pulse/tracker`, with no horizontal overflow at 360px.
+- **(2) Faulty AI output:** `display: grid` with an implicit `auto` column around a table in `overflow-x: auto`, and `.visually-hidden` (`position: absolute`) text inside the table. The page scrolled sideways although the table had its own scroll box.
+- **(3) Architectural root cause:** two separate traps. An `auto` grid track grows to the min-content width of its child, so the scroll box never became narrow; and an absolutely positioned element is clipped by a scroll container only if that container is its containing block.
+- **(4) Verified manual fix:** `grid-template-columns: minmax(0, 1fr)` and `position: relative` on the table wrapper — `105f4bd`; `tests/e2e/pulse.spec.ts` measures `scrollWidth` at 360px on every Pulse route.
+
+## 20. `navigator.modelContext.requestUserInteraction` is not a stable API
+- **Date:** 2026-12-17 · **Area:** Mini project M3
+- **(1) Prompt issued:** "WebMCP tools registered in the browser (`navigator.modelContext` when available …), `requestUserInteraction` consent dialog".
+- **(2) Faulty AI output:** the first plan was to call `navigator.modelContext.registerTool(...)` and rely on `client.requestUserInteraction()` for consent. In a real Chrome with the flag on, `navigator.modelContext` is `undefined`: the object is at `document.modelContext`. The newest draft moved again, to `window.toolManager`, and has no `requestUserInteraction` at all.
+- **(3) Architectural root cause:** the contract describes one draft of a specification that changes every few months. Code written from memory would have registered nothing, silently, because feature detection simply fails.
+- **(4) Verified manual fix:** one adapter for the three shapes (`webMcpHost.ts`) and a consent dialog owned by the page, shown *through* `requestUserInteraction` when the browser offers it — `cc7d65d`, `cc79596`; `pulse-agent-native.spec.ts` runs the tools through Chrome's own implementation — `10c4a58`.
+
+## 21. Consent returned a boolean, so "cancelled" looked like "no"
+- **Date:** 2026-12-17 · **Area:** Mini project M3
+- **(1) Prompt issued:** "a declined signature must not be asked again".
+- **(2) Faulty AI output:** `askConsent(): Promise<boolean>`, and `declined.add(id)` on every `false`. A call refused because another question was already open marked the petition as declined, although the person had never seen that question.
+- **(3) Architectural root cause:** three outcomes were squeezed into two values. The generated code also trusted any `true` coming back from the browser's `requestUserInteraction`, which a host could return without showing anything.
+- **(4) Verified manual fix:** the answer is `'approved' | 'declined' | 'not-asked'` and only the exact value `'approved'` signs — `cc79596`; `pulseTools.test.ts` covers the forged `true` and the unanswered question.
+
 ---
 
 ## Template (copy for new entries)
