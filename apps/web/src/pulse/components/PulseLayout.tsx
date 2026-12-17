@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Logo } from '../../components/Logo';
+import { tagRoute } from '../../lib/observability';
 import { AgentBridge } from '../agent/AgentBridge';
 import { ConsentProvider } from '../agent/ConsentProvider';
 import { usePulseDispatch, usePulseState } from '../state/contexts';
+import { routePattern } from '../routePattern';
 import { AuthControls } from './AuthControls';
+import { PulseErrorBoundary } from './PulseErrorBoundary';
 
 const NAV = [
   { to: '/pulse', label: 'Home', end: true },
@@ -20,6 +23,9 @@ export function PulseLayout() {
   const { pathname } = useLocation();
   const mainRef = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
+
+  // Errors and Core Web Vitals are then grouped per Pulse page.
+  useEffect(() => tagRoute('pulse', routePattern(pathname)), [pathname]);
 
   // A client-side navigation moves no focus by itself, so screen readers would stay on the old link.
   useEffect(() => {
@@ -66,7 +72,9 @@ export function PulseLayout() {
         <AgentBridge />
       </ConsentProvider>
       <main id="pulse-main" ref={mainRef} tabIndex={-1}>
-        <Outlet />
+        <PulseErrorBoundary>
+          <Outlet />
+        </PulseErrorBoundary>
       </main>
       <p role="status" className={notice ? 'pulse-notice' : 'visually-hidden'}>
         {notice}

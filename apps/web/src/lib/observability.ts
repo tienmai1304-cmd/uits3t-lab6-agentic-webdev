@@ -68,6 +68,19 @@ export function initObservability(
   return true;
 }
 
+/**
+ * Marks everything Sentry sends from now on with the area and route pattern (never a raw
+ * URL with ids). Returns the cleanup that removes the marks. Does nothing without a DSN.
+ */
+export function tagRoute(area: string, route: string, setTag: typeof Sentry.setTag = Sentry.setTag): () => void {
+  setTag('app.area', area);
+  setTag('route', route);
+  return () => {
+    setTag('app.area', undefined);
+    setTag('route', undefined);
+  };
+}
+
 /** Test hook: allow a fresh init in the next test. */
 export function resetObservabilityForTests() {
   started = false;
