@@ -9,6 +9,8 @@ test('reel plays, the HUD follows the video and captions load', async ({ page })
   await page.goto('/pulse/reels');
   const reel = page.getByRole('article', { name: /20-shot spray/ });
   const video = reel.locator('video');
+  // Other tests upload reels, which push this one down; loading only starts near the viewport.
+  await reel.scrollIntoViewIfNeeded();
   await expect(video).toHaveAttribute('preload', 'metadata');
 
   // Seek while paused: the overlay must match the frame, not only a running clock.
