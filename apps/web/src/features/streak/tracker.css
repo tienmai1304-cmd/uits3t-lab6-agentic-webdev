@@ -1,5 +1,6 @@
 /* HW 3 — streak tracker */
-.hw3 { display: grid; gap: var(--space-2); }
+/* minmax(0, …): the wide table and the story strip scroll inside their own boxes, not the page. */
+.hw3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .hw3-top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-5); align-items: stretch; }
 @media (max-width: 860px) { .hw3-top { grid-template-columns: 1fr; } }
 
@@ -22,7 +23,8 @@
 .relegation-summary dd { margin: 0; font-family: var(--font-mono); }
 .hw3-next { margin: var(--space-4) 0 0; font-size: 0.85rem; }
 
-.table-wrap { overflow-x: auto; border: 1px solid var(--c-line); border-radius: var(--radius-m); background: var(--c-surface); }
+/* relative: keeps the absolutely positioned .visually-hidden texts inside the scroll box. */
+.table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--c-line); border-radius: var(--radius-m); background: var(--c-surface); }
 .standings { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .standings caption { text-align: left; padding: var(--space-3) var(--space-4); font-weight: 500; }
 .standings th, .standings td { padding: var(--space-2) var(--space-3); text-align: right; border-top: 1px solid var(--c-muted); white-space: nowrap; }
