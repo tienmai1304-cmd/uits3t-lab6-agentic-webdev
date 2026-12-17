@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Logo } from '../../components/Logo';
+import { AgentBridge } from '../agent/AgentBridge';
+import { ConsentProvider } from '../agent/ConsentProvider';
 import { usePulseDispatch, usePulseState } from '../state/contexts';
 import { AuthControls } from './AuthControls';
 
@@ -60,6 +62,9 @@ export function PulseLayout() {
           <AuthControls />
         </div>
       </header>
+      <ConsentProvider>
+        <AgentBridge />
+      </ConsentProvider>
       <main id="pulse-main" ref={mainRef} tabIndex={-1}>
         <Outlet />
       </main>
