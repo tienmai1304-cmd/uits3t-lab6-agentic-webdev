@@ -52,3 +52,8 @@ type SignatureShape = InferSchemaType<typeof SignatureDocSchema>;
 export const SignatureModel: Model<SignatureShape> =
   (mongoose.models.PulseSignature as Model<SignatureShape> | undefined) ??
   mongoose.model<SignatureShape>('PulseSignature', SignatureDocSchema);
+
+/** Waits for the unique indexes: until they exist, a double click could count twice. */
+export async function preparePulseIndexes(): Promise<void> {
+  await Promise.all([DossierModel.init(), SignatureModel.init()]);
+}

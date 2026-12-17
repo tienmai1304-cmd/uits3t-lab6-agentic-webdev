@@ -4,6 +4,8 @@ import { chainVerifiers, createFirebaseVerifier, demoVerifier, type TokenVerifie
 import { csv, loadEnv, pusherConfig } from './config.js';
 import { selectStorage } from './media/index.js';
 import { createMemoryRepository, createMongoRepository } from './posts/repository.js';
+import { broadcastPetitionChanges, type PetitionBroadcast } from './pulse/changeStream.js';
+import { preparePulseIndexes } from './pulse/model.js';
 import { createMongoDossiers } from './pulse/mongoRepository.js';
 import { createMemoryDossiers } from './pulse/repository.js';
 import { SEED_DOSSIERS } from './pulse/seed.js';
@@ -22,10 +24,14 @@ if (env.MONGODB_URI) {
   await mongoose.connect(env.MONGODB_URI);
   posts = createMongoRepository();
   dossiers = createMongoDossiers();
+  await preparePulseIndexes();
 }
 
 const pusher = pusherConfig(env);
 const realtime = pusher ? await connectPusher(pusher) : noopPublisher;
+
+let broadcast: PetitionBroadcast | null = null;
+if (env.MONGODB_URI && env.PULSE_CHANGE_STREAM === 'true') broadcast = broadcastPetitionChanges(realtime);
 
 const { driver, devRouter } = selectStorage(env);
 const app = createApp({
@@ -36,6 +42,7 @@ const app = createApp({
   moderatorUids: csv(env.PULSE_MODERATOR_UIDS),
   corsOrigins: csv(env.CORS_ORIGINS),
   devRouter,
+  changeStreamActive: () => broadcast?.active() ?? false,
   realtime,
 });
 

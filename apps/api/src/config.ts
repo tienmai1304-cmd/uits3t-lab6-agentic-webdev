@@ -19,6 +19,8 @@ const ServerEnvSchema = z.object({
   PUSHER_CLUSTER: z.string().optional(),
   /** Comma-separated uids that may mark dossiers as verified and edit any of them. */
   PULSE_MODERATOR_UIDS: z.string().default(''),
+  /** Publish petition counters from a MongoDB change stream (needs a replica set) instead of from the route. */
+  PULSE_CHANGE_STREAM: z.enum(['true', 'false']).default('false'),
 });
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;
