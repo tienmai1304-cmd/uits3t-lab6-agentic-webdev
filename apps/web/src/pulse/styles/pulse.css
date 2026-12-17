@@ -84,6 +84,8 @@ html:has(.pulse[data-theme='dark']) body { background: #101117; }
 .dossier-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 var(--space-5); }
 .dossier-results { font-size: 0.9rem; color: var(--c-ink-soft); }
 .dossier-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); }
+/* As tall as three cards, so the section below does not jump when they arrive. */
+.latest-loading { min-height: 723px; margin: 0; }
 .dossier-card { padding: var(--space-5); border-radius: var(--radius-m); }
 .dossier-card h2, .dossier-card h3 { font-size: 1.35rem; margin-bottom: var(--space-2); }
 .dossier-card p { max-width: 70ch; }

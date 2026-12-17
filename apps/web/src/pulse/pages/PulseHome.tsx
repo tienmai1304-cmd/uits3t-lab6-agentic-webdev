@@ -12,7 +12,7 @@ function LatestDossiers() {
   return (
     <section aria-labelledby="latest-title">
       <h2 id="latest-title">Latest dossiers</h2>
-      {resource.status === 'loading' ? <p aria-busy="true">Loading dossiers…</p> : null}
+      {resource.status === 'loading' ? <p className="latest-loading" aria-busy="true">Loading dossiers…</p> : null}
       {resource.status === 'error' ? <ResourceError what="The dossiers" message={resource.error} onRetry={reload} /> : null}
       {resource.status === 'ready' ? (
         <ul className="dossier-list">
