@@ -22,6 +22,8 @@ export function createS3Driver(cfg: S3DriverConfig): StorageDriver {
   const client = new S3Client({
     region: cfg.region ?? 'auto',
     ...(cfg.endpoint ? { endpoint: cfg.endpoint } : {}),
+    // The default (WHEN_SUPPORTED) puts the CRC32 of an empty body into presigned URLs.
+    requestChecksumCalculation: 'WHEN_REQUIRED',
     credentials: { accessKeyId: cfg.accessKeyId, secretAccessKey: cfg.secretAccessKey },
   });
   const publicUrl = (key: string) => `${cfg.cdnBaseUrl.replace(/\/$/, '')}/${key}`;

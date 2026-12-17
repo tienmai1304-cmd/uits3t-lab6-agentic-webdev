@@ -18,4 +18,10 @@ describe('S3/R2 presign driver', () => {
     expect(out.publicUrl).toBe('https://media.example.com/evidence/u1/1.png');
     expect(driver.name).toBe('r2');
   });
+
+  it('does not sign a checksum: at signing time the SDK only knows an empty body, so every real file would be refused', async () => {
+    const driver = createS3Driver({ bucket: 'b', cdnBaseUrl: 'https://media.example.com', accessKeyId: 'test-key', secretAccessKey: 'test-secret', region: 'eu-west-1' });
+    const { uploadUrl } = await driver.presignPut('reels/u1/1.mp4', 'video/mp4', 1234);
+    expect([...new URL(uploadUrl).searchParams.keys()].filter((k) => k.includes('checksum'))).toEqual([]);
+  });
 });
