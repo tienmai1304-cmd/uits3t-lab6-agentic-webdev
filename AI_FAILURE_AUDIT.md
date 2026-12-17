@@ -152,6 +152,34 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **(3) Architectural root cause:** three outcomes were squeezed into two values. The generated code also trusted any `true` coming back from the browser's `requestUserInteraction`, which a host could return without showing anything.
 - **(4) Verified manual fix:** the answer is `'approved' | 'declined' | 'not-asked'` and only the exact value `'approved'` signs — `cc79596`; `pulseTools.test.ts` covers the forged `true` and the unanswered question.
 
+## 22. Presigned uploads were signed for an empty file
+- **Date:** 2026-12-18 · **Area:** Mini project M4 (also affects Ex 1.1, 1.2 and HW 1)
+- **(1) Prompt issued:** "presigned PUT with the `@aws-sdk/s3-request-presigner`".
+- **(2) Faulty AI output:** `new S3Client({ region, endpoint, credentials })`. The signed URL contained `x-amz-checksum-crc32=AAAAAA%3D%3D`, the CRC32 of zero bytes. S3-compatible storage compares it with the uploaded file and refuses the upload.
+- **(3) Architectural root cause:** recent SDK versions add a checksum to every `PutObject` by default, computed from the body, and a presigned command has no body yet. The model knows the older behaviour. All tests used the bucket emulator, which ignores unknown query parameters, so they could not see it.
+- **(4) Verified manual fix:** `requestChecksumCalculation: 'WHEN_REQUIRED'` — `29e6dc3`; `s3Driver.test.ts` failed first and now checks that no checksum is signed. Not yet tried against a real R2 bucket.
+
+## 23. The strict CSP was broken by a library that checks for `eval`
+- **Date:** 2026-12-18 · **Area:** Mini project M4
+- **(1) Prompt issued:** "security headers (Bonus A4)", strict CSP without `unsafe-eval`.
+- **(2) Faulty AI output:** a correct policy, and a `script-src eval` violation on every page. Nothing looked broken, because the attempt is wrapped in `try/catch`.
+- **(3) Architectural root cause:** Zod 4 tests `new Function("")` to decide whether it can compile parsers. `env.ts` parses while modules load, so the setting that turns this off has to run before any other import.
+- **(4) Verified manual fix:** `z.config({ jitless: true })` in a module that is the first import of `main.tsx` — `f0c92da`; `tests/preview/security.spec.ts` (`b65fd9d`) visits ten pages of the production build and fails on any violation. Without the fix it reports every page.
+
+## 24. A layout shift that only some runs could see
+- **Date:** 2026-12-18 · **Area:** Mini project M4 (code from M1)
+- **(1) Prompt issued:** "summarise the Man Dan FC streak on the home page", with CLS under 0.1.
+- **(2) Faulty AI output:** a one-line "Loading dossiers…" above another section. The test passed in several runs, then failed once with 0.283. The first attempt at a stable test delayed the API by 600 ms, and passed on the broken code too.
+- **(3) Architectural root cause:** the list always pushed the next section away (0.074, under the limit). Only when the web font happened to swap in the same frame did the browser count both as one large shift. The delay separated the two events and so hid the worst case instead of showing it.
+- **(4) Verified manual fix:** the loading state is as tall as three cards, and Pulse pages must stay under 0.05 — `079b34b`. The stricter test fails on the old code every time.
+
+## 25. `aria-label` that differed from the visible text
+- **Date:** 2026-12-18 · **Area:** Mini project M4 (also the lab shell)
+- **(1) Prompt issued:** "Lighthouse a11y ≥ 95" for every page.
+- **(2) Faulty AI output:** `<Link aria-label="S3T Pulse home">` around a logo that shows "S3T Lab6 Pulse". The first fix only corrected the label, and failed again: two adjacent `<span>`s read as "Lab6Pulse".
+- **(3) Architectural root cause:** people who control the browser by voice say what they see (WCAG 2.5.3, Label in Name). The model adds `aria-label` by reflex, even where the visible text is already a good name. Lighthouse gives this audit no weight, so the score stayed at 1.00.
+- **(4) Verified manual fix:** no `aria-label`, and a real space between the parts — `7321926`, `7d865b3`; `lighthouserc.json` treats `label-content-name-mismatch` as an error on all nine pages.
+
 ---
 
 ## Template (copy for new entries)
