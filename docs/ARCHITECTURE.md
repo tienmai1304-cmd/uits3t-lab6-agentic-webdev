@@ -1,6 +1,6 @@
 # Architecture
 
-One monorepo, three homework routes on one React app, one Express API, and an MCP server + agent for quality gates.
+One monorepo, three homework routes and the S3T Pulse mini project on one React app, one Express API, and an MCP server + agent for quality gates.
 Every external service is optional: without keys the app runs in demo mode (demo auth, in-memory posts, dev bucket, in-browser realtime bus, Sentry off).
 
 ## Runtime
@@ -50,15 +50,44 @@ flowchart TB
 
 In demo mode the "Simulate a loss/draw/win" buttons publish on the in-browser bus exactly like a server would; the page only ever reacts to the channel. With `VITE_PUSHER_KEY/CLUSTER` set, any backend that triggers `matchday` / `result` with a `Match` payload (and `reaction` with a `FanReaction`) drives the same UI; invalid payloads are counted and ignored.
 
+## S3T Pulse (`/pulse`)
+
+```mermaid
+flowchart LR
+  subgraph Browser["/pulse (React 19)"]
+    PAGES["pages<br/>dossiers, reels, tracker"]
+    TOOLS["WebMCP page tools"]
+    ASK{"consent dialog"}
+  end
+  AGENT(["browser agent"]) --> TOOLS
+  TOOLS -- "read" --> PAGES
+  TOOLS -- "sign_petition" --> ASK
+  ASK -- "approved by the person" --> SIGN
+  PAGES -- "sign button" --> SIGN["POST …/petition<br/>bearer + request id"]
+  SIGN --> TX["MongoDB transaction<br/>insert signature + $inc"]
+  TX -. "change stream" .-> PUB["publisher"]
+  PUB -- "petition.updated, absolute count" --> PUSHER(("Pusher"))
+  PUSHER --> PAGES
+  PAGES -- "presigned PUT" --> R2[("R2")]
+```
+
+- **One signature per person.** A unique index on (dossier, uid) decides, not the client. A repeated request with the same id returns the stored result, so a lost answer can be retried.
+- **Absolute counts.** Events carry the new total. A late or repeated event cannot count twice, and lower totals are ignored.
+- **One publisher at a time.** With `PULSE_CHANGE_STREAM=true` the change stream publishes, which also covers writes from other API instances. If it stops, the route publishes again.
+- **Agents have no rights of their own.** A page tool uses the session of the signed-in person, and only the answer "approved" leads to a write.
+- **No media bytes in the API.** The browser sends the file to the bucket; the API only signs and stores metadata.
+
 ## Quality gates
 
 ```mermaid
 flowchart LR
-  PR["pull_request"] --> S["static: tsc --noEmit · ESLint (jsx-a11y) · audit:secrets"]
+  PR["pull_request"] --> S["static: tsc --noEmit · ESLint (jsx-a11y) · penalty guard"]
   PR --> U["unit: streak regression tests · Vitest (web jsdom + node)"]
-  S --> E["e2e: Playwright + axe (WCAG 2.2 AA)"]
+  S --> E["e2e: Playwright + axe (WCAG 2.2 AA) · production CSP"]
   U --> E
-  S --> L["lighthouse: vite preview · LHCI a11y ≥ 0.95"]
+  S --> L["lighthouse: production build + API · LHCI a11y ≥ 0.95"]
+  S --> M["mongo: transactions, retries, change stream on a real replica set"]
+  M --> R
   E --> R{"CI required checks"}
   L --> R
   U --> R
@@ -69,28 +98,6 @@ flowchart LR
 
 The MCP server (`packages/mcp-audit-server`) and the self-healing agent (`packages/qa-agent`) are developer tools, not part of the deployed app; see `AGENTS.md` for their permissions.
 
-## Deploy notes
+## Deployment
 
-The web app calls the API with relative `/api/...` URLs, so the web host proxies `/api/*` to the API and serves `index.html` for every other path (client-side routes such as `/homework/3`). Same origin means no CORS configuration in production.
-
-**Web (static, e.g. Vercel or Netlify):** build `npm run build -w @lab6/web`, publish `apps/web/dist`.
-
-- Netlify: `apps/web/public/_redirects`
-  ```
-  /api/*  https://YOUR-API-HOST/api/:splat  200
-  /*      /index.html                        200
-  ```
-- Vercel: `vercel.json`
-  ```json
-  { "rewrites": [
-      { "source": "/api/:path*", "destination": "https://YOUR-API-HOST/api/:path*" },
-      { "source": "/(.*)", "destination": "/index.html" } ] }
-  ```
-- Build-time env (public by design): `VITE_FIREBASE_*`, `VITE_PUSHER_KEY`, `VITE_PUSHER_CLUSTER`, `VITE_SENTRY_DSN`, `VITE_SENTRY_TRACES_SAMPLE_RATE`. Never put a server secret in a `VITE_*` variable.
-
-**API (Node 22, e.g. Render or Fly.io):** start command `npm run start -w @lab6/api`, health check `/api/health`.
-Server env: `PORT`, `PUBLIC_API_URL`, `CORS_ORIGINS` (the web origin), `MONGODB_URI`, `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `CDN_BASE_URL`, `FIREBASE_PROJECT_ID` + `GOOGLE_APPLICATION_CREDENTIALS`, `PUSHER_APP_ID/KEY/SECRET/CLUSTER`, and **`ALLOW_DEMO_AUTH=false`**.
-
-**Sentry:** create a React project, copy its DSN into `VITE_SENTRY_DSN` on the web host and redeploy. Without it, `initObservability()` returns `false` and loads nothing.
-
-**Branch protection (GitHub → Settings → Branches → `main`):** require a pull request, require status checks to pass, and select `CI required checks` (or the individual jobs `Typecheck · Lint · Secrets`, `Vitest`, `Playwright E2E + axe`, `Lighthouse CI (accessibility ≥ 0.95)`). Check names appear in the list after the workflow has run once on a PR.
+Step-by-step guide: [DEPLOY.md](DEPLOY.md). The web app calls the API with relative `/api/...` URLs; the web host proxies them, so the browser sees one origin. The build writes the proxy rule and the security headers from environment variables.

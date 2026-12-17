@@ -25,6 +25,8 @@ Env templates: `apps/web/.env.example`, `apps/api/.env.example`. Never create or
 4. `npm test` — Vitest (web jsdom + node projects)
 5. `npx playwright test` — E2E + axe WCAG 2.2 AA (set `PW_CHANNEL=chrome` to reuse local Chrome)
 
+`bash scripts/s3t_pulse_verify.sh` runs all of these plus the penalty guard, the production CSP tests and Lighthouse.
+
 A bug fix starts with a failing test that reproduces the bug, committed before or with the fix.
 
 ## MCP tools & autonomous policy (HW 2)

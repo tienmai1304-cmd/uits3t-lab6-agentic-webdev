@@ -14,6 +14,32 @@ One monorepo for every Lab 6 exercise. Each exercise is its own route in the web
 | `/exercises/3-1` | 3.1 AGENTS.md & CI gates | `AGENTS.md`, `.github/workflows/ci.yml`, `tests/e2e` |
 | `/exercises/3-2` | 3.2 Job-winning skills in 2026 | `apps/web/src/features/career` |
 | `/homework/1` (+ `/homework/1/post/:id`) | HW 1 media social platform | `apps/web/src/homework/Hw1MediaPlatform.tsx`, `features/feed`, `apps/api/src/routes/posts.ts` |
+| `/homework/2`, `/homework/3` | HW 2 MCP server and QA agent, HW 3 streak tracker | see the sections below |
+| `/pulse/*` | Mini project: S3T Pulse | `apps/web/src/pulse`, `apps/api/src/pulse` |
+
+## Mini project — S3T Pulse
+`/pulse` is a product of its own, built in four milestones (`git log --oneline --grep "pulse-m"`). All people, matches and numbers are made up.
+
+| Concern | How | Code |
+| --- | --- | --- |
+| Shell | own landmarks and skip link, state and dispatch in separate contexts, light and dark tokens with tested contrast | `pulse/state`, `pulse/components/PulseLayout.tsx` |
+| Dossiers | CRUD with owner and moderator rules; evidence drawer that reacts to its container (`@container`), not the window | `apps/api/src/routes/pulseDossiers.ts`, `pulse/pages` |
+| Petition | signature and `$inc` in one MongoDB transaction; a unique index and a request id make retries safe | `apps/api/src/pulse/mongoRepository.ts` |
+| Live counters | Pusher `pulse` / `petition.updated` with absolute counts, sent by the route or by a change stream | `apps/api/src/pulse/changeStream.ts`, `pulse/hooks/usePetitionFeed.ts` |
+| Reels | presigned PUT (MP4, 50 MB) with progress and cancel; HUD drawn per video frame with `requestVideoFrameCallback` | `pulse/publishReel.ts`, `pulse/components/RecoilHud.tsx` |
+| Man Dan FC | the HW 3 tracker at `/pulse/tracker`, summary on the home page | `features/streak/StreakTracker.tsx` |
+| Browser agent | WebMCP tools `open_dossier`, `sign_petition` (consent dialog on every call), `summarize_streak`; `/llms.txt` | `pulse/agent`, `apps/web/public/llms.txt` |
+| QA agent | `npm run qa:pulse`: HW 2 server and agent on every Pulse page | `packages/qa-agent/src/pulseRoutes.ts` |
+| Hardening | CSP and other headers generated from the build settings, deny-all CSP on the API, error boundary per page | `apps/web/security`, `apps/api/src/http/securityHeaders.ts` |
+
+```bash
+bash scripts/s3t_pulse_verify.sh                     # all gates, prints [CHECK 1..5] VERIFIED (Git Bash on Windows)
+PW_CHANNEL=chrome bash scripts/s3t_pulse_verify.sh   # with the installed Chrome
+npm run test:preview                                 # production build under its real CSP
+MONGODB_TEST_URI=mongodb://…/pulse_test?replicaSet=rs0 npx vitest run apps/api/src/pulse   # petition on a real replica set
+```
+WebMCP is a draft that changes often. The adapter supports the three published shapes; in Chrome it needs `--enable-blink-features=WebMCP`. Without it the page works as usual.
+Deployment: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Homework 1 — #JusticeForHimassTanVuu media social platform
 `/homework/1` composes the exercise modules into one signed-in product page (`git log --oneline --grep "(hw1)"`).
@@ -90,6 +116,7 @@ Real services are optional: copy `apps/web/.env.example` → `apps/web/.env.loca
 npm run typecheck && npm run lint && npm run audit:secrets && npm test
 npx playwright install chromium && npx playwright test   # or PW_CHANNEL=chrome npx playwright test
 npm run lhci                                             # Lighthouse CI, accessibility >= 0.95
+bash scripts/s3t_pulse_verify.sh                         # everything above, plus the penalty guard and CSP tests
 ```
 
 ## MCP & agent
