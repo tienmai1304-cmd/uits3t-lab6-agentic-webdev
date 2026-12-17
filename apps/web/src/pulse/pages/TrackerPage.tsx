@@ -1,11 +1,13 @@
+import { StreakTracker } from '../../features/streak/StreakTracker';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { useLeague } from '../state/contexts';
 
 export default function TrackerPage() {
   usePageTitle('Man Dan FC tracker');
   return (
-    <section aria-labelledby="tracker-title">
-      <h1 id="tracker-title">Man Dan FC tracker</h1>
-      <p>The live streak counter and league table will appear here.</p>
-    </section>
+    <>
+      <h1>Man Dan FC tracker</h1>
+      <StreakTracker {...useLeague()} />
+    </>
   );
 }

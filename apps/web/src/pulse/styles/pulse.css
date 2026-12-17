@@ -158,3 +158,15 @@ html:has(.pulse[data-theme='dark']) body { background: #101117; }
 .dossier-body section > h2 { font-size: 1.35rem; }
 .dossier-body .reel { margin-bottom: var(--space-5); }
 .field-help { margin: 0; font-size: 0.875rem; color: var(--c-ink-soft); }
+
+/* Man Dan FC tracker, re-coloured for the dark theme */
+.pulse .standings tr.is-drop { background: var(--c-drop-row); }
+.pulse .drop-tag, .pulse .move--down { color: var(--c-drop-text); }
+.pulse .move--up { color: var(--c-rise-text); }
+.pulse .form-chip--W, .pulse .form-chip--L { color: var(--c-on-ink); }
+.pulse .matchday-controls .btn { min-height: var(--tap-min); }
+.pulse .form-chip--D { color: #191a23; }
+.pulse .story, .pulse .stories-nav { background: var(--c-surface); }
+.pulse .stories-nav:hover, .pulse .story-avatar { background: var(--c-accent); color: var(--c-accent-ink); }
+.pulse-streak { margin-top: var(--space-7); }
+.pulse-streak p { max-width: 60ch; }

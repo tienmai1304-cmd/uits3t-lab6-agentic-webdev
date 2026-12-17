@@ -8,6 +8,8 @@ export const MATCHDAY_CHANNEL = 'matchday';
 export const RESULT_EVENT = 'result';
 export const REACTION_EVENT = 'reaction';
 
+export type League = ReturnType<typeof useMatchday>;
+
 /**
  * League state fed by the realtime adapter (Pusher with keys, demo bus without).
  * Every payload is Zod-validated; invalid ones are counted, never applied.

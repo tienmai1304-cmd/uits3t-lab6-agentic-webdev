@@ -2,6 +2,8 @@ import { Link } from 'react-router';
 import { listDossiers } from '../api';
 import { DossierCard } from '../components/DossierCard';
 import { ResourceError } from '../components/ResourceError';
+import { describeStreak } from '../streakSummary';
+import { useLeague } from '../state/contexts';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useResource } from '../hooks/useResource';
 
@@ -21,6 +23,19 @@ function LatestDossiers() {
           ))}
         </ul>
       ) : null}
+    </section>
+  );
+}
+
+function StreakNow() {
+  const { state } = useLeague();
+  return (
+    <section className="pulse-streak" aria-labelledby="streak-title">
+      <h2 id="streak-title">Man Dan FC right now</h2>
+      <p>{describeStreak(state)}</p>
+      <Link className="btn btn--ghost" to="/pulse/tracker">
+        Open the tracker
+      </Link>
     </section>
   );
 }
@@ -47,6 +62,7 @@ export function PulseHome() {
         </div>
       </section>
       <LatestDossiers />
+      <StreakNow />
     </>
   );
 }

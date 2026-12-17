@@ -1,9 +1,10 @@
 import { useEffect, useReducer, type ReactNode } from 'react';
 import { z } from 'zod';
 import { useAuthSession } from '../../features/auth/useAuthSession';
+import { useMatchday } from '../../features/streak/useMatchday';
 import { readStored } from '../../hooks/useStoredState';
 import { usePetitionFeed } from '../hooks/usePetitionFeed';
-import { PulseDispatchContext, PulseStateContext, SessionContext } from './contexts';
+import { LeagueContext, PulseDispatchContext, PulseStateContext, SessionContext } from './contexts';
 import { initPulse, pulseReducer, type Theme } from './pulseReducer';
 
 export const THEME_KEY = 'pulse.theme';
@@ -16,6 +17,7 @@ function initialTheme(): Theme {
 export function PulseProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(pulseReducer, undefined, () => initPulse(initialTheme()));
   const session = useAuthSession();
+  const league = useMatchday();
   usePetitionFeed(dispatch);
 
   const uid = session.user?.uid ?? null;
@@ -33,7 +35,9 @@ export function PulseProvider({ children }: { children: ReactNode }) {
   return (
     <PulseDispatchContext value={dispatch}>
       <SessionContext value={session}>
-        <PulseStateContext value={state}>{children}</PulseStateContext>
+        <LeagueContext value={league}>
+          <PulseStateContext value={state}>{children}</PulseStateContext>
+        </LeagueContext>
       </SessionContext>
     </PulseDispatchContext>
   );
