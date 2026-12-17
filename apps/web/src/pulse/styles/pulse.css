@@ -142,3 +142,19 @@ html:has(.pulse[data-theme='dark']) body { background: #101117; }
 .petition-bar::-moz-progress-bar { background: var(--c-ink); }
 .petition-done { margin: 0; font-weight: 500; }
 .petition .field-error { margin-top: var(--space-3); }
+
+/* Reels */
+.reel-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-7); }
+.reel { max-width: 860px; }
+.reel-frame { position: relative; border-radius: var(--radius-m); overflow: hidden; background: #000; }
+.reel-video { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.hud { position: absolute; inset: var(--space-3) var(--space-3) auto auto; width: min(34%, 230px); pointer-events: none; color: #fff; }
+.hud-plot { display: block; width: 100%; background: rgb(16 17 23 / 0.72); border-radius: var(--radius-s) var(--radius-s) 0 0; }
+.hud-text { display: block; min-height: 4.9em; padding: var(--space-2); background: rgb(16 17 23 / 0.9); border-radius: 0 0 var(--radius-s) var(--radius-s); font-size: 0.75rem; line-height: 1.45; font-variant-numeric: tabular-nums; white-space: pre-wrap; }
+@media (max-width: 600px) { .hud-text { display: none; } .hud-plot { border-radius: var(--radius-s); } }
+.reel-info { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-top: var(--space-4); }
+.reel-info h2, .reel-info h3 { font-size: 1.25rem; margin-bottom: var(--space-1); }
+.reel-summary { margin: 0; max-width: 70ch; }
+.dossier-body section > h2 { font-size: 1.35rem; }
+.dossier-body .reel { margin-bottom: var(--space-5); }
+.field-help { margin: 0; font-size: 0.875rem; color: var(--c-ink-soft); }
