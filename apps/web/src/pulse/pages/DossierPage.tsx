@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { getDossier } from '../api';
+import { DossierReels } from '../components/DossierReels';
 import { DrawerToggle, EvidenceDrawer } from '../components/EvidenceDrawer';
 import { OwnerActions } from '../components/OwnerActions';
 import { PetitionPanel } from '../components/PetitionPanel';
@@ -33,6 +34,7 @@ function DossierView({ dossier, onChange }: { dossier: Dossier; onChange: (next:
           ) : null}
           <DrawerToggle count={dossier.evidence.length} />
           <PetitionPanel dossier={dossier} />
+          <DossierReels dossierId={dossier._id} />
           {user?.uid === dossier.authorUid ? <OwnerActions dossier={dossier} onChange={onChange} /> : null}
         </div>
         <EvidenceDrawer items={dossier.evidence} />
