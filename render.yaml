@@ -1,0 +1,35 @@
+# API blueprint for Render. `sync: false` means: ask for the value in the dashboard, never store it here.
+services:
+  - type: web
+    name: s3t-pulse-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev # tsx, which runs the server, is a dev dependency
+    startCommand: npm run start -w @lab6/api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: ALLOW_DEMO_AUTH
+        value: 'false'
+      - key: PULSE_CHANGE_STREAM
+        value: 'true'
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/firebase-admin.json
+      - { key: CORS_ORIGINS, sync: false }
+      - { key: MONGODB_URI, sync: false }
+      - { key: FIREBASE_PROJECT_ID, sync: false }
+      - { key: R2_BUCKET, sync: false }
+      - { key: R2_ENDPOINT, sync: false }
+      - { key: R2_ACCESS_KEY_ID, sync: false }
+      - { key: R2_SECRET_ACCESS_KEY, sync: false }
+      - { key: CDN_BASE_URL, sync: false }
+      - { key: PUSHER_APP_ID, sync: false }
+      - { key: PUSHER_KEY, sync: false }
+      - { key: PUSHER_SECRET, sync: false }
+      - { key: PUSHER_CLUSTER, sync: false }
+      - { key: PULSE_MODERATOR_UIDS, sync: false }
