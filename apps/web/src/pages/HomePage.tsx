@@ -118,6 +118,18 @@ export function HomePage() {
           ))}
         </ul>
       </section>
+
+      <section aria-labelledby="pulse-home-title">
+        <div className="section-head">
+          <h2 id="pulse-home-title">
+            <span className="tag">Mini project</span>
+          </h2>
+          <p>S3T Pulse: evidence dossiers, handcam reels and the Man Dan FC tracker in one app.</p>
+        </div>
+        <Link className="btn" to="/pulse">
+          Open S3T Pulse
+        </Link>
+      </section>
     </>
   );
 }

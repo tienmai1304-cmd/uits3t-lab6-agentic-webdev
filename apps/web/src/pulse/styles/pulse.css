@@ -1,0 +1,69 @@
+/* S3T Pulse shell and pages. Colours come from theme.css tokens only. */
+.pulse {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-bg);
+  color: var(--c-ink);
+}
+.pulse-header,
+.pulse > main,
+.pulse-footer {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: clamp(var(--space-4), 4vw, var(--space-6));
+}
+.pulse > main { flex: 1; padding-block: var(--space-6) var(--space-8); }
+.pulse-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  padding-block: var(--space-4);
+}
+.pulse-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); text-decoration: none; font-weight: 500; }
+.pulse-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pulse-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  padding-block: var(--space-5);
+  font-size: 0.875rem;
+  color: var(--c-ink-soft);
+}
+.pulse-footer p { margin: 0; }
+.pulse-footer a { display: inline-flex; align-items: center; min-height: var(--tap-min); }
+.pulse-notice {
+  position: fixed;
+  inset: auto auto var(--space-4) 50%;
+  transform: translateX(-50%);
+  max-width: min(560px, calc(100vw - 32px));
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-s);
+  background: var(--c-ink);
+  color: var(--c-on-ink);
+  z-index: 20;
+}
+
+.pulse-hero { max-width: 760px; padding-block: var(--space-5) var(--space-7); }
+.pulse-hero h1 { line-height: 1.2; }
+.pulse-hero p { font-size: 1.1rem; max-width: 60ch; }
+.pulse-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+/* Shared primitives re-coloured with theme tokens */
+.pulse .btn { color: var(--c-on-ink); }
+.pulse .btn--ghost { color: var(--c-ink); }
+.pulse .btn--ghost[aria-pressed='true'] { background: var(--c-accent); color: var(--c-accent-ink); border-color: var(--c-accent); }
+.pulse .btn--accent { color: var(--c-accent-ink); }
+.pulse .nav-link.active { color: var(--c-accent-ink); }
+.pulse .skip-link { color: var(--c-on-ink); }
+.pulse .card--dark { background: #191a23; color: #fff; }
+.pulse .dialog { background: var(--c-surface); color: var(--c-ink); }
+.pulse .dialog-close { background: var(--c-surface); color: var(--c-ink); }
+.pulse .field input,
+.pulse .field textarea,
+.pulse .field select { background: var(--c-field); width: 100%; }

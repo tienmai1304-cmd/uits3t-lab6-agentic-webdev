@@ -9,6 +9,7 @@ const NAV = [
   { to: '/homework/1', label: 'HW 1' },
   { to: '/homework/2', label: 'HW 2' },
   { to: '/homework/3', label: 'HW 3' },
+  { to: '/pulse', label: 'Pulse' },
 ] as const;
 
 export function Layout() {
