@@ -1,9 +1,12 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createWriteStream } from 'node:fs';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, normalize } from 'node:path';
+import { Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { tmpdir } from 'node:os';
-import express, { Router } from 'express';
-import { ALLOWED_MIME, MAX_UPLOAD_BYTES, SIGNED_URL_TTL_SECONDS, type AllowedMime } from './policy.js';
+import { Router } from 'express';
+import { SIGNED_URL_TTL_SECONDS, type UploadMime } from './policy.js';
 import type { StorageDriver } from './storage.js';
 
 /**
@@ -29,7 +32,8 @@ export function createLocalBucket(opts: LocalBucketOptions) {
 
   const driver: StorageDriver = {
     name: 'local-dev-bucket',
-    async presignPut(key, mimeType: AllowedMime, size) {
+    publicUrl: (key) => `${base}/dev-bucket/${key}`,
+    async presignPut(key, mimeType: UploadMime, size) {
       const exp = Math.floor(now() / 1000) + SIGNED_URL_TTL_SECONDS;
       const sig = sign(key, mimeType, size, exp);
       const q = new URLSearchParams({ exp: String(exp), size: String(size), sig });
@@ -50,45 +54,56 @@ export function createLocalBucket(opts: LocalBucketOptions) {
     return p;
   };
 
-  router.put(
-    '/dev-bucket/*key',
-    express.raw({ type: [...ALLOWED_MIME], limit: MAX_UPLOAD_BYTES }),
-    async (req, res) => {
-      const key = (req.params as { key: string[] }).key.join('/');
-      const exp = Number(req.query.exp);
-      const size = Number(req.query.size);
-      const given = Buffer.from(String(req.query.sig ?? ''), 'hex');
-      const mime = String(req.headers['content-type'] ?? '');
-      const expected = Buffer.from(sign(key, mime, size, exp), 'hex');
-      if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
-        res.status(403).json({ error: 'SignatureDoesNotMatch' });
-        return;
-      }
-      if (Math.floor(now() / 1000) > exp) {
-        res.status(403).json({ error: 'RequestExpired' });
-        return;
-      }
-      const body = req.body as Buffer;
-      if (!Buffer.isBuffer(body) || body.length !== size) {
-        res.status(400).json({ error: 'ContentLengthMismatch' });
-        return;
-      }
-      const path = safePath(key);
-      await mkdir(dirname(path), { recursive: true });
-      await writeFile(path, body);
-      await writeFile(`${path}.type`, mime);
-      res.status(200).end();
-    },
-  );
+  // Streams the body to disk: a 50 MB reel must not sit in the API process's memory, even in development.
+  router.put('/dev-bucket/*key', async (req, res) => {
+    const key = (req.params as { key: string[] }).key.join('/');
+    const exp = Number(req.query.exp);
+    const size = Number(req.query.size);
+    const given = Buffer.from(String(req.query.sig ?? ''), 'hex');
+    const mime = String(req.headers['content-type'] ?? '');
+    const expected = Buffer.from(sign(key, mime, size, exp), 'hex');
+    if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+      res.status(403).json({ error: 'SignatureDoesNotMatch' });
+      return;
+    }
+    if (Math.floor(now() / 1000) > exp) {
+      res.status(403).json({ error: 'RequestExpired' });
+      return;
+    }
+    const path = safePath(key);
+    const partial = `${path}.${randomBytes(4).toString('hex')}.partial`;
+    await mkdir(dirname(path), { recursive: true });
+    let received = 0;
+    const meter = new Transform({
+      transform(chunk: Buffer, _encoding, done) {
+        received += chunk.length;
+        done(received > size ? new Error('ContentLengthMismatch') : null, chunk);
+      },
+    });
+    try {
+      await pipeline(req, meter, createWriteStream(partial));
+      if (received !== size) throw new Error('ContentLengthMismatch');
+      await rename(partial, path);
+    } catch {
+      await rm(partial, { force: true });
+      // The rest of an oversized body is not read, so the connection cannot be reused.
+      if (!res.destroyed) res.status(400).set('Connection', 'close').json({ error: 'ContentLengthMismatch' });
+      return;
+    }
+    await writeFile(`${path}.type`, mime);
+    res.status(200).end();
+  });
 
+  // sendFile streams and answers Range requests, which <video> needs for seeking.
   router.get('/dev-bucket/*key', async (req, res) => {
     const path = safePath((req.params as { key: string[] }).key.join('/'));
-    try {
-      const [body, type] = await Promise.all([readFile(path), readFile(`${path}.type`, 'utf8')]);
-      res.type(type).set('Cache-Control', 'public, max-age=31536000, immutable').send(body);
-    } catch {
+    const type = await readFile(`${path}.type`, 'utf8').catch(() => null);
+    if (type === null) {
       res.status(404).end();
+      return;
     }
+    res.type(type);
+    res.sendFile(path, { immutable: true, maxAge: '365d', dotfiles: 'allow' });
   });
 
   return { driver, router };

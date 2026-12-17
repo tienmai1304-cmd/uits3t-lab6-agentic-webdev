@@ -1,4 +1,4 @@
-import type { AllowedMime } from './policy.js';
+import type { UploadMime } from './policy.js';
 
 export interface PresignedUpload {
   /** Short-lived URL the browser PUTs the binary to. */
@@ -14,5 +14,7 @@ export interface PresignedUpload {
 /** Any object store that can hand out direct-upload URLs (R2, S3, local dev bucket). */
 export interface StorageDriver {
   readonly name: string;
-  presignPut(key: string, mimeType: AllowedMime, size: number): Promise<PresignedUpload>;
+  presignPut(key: string, mimeType: UploadMime, size: number): Promise<PresignedUpload>;
+  /** CDN address of a stored object. Clients send keys, never URLs, so they cannot point at foreign hosts. */
+  publicUrl(key: string): string;
 }
