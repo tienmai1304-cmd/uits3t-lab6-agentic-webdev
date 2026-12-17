@@ -6,7 +6,9 @@ import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { runHealing } from './healRun.ts';
 import { connectAuditServer, type McpCaller } from './mcpBridge.ts';
-import { createSelfHealingAgent, createSelfHealingTools, DEFAULT_BASE_URL, RoutePath, sourcesFor } from './selfHealingAgent.ts';
+import { PULSE_ROUTES } from './pulseRoutes.ts';
+import { runReadOnlyAudit } from './readOnlyAudit.ts';
+import { createSelfHealingAgent, createSelfHealingTools, DEFAULT_BASE_URL, RoutePath, toQaRoute } from './selfHealingAgent.ts';
 import { toTranscript } from './transcript.ts';
 
 /**
@@ -14,6 +16,7 @@ import { toTranscript } from './transcript.ts';
  *
  *   npm run qa:agent -- --route /homework/1 [--base-url http://localhost:5173] [--wait-for "Sign in"]
  *                       [--transcript run.json] [--offline]
+ *   npm run qa:pulse [-- --offline]          every S3T Pulse page (--suite pulse)
  *
  * With ANTHROPIC_API_KEY set it runs the ToolLoopAgent (max 15 steps per round) and asks
  * y/N before every patch, showing the MCP diff first. Without a key (or with --offline)
@@ -21,6 +24,7 @@ import { toTranscript } from './transcript.ts';
  */
 const Args = z.object({
   route: RoutePath.default('/homework/1'),
+  suite: z.literal('pulse').optional(),
   'base-url': z
     .string()
     .regex(/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/, '--base-url must be http://localhost or http://127.0.0.1')
@@ -33,6 +37,7 @@ const Args = z.object({
 const { values } = parseArgs({
   options: {
     route: { type: 'string' },
+    suite: { type: 'string' },
     'base-url': { type: 'string' },
     'wait-for': { type: 'string' },
     transcript: { type: 'string' },
@@ -48,7 +53,9 @@ if (!parsed.success) {
 const args = parsed.data;
 const root = resolve(process.env.QA_ROOT ?? process.cwd());
 const live = !args.offline && Boolean(process.env.ANTHROPIC_API_KEY);
-const scanDirs = ['apps/web/src', 'apps/api/src'];
+const pulse = args.suite === 'pulse';
+const scanDirs = pulse ? ['apps/web/src/pulse', 'apps/api/src/pulse'] : ['apps/web/src', 'apps/api/src'];
+const routes = pulse ? PULSE_ROUTES : [toQaRoute(args.route, args['wait-for'])];
 
 const mcp = await connectAuditServer(root);
 try {
@@ -64,31 +71,21 @@ async function runReadOnly(caller: McpCaller): Promise<number> {
       ? 'Offline mode: read-only tools only.'
       : 'ANTHROPIC_API_KEY is not set: running the read-only tools only (set it for the agent loop).',
   );
-  let problems = 0;
-  for (const dir of scanDirs) {
-    const res = await caller.call('scan_env_secrets', { dir });
-    console.log(`\n# scan_env_secrets ${dir}\n${res.text}`);
-    if (res.isError) problems++;
-  }
-  const url = `${args['base-url'].replace(/\/$/, '')}${args.route}`;
-  const audit = await caller.call('audit_wcag_route', { url, ...(args['wait-for'] ? { waitForText: args['wait-for'] } : {}) });
-  console.log(`\n# audit_wcag_route ${url}\n${audit.text}`);
-  if (audit.isError) problems++;
-  console.log(`\nSource files for ${args.route}: ${sourcesFor(args.route).join(', ')}`);
+  const problems = await runReadOnlyAudit({ mcp: caller, baseUrl: args['base-url'], routes, scanDirs, log: console.log });
+  console.log(`\n${routes.length} route(s) and ${scanDirs.length} directories checked, ${problems} with problems.`);
   return problems > 0 ? 1 : 0;
 }
 
 async function runLive(caller: McpCaller) {
   const { anthropic } = await import('@ai-sdk/anthropic');
   const model = anthropic(process.env.QA_MODEL ?? 'claude-opus-5-5');
-  const agent = createSelfHealingAgent(model, createSelfHealingTools(caller, root, { baseUrl: args['base-url'] }), args.route);
+  const agent = createSelfHealingAgent(model, createSelfHealingTools(caller, root, { baseUrl: args['base-url'] }), routes);
   const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const waitHint = args['wait-for'] ? ` (waitForText: "${args['wait-for']}")` : '';
   try {
     const messages = await runHealing({
       agent,
       mcp: caller,
-      prompt: `Audit ${args.route}${waitHint} and scan ${scanDirs.join(' and ')} for secrets, then propose fixes.`,
+      prompt: `Audit ${routes.map((r) => r.route).join(', ')} and scan ${scanDirs.join(' and ')} for secrets, then propose fixes.`,
       onRound: (round, steps, text) => {
         console.log(`\n[round ${round}] ${steps} step(s)`);
         if (text) console.log(text);
