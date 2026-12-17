@@ -60,7 +60,7 @@ test('upload: the file goes to storage, not to a Pulse API route, and the reel a
   expect(Math.max(...apiBodies)).toBeLessThan(5_000);
 });
 
-test('petition: one click counts once, a reload keeps it, a failed request can be repeated safely', async ({ page }) => {
+test('petition: a signature whose answer was lost can be sent again safely', async ({ page }) => {
   await page.goto(`/pulse/dossier/${SEED_ID}`);
   await signIn(page, 'petition_fan');
   const panel = page.getByRole('region', { name: 'Petition' });
