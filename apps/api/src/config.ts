@@ -13,7 +13,9 @@ const ServerEnvSchema = z.object({
   R2_SECRET_ACCESS_KEY: z.string().optional(),
   CDN_BASE_URL: z.url().optional(),
   FIREBASE_PROJECT_ID: z.string().optional(),
-  ALLOW_DEMO_AUTH: z.enum(['true', 'false']).default('true'),
+  NODE_ENV: z.string().optional(),
+  /** Anyone can make up a demo token, so in production this is off unless it is asked for. */
+  ALLOW_DEMO_AUTH: z.enum(['true', 'false']).optional(),
   PUSHER_APP_ID: z.string().optional(),
   PUSHER_KEY: z.string().optional(),
   PUSHER_SECRET: z.string().optional(),
@@ -25,6 +27,10 @@ const ServerEnvSchema = z.object({
 });
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;
+
+export function demoAuthAllowed(env: Pick<ServerEnv, 'ALLOW_DEMO_AUTH' | 'NODE_ENV'>): boolean {
+  return env.ALLOW_DEMO_AUTH ? env.ALLOW_DEMO_AUTH === 'true' : env.NODE_ENV !== 'production';
+}
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): ServerEnv {
   return ServerEnvSchema.parse(source);

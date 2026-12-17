@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { chainVerifiers, createFirebaseVerifier, demoVerifier, type TokenVerifier } from './auth/verifier.js';
-import { csv, loadEnv, pusherConfig } from './config.js';
+import { csv, demoAuthAllowed, loadEnv, pusherConfig } from './config.js';
 import { selectStorage } from './media/index.js';
 import { createMemoryRepository, createMongoRepository } from './posts/repository.js';
 import { broadcastPetitionChanges, type PetitionBroadcast } from './pulse/changeStream.js';
@@ -16,7 +16,7 @@ const env = loadEnv();
 
 const verifiers: TokenVerifier[] = [];
 if (env.FIREBASE_PROJECT_ID) verifiers.push(await createFirebaseVerifier(env.FIREBASE_PROJECT_ID));
-if (env.ALLOW_DEMO_AUTH === 'true') verifiers.push(demoVerifier);
+if (demoAuthAllowed(env)) verifiers.push(demoVerifier);
 
 let posts = createMemoryRepository();
 let dossiers = createMemoryDossiers({ seed: SEED_DOSSIERS });
