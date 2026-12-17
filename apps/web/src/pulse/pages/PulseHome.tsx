@@ -1,5 +1,29 @@
 import { Link } from 'react-router';
+import { listDossiers } from '../api';
+import { DossierCard } from '../components/DossierCard';
+import { ResourceError } from '../components/ResourceError';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { useResource } from '../hooks/useResource';
+
+function LatestDossiers() {
+  const { resource, reload } = useResource('dossiers:latest', (signal) => listDossiers({ limit: 3 }, signal));
+  return (
+    <section aria-labelledby="latest-title">
+      <h2 id="latest-title">Latest dossiers</h2>
+      {resource.status === 'loading' ? <p aria-busy="true">Loading dossiers…</p> : null}
+      {resource.status === 'error' ? <ResourceError what="The dossiers" message={resource.error} onRetry={reload} /> : null}
+      {resource.status === 'ready' ? (
+        <ul className="dossier-list">
+          {resource.data.items.map((d) => (
+            <li key={d._id}>
+              <DossierCard dossier={d} headingLevel={3} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
 
 export function PulseHome() {
   usePageTitle('Home');
@@ -22,6 +46,7 @@ export function PulseHome() {
           </Link>
         </div>
       </section>
+      <LatestDossiers />
     </>
   );
 }

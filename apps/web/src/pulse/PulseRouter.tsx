@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Outlet, Route, Routes } from 'react-router';
 import { PulseLayout } from './components/PulseLayout';
+import { DossierListPage } from './pages/DossierListPage';
+import { DossierPage } from './pages/DossierPage';
 import { PulseHome } from './pages/PulseHome';
 import { PulseNotFound } from './pages/PulseNotFound';
 import { PulseProvider } from './state/PulseProvider';
@@ -25,6 +27,8 @@ export default function PulseRouter() {
       <Routes>
         <Route element={<PulseLayout />}>
           <Route index element={<PulseHome />} />
+          <Route path="dossiers" element={<DossierListPage />} />
+          <Route path="dossier/:id" element={<DossierPage />} />
           <Route element={<LazyOutlet />}>
             <Route path="reels" element={<ReelsPage />} />
             <Route path="tracker" element={<TrackerPage />} />

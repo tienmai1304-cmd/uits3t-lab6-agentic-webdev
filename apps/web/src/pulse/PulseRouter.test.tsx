@@ -1,27 +1,18 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import PulseRouter from './PulseRouter';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { openPulse, stubBrowser } from './renderPulse';
+import { stubFetch } from './testing';
 
 beforeEach(() => {
-  localStorage.clear();
-  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  stubBrowser();
+  stubFetch({ 'GET /api/v2/pulse/dossiers': () => ({ body: { items: [], total: 0 } }) });
 });
-
-function renderPulse(path: string) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="pulse/*" element={<PulseRouter />} />
-      </Routes>
-    </MemoryRouter>,
-  );
-}
+afterEach(() => vi.unstubAllGlobals());
 
 describe('/pulse shell', () => {
   it('has one of each landmark and a skip link that targets main', () => {
-    renderPulse('/pulse');
+    openPulse('/pulse');
     expect(screen.getAllByRole('banner')).toHaveLength(1);
     expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
     expect(screen.getByRole('navigation', { name: 'Pulse' })).toBeInTheDocument();
@@ -29,7 +20,7 @@ describe('/pulse shell', () => {
   });
 
   it('moves focus to main and changes the title on navigation', async () => {
-    renderPulse('/pulse');
+    openPulse('/pulse');
     expect(document.title).toBe('Home · S3T Pulse');
     await userEvent.click(within(screen.getByRole('navigation')).getByRole('link', { name: 'Reels' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Handcam reels' })).toBeInTheDocument();
@@ -38,7 +29,7 @@ describe('/pulse shell', () => {
   });
 
   it('exposes the theme as a pressed state', async () => {
-    const { container } = renderPulse('/pulse');
+    const { container } = openPulse('/pulse');
     const toggle = screen.getByRole('button', { name: 'Dark theme' });
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await userEvent.click(toggle);
@@ -47,7 +38,7 @@ describe('/pulse shell', () => {
   });
 
   it('keeps the shell around unknown addresses', () => {
-    renderPulse('/pulse/nope');
+    openPulse('/pulse/nope');
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Pulse' })).toBeInTheDocument();
   });
