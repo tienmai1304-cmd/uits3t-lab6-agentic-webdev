@@ -2,6 +2,7 @@ import { useEffect, useReducer, type ReactNode } from 'react';
 import { z } from 'zod';
 import { useAuthSession } from '../../features/auth/useAuthSession';
 import { readStored } from '../../hooks/useStoredState';
+import { usePetitionFeed } from '../hooks/usePetitionFeed';
 import { PulseDispatchContext, PulseStateContext, SessionContext } from './contexts';
 import { initPulse, pulseReducer, type Theme } from './pulseReducer';
 
@@ -15,6 +16,10 @@ function initialTheme(): Theme {
 export function PulseProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(pulseReducer, undefined, () => initPulse(initialTheme()));
   const session = useAuthSession();
+  usePetitionFeed(dispatch);
+
+  const uid = session.user?.uid ?? null;
+  useEffect(() => () => dispatch({ type: 'petition/forgotten' }), [uid]);
 
   const { theme } = state;
   useEffect(() => {

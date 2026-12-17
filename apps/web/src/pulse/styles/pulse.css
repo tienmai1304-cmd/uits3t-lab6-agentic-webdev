@@ -130,3 +130,15 @@ html:has(.pulse[data-theme='dark']) body { background: #101117; }
 .dialog.dossier-dialog { width: min(640px, calc(100vw - 32px)); }
 .evidence-row { border: 1px solid var(--c-line); border-radius: var(--radius-s); margin: 0 0 var(--space-4); padding: var(--space-4); }
 .evidence-row legend { font-weight: 500; padding-inline: var(--space-1); }
+
+/* Petition */
+.petition { margin-block: var(--space-5); padding-block: var(--space-5); border-block: 1px solid var(--c-line); max-width: 560px; }
+.petition h2 { font-size: 1.35rem; margin-bottom: var(--space-2); }
+.petition-count { margin-bottom: var(--space-2); font-variant-numeric: tabular-nums; }
+.petition-count strong { font-size: 2rem; font-weight: 700; }
+.petition-bar { display: block; width: 100%; height: 12px; margin-bottom: var(--space-4); appearance: none; border: 1px solid var(--c-line); border-radius: 6px; background: var(--c-field); overflow: hidden; }
+.petition-bar::-webkit-progress-bar { background: var(--c-field); }
+.petition-bar::-webkit-progress-value { background: var(--c-ink); }
+.petition-bar::-moz-progress-bar { background: var(--c-ink); }
+.petition-done { margin: 0; font-weight: 500; }
+.petition .field-error { margin-top: var(--space-3); }

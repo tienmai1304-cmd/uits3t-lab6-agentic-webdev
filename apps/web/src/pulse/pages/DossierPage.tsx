@@ -2,8 +2,9 @@ import { Link, useParams } from 'react-router';
 import { getDossier } from '../api';
 import { DrawerToggle, EvidenceDrawer } from '../components/EvidenceDrawer';
 import { OwnerActions } from '../components/OwnerActions';
+import { PetitionPanel } from '../components/PetitionPanel';
 import { ResourceError } from '../components/ResourceError';
-import { formatDate, formatNumber } from '../format';
+import { formatDate } from '../format';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useResource } from '../hooks/useResource';
 import { DossierId, STATUS_LABEL, type Dossier } from '../schemas';
@@ -31,9 +32,7 @@ function DossierView({ dossier, onChange }: { dossier: Dossier; onChange: (next:
             </ul>
           ) : null}
           <DrawerToggle count={dossier.evidence.length} />
-          <p className="dossier-count">
-            {formatNumber(dossier.petitionCount)} of {formatNumber(dossier.petitionGoal)} signatures
-          </p>
+          <PetitionPanel dossier={dossier} />
           {user?.uid === dossier.authorUid ? <OwnerActions dossier={dossier} onChange={onChange} /> : null}
         </div>
         <EvidenceDrawer items={dossier.evidence} />

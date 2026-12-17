@@ -1,8 +1,12 @@
 import { Link } from 'react-router';
 import { formatDate, formatNumber } from '../format';
 import { STATUS_LABEL, type Dossier } from '../schemas';
+import { usePulseState } from '../state/contexts';
+import { selectPetition, visibleCount } from '../state/pulseReducer';
 
 export function DossierCard({ dossier, headingLevel }: { dossier: Dossier; headingLevel: 2 | 3 }) {
+  // The live counter may already be ahead of the list that was fetched earlier.
+  const live = visibleCount(selectPetition(usePulseState(), dossier._id));
   const Heading = `h${headingLevel}` as const;
   return (
     <article className="card dossier-card">
@@ -17,7 +21,7 @@ export function DossierCard({ dossier, headingLevel }: { dossier: Dossier; headi
       </Heading>
       <p>{dossier.summary}</p>
       <p className="dossier-count">
-        {formatNumber(dossier.petitionCount)} of {formatNumber(dossier.petitionGoal)} signatures
+        {formatNumber(Math.max(live, dossier.petitionCount))} of {formatNumber(dossier.petitionGoal)} signatures
       </p>
     </article>
   );
