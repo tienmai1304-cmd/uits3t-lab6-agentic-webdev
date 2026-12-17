@@ -57,3 +57,53 @@ export const DossierDraftSchema = z.object({
 });
 export type DossierDraft = z.infer<typeof DossierDraftSchema>;
 export type DossierPatch = Partial<DossierDraft> & { status?: DossierStatus };
+
+/** [time in ms, horizontal offset °, vertical offset °, 1 when a shot was fired]. */
+const Sample = z.tuple([z.number().min(0), z.number().min(-90).max(90), z.number().min(-90).max(90), z.literal([0, 1])]);
+export type Sample = z.infer<typeof Sample>;
+export const TelemetrySchema = z.object({
+  weapon: z.string().trim().min(1).max(40),
+  samples: z
+    .array(Sample)
+    .min(2, 'Telemetry needs at least two samples')
+    .max(1800, 'Telemetry can hold 1800 samples (30 s at 60 Hz)')
+    .refine((list) => list.every((s, i) => i === 0 || s[0] > list[i - 1]![0]), 'Sample times must increase'),
+});
+export type Telemetry = z.infer<typeof TelemetrySchema>;
+
+export const ReelSchema = z.object({
+  _id: DossierId,
+  title: z.string(),
+  dossierId: DossierId.nullable(),
+  // A CDN address, or a path on this site for the bundled demo clip ("//host" is not a path).
+  sources: z.array(z.object({ src: z.string().regex(/^(https?:\/\/|\/(?!\/))/), type: z.string() })).min(1),
+  captionsVtt: z.string(),
+  telemetry: TelemetrySchema.nullable(),
+  authorUid: z.string(),
+  createdAt: z.iso.datetime(),
+});
+export type Reel = z.infer<typeof ReelSchema>;
+export const ReelListSchema = z.object({ items: z.array(ReelSchema) });
+
+export const CAPTIONS_TEMPLATE = 'WEBVTT\n\n00:00.000 --> 00:05.000\n[No speech. Mouse clicks only.]\n';
+export const ReelDraftSchema = z.object({
+  title: z.string().trim().min(3, 'Use at least 3 characters').max(120),
+  captionsVtt: z
+    .string()
+    .max(20_000, 'Captions can be up to 20,000 characters')
+    .regex(/^\uFEFF?WEBVTT(?:[ \t].*)?\r?\n/, 'Captions must start with the line WEBVTT')
+    .refine((vtt) => vtt.includes('-->'), 'Add at least one caption with a start and end time'),
+  dossierId: DossierId.optional(),
+  telemetry: TelemetrySchema.optional(),
+});
+export type ReelDraft = z.infer<typeof ReelDraftSchema>;
+
+export const PetitionUpdateSchema = z.object({ dossierId: DossierId, petitionCount: z.number().int().min(0) });
+export type PetitionUpdate = z.infer<typeof PetitionUpdateSchema>;
+
+/** What a browser gets back from any presigned upload endpoint. */
+export const PresignedSchema = z.object({
+  uploadUrl: z.url({ protocol: /^https?$/ }),
+  key: z.string(),
+  headers: z.record(z.string(), z.string()),
+});
