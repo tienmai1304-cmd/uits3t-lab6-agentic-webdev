@@ -1,11 +1,11 @@
 import type { Post } from '../../types/post';
-import { EvidencePostCard, type CardReactions } from './EvidencePostCard';
+import { EvidencePostCard, type CardReactions, type PendingProgress } from './EvidencePostCard';
 
 /** Feed list keyed by the stable database _id (never the array index). */
 interface PostStreamProps {
   posts: readonly Post[];
-  /** _id → upload progress for optimistic posts that the server has not confirmed yet. */
-  pending?: ReadonlyMap<string, number>;
+  /** _id → upload progress (or 'queued') for optimistic posts that the server has not confirmed yet. */
+  pending?: ReadonlyMap<string, PendingProgress>;
   /** Builds the detail route for a post (cards then get an Open link). */
   detailHref?: (post: Post) => string;
   /** Controlled like/verify state per post (omitted for local-only toggles). */

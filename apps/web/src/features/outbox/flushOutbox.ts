@@ -58,6 +58,7 @@ async function attempt(record: OutboxRecord, o: FlushOptions): Promise<Outcome> 
     const signal = AbortSignal.any([o.signal, timeout]);
     try {
       const onProgress = (percent: number) => o.onProgress?.(record.clientRequestId, percent);
+      onProgress(0);
       return { kind: 'sent', post: await orAborted(o.send(record, { signal, onProgress }), signal) };
     } catch (err) {
       if (o.signal.aborted) return { kind: 'later' };
