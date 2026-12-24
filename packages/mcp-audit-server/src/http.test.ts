@@ -36,6 +36,11 @@ describe('Streamable HTTP transport security', () => {
     expect(res.status).toBe(403);
   });
 
+  it('refuses a body over 1 MiB', async () => {
+    const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ ...init, pad: 'x'.repeat(1024 * 1024) }) });
+    expect(res.status).toBe(400);
+  });
+
   it('accepts a localhost Origin and answers initialize', async () => {
     const res = await fetch(url, { method: 'POST', headers: { ...headers, Origin: 'http://localhost:5173' }, body: JSON.stringify(init) });
     expect(res.status).toBe(200);
