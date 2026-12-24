@@ -42,5 +42,9 @@
     "jsdom": "^31.2.0",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "mysql2": "^3.26.1"
   }
 }

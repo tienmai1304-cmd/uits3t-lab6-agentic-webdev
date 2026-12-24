@@ -1,0 +1,45 @@
+# Optional local databases for Bonus A2: `docker compose up -d --wait`. The app also runs without any of them.
+# Reachable from this computer only, on ports that do not clash with a PostgreSQL or MongoDB you already have.
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: s3t
+      POSTGRES_DB: s3t
+      # No password, because the port below is bound to 127.0.0.1.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports: ['127.0.0.1:5433:5432']
+    volumes: ['postgres:/var/lib/postgresql']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U s3t']
+      interval: 3s
+      retries: 20
+
+  # Change streams and transactions need a replica set; the health check creates it on the first start.
+  mongo:
+    image: mongo:8
+    command: ['--replSet', 'rs0', '--bind_ip_all', '--port', '27018']
+    ports: ['127.0.0.1:27018:27018']
+    volumes: ['mongo:/data/db']
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --port 27018 --quiet --eval
+          "try { rs.status() } catch { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27018' }] }) }; quit(db.hello().isWritablePrimary ? 0 : 1)"
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:8
+    # Counters of the rate limiter only: nothing worth keeping on disk.
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    ports: ['127.0.0.1:6380:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      retries: 20
+
+volumes:
+  postgres:
+  mongo:
