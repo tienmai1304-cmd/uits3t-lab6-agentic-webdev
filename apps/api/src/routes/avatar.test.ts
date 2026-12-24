@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
+import { fixture } from '../test/fixtures.js';
 import { AUTH, PNG, testApp } from '../test/testApp.js';
 
 const EXE = Buffer.from('MZ\x90\x00 this program cannot be run in DOS mode', 'binary');
@@ -21,6 +22,29 @@ describe('POST /api/v2/avatar (Multer + magic bytes)', () => {
       .attach('avatar', EXE, { filename: 'evil.png', contentType: 'image/png' });
     expect(res.status).toBe(400);
     expect(res.body.error).toMatch(/does not match/);
+  });
+
+  it.each([
+    ['plain.gif', 'image/gif', 'GIF'],
+    ['plain.gif', 'image/png', 'GIF'],
+    ['plain.avif', 'image/avif', 'AVIF'],
+    ['plain.avif', 'image/jpeg', 'AVIF'],
+  ])('refuses %s sent as %s and names it %s', async (name, contentType, label) => {
+    const res = await request(testApp())
+      .post('/api/v2/avatar')
+      .set('Authorization', AUTH)
+      .attach('avatar', fixture(name), { filename: name, contentType });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe(`${label} images are not allowed. Use JPEG, PNG or WebP.`);
+  });
+
+  it('still refuses any other declared type before reading it', async () => {
+    const res = await request(testApp())
+      .post('/api/v2/avatar')
+      .set('Authorization', AUTH)
+      .attach('avatar', PNG, { filename: 'me.svg', contentType: 'image/svg+xml' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Unsupported file type');
   });
 
   it('rejects files over 5MB with 400', async () => {
