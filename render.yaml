@@ -28,6 +28,9 @@ services:
       - { key: R2_ACCESS_KEY_ID, sync: false }
       - { key: R2_SECRET_ACCESS_KEY, sync: false }
       - { key: CDN_BASE_URL, sync: false }
+      - { key: CLOUDINARY_CLOUD_NAME, sync: false }
+      - { key: CLOUDINARY_API_KEY, sync: false }
+      - { key: CLOUDINARY_API_SECRET, sync: false }
       - { key: PUSHER_APP_ID, sync: false }
       - { key: PUSHER_KEY, sync: false }
       - { key: PUSHER_SECRET, sync: false }

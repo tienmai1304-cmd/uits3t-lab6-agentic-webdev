@@ -23,7 +23,7 @@ flowchart LR
 
   HW1 -- "fetch /api (Zod-parsed)" --> POSTS
   HW1 -- "sign, then direct PUT" --> SIGN
-  HW1 -. "PUT bytes" .-> R2[("Cloudflare R2 / S3")]
+  HW1 -. "PUT bytes" .-> R2[("Cloudflare R2 / S3<br/>or Cloudinary")]
   POSTS --> DB[("MongoDB Atlas<br/>or in-memory")]
   PUB -- "posts / post.created" --> PUSHER(("Pusher Channels"))
   PUSHER -- "posts, matchday" --> RT

@@ -109,7 +109,7 @@ npm install
 npm run dev:api    # http://127.0.0.1:4000 — demo auth, in-memory posts, dev bucket emulator
 npm run dev        # http://localhost:5173
 ```
-Real services are optional: copy `apps/web/.env.example` → `apps/web/.env.local` (Firebase, Pusher) and `apps/api/.env.example` → `apps/api/.env` (MongoDB Atlas, Cloudflare R2, Firebase Admin).
+Real services are optional: copy `apps/web/.env.example` → `apps/web/.env.local` (Firebase, Pusher) and `apps/api/.env.example` → `apps/api/.env` (MongoDB Atlas, Cloudflare R2 or Cloudinary, Firebase Admin).
 
 ## Verify
 ```bash
@@ -136,4 +136,5 @@ npm run snapshot -w @lab6/qa-agent -- http://localhost:5173/exercises/0-2   # Pl
 ## Deviations from the handout (with reasons)
 - **Mongoose 9.13** instead of 8.x: every 8.x release pins a `mongodb` driver with critical advisories.
 - **Model id** is configurable (`QA_MODEL`); the handout's `claude-3-5-sonnet-20241022` is retired.
-- **Dev bucket emulator** (`apps/api/src/media/localBucket.ts`) stands in for R2 when no keys are set. It enforces the same signature/expiry/content-type rules; production uses `s3Driver.ts`.
+- **Dev bucket emulator** (`apps/api/src/media/localBucket.ts`) stands in for R2 when no keys are set. It enforces the same signature/expiry/content-type rules; production uses `s3Driver.ts` or `cloudinaryDriver.ts`.
+- **Cloudinary uploads** (`cloudinaryDriver.ts`, contract route `POST /api/v2/media/sign-cloudinary`): a signature lives one hour, as the Homework 4 contract says, and cannot bind the file size. The id and format are signed and `overwrite=false`, so a replay cannot replace a file.

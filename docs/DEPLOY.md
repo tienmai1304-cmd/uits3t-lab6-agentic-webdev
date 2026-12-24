@@ -12,6 +12,7 @@ Every service below is optional on its own. Without it, that part runs in demo m
 | Firebase | Project → Authentication → enable *Email/Password*. Add a web app. Service accounts → generate a private key (JSON). Authentication → Settings → add the Netlify domain. | 4 public web values, project id, one secret JSON file |
 | MongoDB Atlas | Free cluster (already a replica set, which the petition needs). A database user with `readWrite` on one database. Network access for the API host. | `MONGODB_URI`, with the database name in it |
 | Cloudflare R2 | Bucket with a custom domain or the `r2.dev` address. API token: *Object Read & Write*, this bucket only. CORS rule below. | Bucket, endpoint, key id, secret, public address |
+| Cloudinary (instead of R2) | Free account, no card. Nothing to configure for CORS. | Cloud name, API key, API secret |
 | Pusher | Channels app | App id, key, secret, cluster |
 | Sentry | React project | DSN |
 
@@ -35,7 +36,7 @@ R2 → bucket → Settings → CORS policy. Uploads go straight from the browser
 5. Load the demo dossiers once, from your own machine, with `MONGODB_URI` in `apps/api/.env`: `npm run seed:pulse -w @lab6/api`. Running it again adds nothing.
 
 Demo sign-in is off when `NODE_ENV=production`. Set `ALLOW_DEMO_AUTH=true` only on a throwaway demo: anyone can make up a demo token.
-Without the five R2 values the API falls back to the bucket emulator, which loses its files at every restart.
+Storage: set the five R2 values, or the three `CLOUDINARY_*` values. If both sets are there, R2 is used. Without either the API falls back to the bucket emulator, which loses its files at every restart.
 
 ## 3. Web on Netlify
 
@@ -44,8 +45,8 @@ Import the repository. The build settings come from `netlify.toml`. Environment 
 | Variable | Value |
 | --- | --- |
 | `API_ORIGIN` | Address of the API, for example `https://s3t-pulse-api.onrender.com` |
-| `UPLOAD_ORIGIN` | Same as `R2_ENDPOINT` |
-| `MEDIA_ORIGIN` | Same as `CDN_BASE_URL` |
+| `UPLOAD_ORIGIN` | Same as `R2_ENDPOINT`. With Cloudinary: `https://api.cloudinary.com` |
+| `MEDIA_ORIGIN` | Same as `CDN_BASE_URL`. With Cloudinary: `https://res.cloudinary.com` |
 | `VITE_FIREBASE_API_KEY`, `…_AUTH_DOMAIN`, `…_PROJECT_ID`, `…_APP_ID` | Firebase web app (public by design) |
 | `VITE_PUSHER_KEY`, `VITE_PUSHER_CLUSTER` | Same as on the API. Never the Pusher secret |
 | `VITE_SENTRY_DSN`, `VITE_SENTRY_TRACES_SAMPLE_RATE` | Sentry |
@@ -56,7 +57,7 @@ The build writes `_redirects` (`/api/*` → `API_ORIGIN`, then the single-page f
 
 ```bash
 curl -s https://YOUR-SITE.netlify.app/api/health
-# {"ok":true,"storage":"r2","db":"mongo","realtime":"pusher"}
+# {"ok":true,"storage":"r2" or "cloudinary","db":"mongo","realtime":"pusher"}
 curl -s -o /dev/null -w '%{http_code}\n' -X POST https://YOUR-SITE.netlify.app/api/v2/pulse/dossiers   # 401
 curl -sI https://YOUR-SITE.netlify.app/pulse | grep -i -E 'content-security|strict-transport'
 curl -s https://YOUR-SITE.netlify.app/llms.txt | head -3

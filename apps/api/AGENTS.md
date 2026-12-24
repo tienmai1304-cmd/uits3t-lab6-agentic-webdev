@@ -6,5 +6,6 @@
 - Request bodies are parsed with Zod; let `ZodError` propagate (→ 400). Do not catch it in routes.
 - Upload bytes never pass through the API except `/api/v2/avatar` (Multer memory storage, 5MB, magic-byte sniff).
 - Presigned URLs: `expiresIn` ≤ 120 s, `ContentType` + `ContentLength` signed, key built server-side by `buildObjectKey`.
+- Cloudinary signatures live 3600 s (fixed by Cloudinary) and cannot bind the size: always sign `public_id`, `allowed_formats` and `overwrite=false` in `cloudinaryDriver.ts`.
 - Secrets only from `process.env` via `src/config.ts`. Never log tokens or signed URLs.
 - Do not reintroduce `useNewUrlParser` / `useUnifiedTopology` or callback-style Mongoose APIs.
