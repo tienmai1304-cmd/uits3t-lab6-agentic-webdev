@@ -1,3 +1,13 @@
+/** A failed request with its HTTP status, so callers can tell a refusal (4xx) from an outage. 0 = no answer at all. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 /**
  * Sends multipart data with the browser's native FormData.
  * Deliberately sets NO Content-Type header: the browser computes

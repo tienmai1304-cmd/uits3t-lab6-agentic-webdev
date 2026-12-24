@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ApiError } from '../../lib/http';
 import { PostSchema, type Post } from '../../types/post';
 
 export const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'] as const;
@@ -31,22 +32,37 @@ export function validateFile(file: File): string | null {
   return null;
 }
 
-export async function requestSignature(token: string, file: File): Promise<SignResponse> {
-  const res = await fetch('/api/v2/media/sign', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ mimeType: file.type, size: file.size }),
-  });
-  if (!res.ok) throw new Error(`Sign failed: ${await readError(res)}`);
+async function postJson(url: string, token: string, body: unknown, failure: string, signal?: AbortSignal): Promise<Response> {
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+      ...(signal ? { signal } : {}),
+    });
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    throw new ApiError(0, 'The API did not answer. Check your connection and try again.');
+  }
+  if (!res.ok) throw new ApiError(res.status, `${failure}: ${await readError(res)}`);
+  return res;
+}
+
+export async function requestSignature(token: string, file: Blob, signal?: AbortSignal): Promise<SignResponse> {
+  const res = await postJson('/api/v2/media/sign', token, { mimeType: file.type, size: file.size }, 'Sign failed', signal);
   return SignResponseSchema.parse(await res.json());
 }
 
-export async function createPost(token: string, input: { caption: string; mediaUrl: string; username: string }): Promise<Post> {
-  const res = await fetch('/api/v2/posts', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(input),
-  });
-  if (!res.ok) throw new Error(`Saving post failed: ${await readError(res)}`);
+export interface NewPost {
+  caption: string;
+  mediaUrl: string;
+  username: string;
+  /** Must stay the same when one user action is retried: the server stores it once. */
+  clientRequestId?: string | undefined;
+}
+
+export async function createPost(token: string, input: NewPost, signal?: AbortSignal): Promise<Post> {
+  const res = await postJson('/api/v2/posts', token, input, 'Saving post failed', signal);
   return PostSchema.parse(await res.json());
 }
