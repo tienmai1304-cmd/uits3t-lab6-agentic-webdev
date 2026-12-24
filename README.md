@@ -145,6 +145,31 @@ Limits:
 - Hiding removes a post from the site. Its image stays reachable for anybody who saved the address.
 - Each API process with the change stream on sends every event, so several instances send duplicates; browsers ignore them.
 
+## Bonus A3 — Streamable HTTP MCP PR reviewer
+`packages/mcp-pr-reviewer` checks a pull request and writes one Markdown table (`git log --oneline --grep "(bonus3)"`).
+
+| Concern | How | Code (`packages/mcp-pr-reviewer/src`) |
+| --- | --- | --- |
+| MCP server | stateless `POST /mcp` on `127.0.0.1`: 403 for a foreign Origin or Host, 400 without a supported `MCP-Protocol-Version`, `-32601` for unknown methods | `http.ts` |
+| `diff_risk_summary` | added lines only: secrets (masked), forbidden imports and APIs, `.env` files, source without tests, sensitive files | `tools/diffRisk.ts` |
+| `a11y_snapshot_report` | unnamed controls, missing labels and heading jumps in the Playwright snapshots | `tools/a11yReport.ts` |
+| `web_vitals_report` | LCP and INP from Chrome DevTools traces, one click per page | `tools/vitalsReport.ts`, `collect/traceVitals.ts` |
+| Model | Gemini through `@google/genai`; it finds and calls the tools over Streamable HTTP, at most 6 requests | `review/opinion.ts` |
+| Table | built from the tool results, not from the model's words; all outside text is escaped | `review/render.ts` |
+| CI | builds a preview of every pull request, without secrets, and keeps snapshots and traces | `.github/workflows/pr-review.yml` |
+
+Why Gemini: the MCP connector of the Anthropic API connects from Anthropic's servers, so this server would need a public address. With Gemini the MCP client runs next to the server, which stays on the loopback interface. The model sees file names, routes, measurements and masked findings, never the source code itself.
+
+Try it on your own branch, with `npm run build:demo` done and `npm run preview:stack` running in another terminal:
+```bash
+npm run collect -w @lab6/mcp-pr-reviewer -- review-input
+git diff --output=review-input/pr.diff origin/main...HEAD
+npm run review -w @lab6/mcp-pr-reviewer -- review-input review-input/review.md
+```
+Without `GEMINI_API_KEY` in the environment the table has only the results of the rules.
+
+Limits: LCP and INP come from one lab run on a fast connection. The rules look at single lines, so they cannot judge logic; that is what the human review is for.
+
 ## Bonus A4 — Security, magic bytes & INP hardening
 `/bonus/4` streams text without blocking the page and checks an uploaded file by its content (`git log --oneline --grep "(bonus4)"`).
 
