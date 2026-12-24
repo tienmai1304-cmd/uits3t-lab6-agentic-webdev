@@ -18,11 +18,14 @@ export interface PostDTO {
   clientRequestId?: string;
 }
 
+/** What a moderator sees. `hidden` never appears in a public answer. */
+export type ModeratedPost = PostDTO & { hidden: boolean };
+
 export type Reaction = 'like' | 'verify';
 const REACTION_FIELD = { like: 'likedBy', verify: 'verifiedBy' } as const;
 
-export interface PostPage {
-  items: PostDTO[];
+export interface PostPage<T = PostDTO> {
+  items: T[];
   /** Pass back as ?cursor= to get the next page; null on the last page. */
   nextCursor: string | null;
 }
@@ -51,24 +54,29 @@ export interface ListOptions {
 
 export interface PostRepository {
   readonly kind: 'mongo' | 'memory';
+  /** Hidden posts are left out here, in get() and in setReaction(). */
   list(options: ListOptions): Promise<PostPage>;
-  /** null when no post has this id (including ids that are not valid ObjectIds). */
+  /** null when no visible post has this id (including ids that are not valid ObjectIds). */
   get(id: string): Promise<PostDTO | null>;
   create(authorUid: string, input: NewPost): Promise<PostDTO>;
   /** Stores at most one post per clientRequestId, also when the same request arrives several times at once. */
   createOnce(authorUid: string, input: NewPost, clientRequestId: string): Promise<CreateOutcome>;
   /** Idempotent set (not toggle): adds or removes `uid` for the reaction. null when the post does not exist. */
   setReaction(id: string, reaction: Reaction, uid: string, on: boolean): Promise<PostDTO | null>;
+  /** For moderators only: hidden posts included. */
+  listAll(options: ListOptions): Promise<PostPage<ModeratedPost>>;
+  getAny(id: string): Promise<ModeratedPost | null>;
+  setHidden(id: string, hidden: boolean): Promise<ModeratedPost | null>;
 }
 
 /** Fetch limit + 1 rows: the extra row only tells us whether a next page exists. */
-function toPage(rows: PostDTO[], limit: number): PostPage {
+function toPage<T extends PostDTO>(rows: T[], limit: number): PostPage<T> {
   const items = rows.slice(0, limit);
   const last = items[items.length - 1];
   return { items, nextCursor: rows.length > limit && last ? encodeCursor(last) : null };
 }
 
-interface LeanPost {
+export interface LeanPost {
   _id: unknown;
   authorUid: string;
   username: string;
@@ -78,9 +86,11 @@ interface LeanPost {
   likedBy?: string[] | null | undefined;
   verifiedBy?: string[] | null | undefined;
   clientRequestId?: string | null | undefined;
+  hidden?: boolean | null | undefined;
 }
 
-function toDTO(d: LeanPost): PostDTO {
+/** The public shape: internal fields such as `hidden` stay out. */
+export function toDTO(d: LeanPost): PostDTO {
   return {
     _id: String(d._id),
     authorUid: d.authorUid,
@@ -94,24 +104,43 @@ function toDTO(d: LeanPost): PostDTO {
   };
 }
 
+const toModerated = (d: LeanPost): ModeratedPost => ({ ...toDTO(d), hidden: d.hidden === true });
+const VISIBLE = { hidden: { $ne: true } };
+
+/** Posts strictly after the cursor. */
+function afterCursor(cursor: FeedCursor | undefined) {
+  if (!cursor) return {};
+  if (!mongoose.isValidObjectId(cursor.id)) throw new HttpError(400, 'Invalid cursor');
+  const t = new Date(cursor.t);
+  const id = new mongoose.Types.ObjectId(cursor.id);
+  return { $or: [{ createdAt: { $lt: t } }, { createdAt: t, _id: { $lt: id } }] };
+}
+
 export function createMongoRepository(): PostRepository {
+  const newest = (filter: object, limit: number) => PostModel.find(filter).sort({ createdAt: -1, _id: -1 }).limit(limit + 1).lean();
   return {
     kind: 'mongo',
     async list({ limit, cursor }) {
-      let filter = {};
-      if (cursor) {
-        if (!mongoose.isValidObjectId(cursor.id)) throw new HttpError(400, 'Invalid cursor');
-        const t = new Date(cursor.t);
-        const id = new mongoose.Types.ObjectId(cursor.id);
-        filter = { $or: [{ createdAt: { $lt: t } }, { createdAt: t, _id: { $lt: id } }] };
-      }
-      const docs = await PostModel.find(filter).sort({ createdAt: -1, _id: -1 }).limit(limit + 1).lean();
-      return toPage(docs.map(toDTO), limit);
+      return toPage((await newest({ ...afterCursor(cursor), ...VISIBLE }, limit)).map(toDTO), limit);
+    },
+    async listAll({ limit, cursor }) {
+      return toPage((await newest(afterCursor(cursor), limit)).map(toModerated), limit);
     },
     async get(id) {
       if (!mongoose.isValidObjectId(id)) return null;
-      const doc = await PostModel.findById(id).lean();
+      const doc = await PostModel.findOne({ _id: id, ...VISIBLE }).lean();
       return doc ? toDTO(doc) : null;
+    },
+    async getAny(id) {
+      if (!mongoose.isValidObjectId(id)) return null;
+      const doc = await PostModel.findById(id).lean();
+      return doc ? toModerated(doc) : null;
+    },
+    async setHidden(id, hidden) {
+      if (!mongoose.isValidObjectId(id)) return null;
+      // Not an edit by the author: updatedAt stays as it is.
+      const doc = await PostModel.findByIdAndUpdate(id, { $set: { hidden } }, { returnDocument: 'after', timestamps: false }).lean();
+      return doc ? toModerated(doc) : null;
     },
     async create(authorUid, input) {
       const doc = await PostModel.create({ ...input, authorUid });
@@ -133,7 +162,7 @@ export function createMongoRepository(): PostRepository {
       if (!mongoose.isValidObjectId(id)) return null;
       const field = REACTION_FIELD[reaction];
       const update = on ? { $addToSet: { [field]: uid } } : { $pull: { [field]: uid } };
-      const doc = await PostModel.findByIdAndUpdate(id, update, { returnDocument: 'after' }).lean();
+      const doc = await PostModel.findOneAndUpdate({ _id: id, ...VISIBLE }, update, { returnDocument: 'after' }).lean();
       return doc ? toDTO(doc) : null;
     },
   };
@@ -143,6 +172,13 @@ export function createMongoRepository(): PostRepository {
 export function createMemoryRepository(options: { now?: () => Date } = {}): PostRepository {
   const now = options.now ?? (() => new Date());
   const items: PostDTO[] = [];
+  const hiddenIds = new Set<string>();
+  const visible = (p: PostDTO) => !hiddenIds.has(p._id);
+  const moderated = (p: PostDTO): ModeratedPost => ({ ...toDTO(p), hidden: !visible(p) });
+  const page = <T extends PostDTO>(source: T[], { limit, cursor }: ListOptions) => {
+    const sorted = [...source].sort(compareFeedOrder);
+    return toPage((cursor ? sorted.filter((p) => isAfterCursor(p, cursor)) : sorted).slice(0, limit + 1), limit);
+  };
   const insert = (authorUid: string, input: NewPost, clientRequestId?: string): PostDTO => {
     const post: PostDTO = {
       _id: crypto.randomUUID(),
@@ -158,13 +194,25 @@ export function createMemoryRepository(options: { now?: () => Date } = {}): Post
   };
   return {
     kind: 'memory',
-    async list({ limit, cursor }) {
-      const sorted = [...items].sort(compareFeedOrder);
-      const rows = cursor ? sorted.filter((p) => isAfterCursor(p, cursor)) : sorted;
-      return toPage(rows.slice(0, limit + 1), limit);
+    async list(options) {
+      return page(items.filter(visible), options);
+    },
+    async listAll(options) {
+      return page(items.map(moderated), options);
     },
     async get(id) {
-      return items.find((p) => p._id === id) ?? null;
+      return items.find((p) => p._id === id && visible(p)) ?? null;
+    },
+    async getAny(id) {
+      const post = items.find((p) => p._id === id);
+      return post ? moderated(post) : null;
+    },
+    async setHidden(id, hidden) {
+      const post = items.find((p) => p._id === id);
+      if (!post) return null;
+      if (hidden) hiddenIds.add(id);
+      else hiddenIds.delete(id);
+      return moderated(post);
     },
     async create(authorUid, input) {
       return insert(authorUid, input);
@@ -176,7 +224,7 @@ export function createMemoryRepository(options: { now?: () => Date } = {}): Post
       return existing.authorUid === authorUid ? { kind: 'repeated', post: toDTO(existing) } : { kind: 'conflict' };
     },
     async setReaction(id, reaction, uid, on) {
-      const post = items.find((p) => p._id === id);
+      const post = items.find((p) => p._id === id && visible(p));
       if (!post) return null;
       const field = REACTION_FIELD[reaction];
       const without = post[field].filter((u) => u !== uid);

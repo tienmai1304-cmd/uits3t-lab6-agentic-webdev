@@ -3,6 +3,8 @@ import { demoVerifier } from '../auth/verifier.js';
 import type { CloudinaryConfig } from '../media/cloudinaryDriver.js';
 import { createLocalBucket } from '../media/localBucket.js';
 import type { StorageDriver } from '../media/storage.js';
+import { createMemoryModeration } from '../moderation/memoryStore.js';
+import type { Moderation } from '../moderation/store.js';
 import { createMemoryRepository, type PostRepository } from '../posts/repository.js';
 import { createMemoryDossiers, type DossierRepository } from '../pulse/repository.js';
 import { createMemoryReels } from '../pulse/reels.js';
@@ -21,10 +23,15 @@ export interface TestAppOverrides {
   storage?: StorageDriver;
   cloudinary?: CloudinaryConfig;
   posts?: PostRepository;
+  /** Defaults to an empty in-memory store, without demo roles on `demoRoles: false`. */
+  moderation?: Moderation | null;
+  demoRoles?: boolean;
   realtime?: RealtimePublisher;
   dossiers?: DossierRepository;
   moderatorUids?: readonly string[];
   changeStreamActive?: () => boolean;
+  postsStreamActive?: () => boolean;
+  signLimit?: { limit: number; windowSeconds: number };
 }
 
 export function testApp(overrides: TestAppOverrides = {}) {
@@ -35,11 +42,15 @@ export function testApp(overrides: TestAppOverrides = {}) {
     cloudinary: overrides.cloudinary,
     posts: overrides.posts ?? createMemoryRepository(),
     corsOrigins: ['http://localhost:5173'],
+    moderation: overrides.moderation === undefined ? createMemoryModeration() : overrides.moderation,
+    demoRoles: overrides.demoRoles ?? true,
     devRouter: bucket.router,
     realtime: overrides.realtime,
     dossiers: overrides.dossiers ?? createMemoryDossiers({ seed: SEED_DOSSIERS }),
     reels: createMemoryReels({ seed: SEED_REELS }),
     moderatorUids: overrides.moderatorUids,
     changeStreamActive: overrides.changeStreamActive,
+    postsStreamActive: overrides.postsStreamActive,
+    signLimit: overrides.signLimit,
   });
 }

@@ -1,2 +1,5 @@
 # Shell scripts must keep LF, also when checked out on Windows.
 *.sh text eol=lf
+apps/api/src/generated/** linguist-generated=true
+# Prisma compares migrations byte by byte.
+apps/api/prisma/migrations/** text eol=lf

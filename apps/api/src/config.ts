@@ -9,6 +9,10 @@ const ServerEnvSchema = z.object({
   /** Dev server and `vite preview`. Set it to the real web origin in production. */
   CORS_ORIGINS: z.string().default('http://localhost:5173,http://localhost:4173'),
   MONGODB_URI: z.string().optional(),
+  /** PostgreSQL for roles and the moderation log. */
+  DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'Must start with postgresql://').optional(),
+  /** Shared upload limit. Without it each API process counts by itself. */
+  REDIS_URL: z.string().regex(/^rediss?:\/\//, 'Must start with redis:// or rediss://').optional(),
   R2_BUCKET: z.string().optional(),
   R2_ENDPOINT: z.url().optional(),
   R2_ACCESS_KEY_ID: z.string().optional(),
@@ -29,6 +33,8 @@ const ServerEnvSchema = z.object({
   PULSE_MODERATOR_UIDS: z.string().default(''),
   /** Publish petition counters from a MongoDB change stream (needs a replica set) instead of from the route. */
   PULSE_CHANGE_STREAM: z.enum(['true', 'false']).default('false'),
+  /** The same for new and hidden posts. */
+  POSTS_CHANGE_STREAM: z.enum(['true', 'false']).default('false'),
 });
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;

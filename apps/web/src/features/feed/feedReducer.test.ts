@@ -105,6 +105,12 @@ describe('feedReducer: dedupe against the Pusher echo', () => {
     expect(ids(s)).toEqual(['srv-1']);
   });
 
+  it('a hidden post leaves the feed, an unknown id changes nothing', () => {
+    const s = run(loaded(post('a'), post('b')));
+    expect(ids(feedReducer(s, { type: 'remoteHidden', id: 'a' }))).toEqual(['b']);
+    expect(feedReducer(s, { type: 'remoteHidden', id: 'x' })).toBe(s);
+  });
+
   describe('by clientRequestId', () => {
     const id = '7f1c1d52-6c5e-4a8e-9a53-0f3f5b7d2a10';
     const tagged = post('srv-1', { mediaUrl: BUCKET_URL, clientRequestId: id });

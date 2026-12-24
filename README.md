@@ -16,6 +16,7 @@ One monorepo for every Lab 6 exercise. Each exercise is its own route in the web
 | `/homework/1` (+ `/homework/1/post/:id`) | HW 1 media social platform | `apps/web/src/homework/Hw1MediaPlatform.tsx`, `features/feed`, `apps/api/src/routes/posts.ts` |
 | `/homework/2`, `/homework/3` | HW 2 MCP server and QA agent, HW 3 streak tracker | see the sections below |
 | `/bonus/1` | Bonus A1 optimistic UI, idempotency & offline queue | `apps/web/src/features/outbox`, `apps/web/src/bonus/idempotency`, `apps/api/src/posts` |
+| `/bonus/2` | Bonus A2 polyglot persistence: PostgreSQL, MongoDB & Redis | `apps/api/prisma`, `apps/api/src/moderation`, `apps/api/src/http/rateLimit.ts`, `apps/web/src/bonus/moderation` |
 | `/bonus/4` | Bonus A4 security, magic bytes & INP hardening | `apps/web/src/bonus`, `apps/web/src/hooks/useBatchedStream.ts`, `apps/api/src/media` |
 | `/pulse/*` | Mini project: S3T Pulse | `apps/web/src/pulse`, `apps/api/src/pulse` |
 
@@ -100,7 +101,7 @@ Git Bash rewrites `/homework/1` arguments into Windows paths; use PowerShell/cmd
 | Observability | `@sentry/react` `browserTracingIntegration()`, `Sentry.ErrorBoundary`, web-vitals LCP/INP/CLS → `Sentry.setMeasurement`; no-op without `VITE_SENTRY_DSN` | `lib/observability.ts`, `components/AppErrorBoundary.tsx` |
 | CI | streak regression step, Vitest, Playwright + axe, Lighthouse CI (`lighthouserc.json`, accessibility ≥ 0.95 is an error), one `CI required checks` gate | `.github/workflows/ci.yml` |
 
-Local Lighthouse: `npm run lhci` (builds, serves `vite preview` on :4173, audits `/`, `/homework/1-3`, `/bonus/1`, `/bonus/4` and the Pulse pages). Last local run (2026-12-25): accessibility and best practices 1.00 on all eleven pages, performance 0.99 to 1.00.
+Local Lighthouse: `npm run lhci` (builds, serves `vite preview` on :4173, audits `/`, `/homework/1-3`, `/bonus/1`, `/bonus/2`, `/bonus/4` and the Pulse pages). Last local run (2026-12-25): accessibility and best practices 1.00 on all twelve pages, performance 0.99 to 1.00.
 
 ## Bonus A1 — Optimistic UI, idempotency & offline queue
 `/bonus/1` shows a post at once, keeps it on the device while there is no connection, and stores it exactly once (`git log --oneline --grep "(bonus1)"`).
@@ -122,6 +123,27 @@ Limits:
 - The queue is sent only while `/bonus/1` is open. There is no service worker, so the page itself does not load offline.
 - Browsers may delete IndexedDB data when the disk is full or the person clears the site data.
 - Demo accounts are gone after a reload, and so is access to their queued posts. Firebase accounts keep them.
+
+## Bonus A2 — Polyglot persistence: PostgreSQL, MongoDB & Redis
+`/bonus/2` shows which data lives where, and lets moderators hide posts and read the log (`git log --oneline --grep "(bonus2)"`).
+
+| Concern | How | Code |
+| --- | --- | --- |
+| Roles | `users`, `roles` and `user_roles` in PostgreSQL through Prisma; roles are read again on every request | `apps/api/prisma/schema.prisma`, `src/auth/requireRole.ts` |
+| Append-only log | triggers in the migration refuse `UPDATE`, `DELETE` and `TRUNCATE`; index on `(target_id, action_timestamp)` | `apps/api/prisma/migrations`, `src/moderation/postgresStore.ts` |
+| Hiding a post | log entry first, then the post in MongoDB. If the second step fails, another entry says so | `src/routes/moderation.ts` |
+| Realtime | change stream on posts → Pusher (`post.created`, `post.hidden`); continues after a restart from a saved token. Without it the routes publish | `src/posts/changeStream.ts` |
+| Upload limit | 20 signed uploads per minute and person, over all routes that sign; sliding window with `INCR` + `EXPIRE`; 429 with `Retry-After` | `src/http/rateLimit.ts`, `redisCounters.ts` |
+| Without the services | no `DATABASE_URL`: moderation answers 503, or works in memory in the demo; no Redis, or Redis down: counted in memory | `src/server.ts` |
+| Tests | the real databases in CI (jobs `sql` and `mongo`); locally these suites are skipped without `POSTGRES_TEST_URL`, `REDIS_TEST_URL` and `MONGODB_TEST_URI` | `*.integration.test.ts` |
+
+Local databases: `docker compose up -d`, then put the three addresses from `apps/api/.env.example` into `apps/api/.env`, run `npm run db:migrate -w @lab6/api` and give yourself the role: `npm run db:seed -w @lab6/api -- --grant YOUR_UID=moderator`.
+
+Limits:
+- The two databases share no transaction. A crash between the steps leaves a log entry without an effect, never a hidden post without an entry.
+- The owner of the PostgreSQL database can still remove the triggers. They protect against the app and its bugs, not against its administrator.
+- Hiding removes a post from the site. Its image stays reachable for anybody who saved the address.
+- Each API process with the change stream on sends every event, so several instances send duplicates; browsers ignore them.
 
 ## Bonus A4 — Security, magic bytes & INP hardening
 `/bonus/4` streams text without blocking the page and checks an uploaded file by its content (`git log --oneline --grep "(bonus4)"`).

@@ -7,5 +7,9 @@
 - Upload bytes never pass through the API except `/api/v2/avatar` (Multer memory storage, 5MB, magic-byte sniff, hidden-content scan). Direct uploads get neither check: see "Uploads" in `docs/ARCHITECTURE.md`.
 - Presigned URLs: `expiresIn` ≤ 120 s, `ContentType` + `ContentLength` signed, key built server-side by `buildObjectKey`.
 - Cloudinary signatures live 3600 s (fixed by Cloudinary) and cannot bind the size: always sign `public_id`, `allowed_formats` and `overwrite=false` in `cloudinaryDriver.ts`.
+- Every route that signs an upload goes through the shared `signLimit` from `app.ts`.
+- PostgreSQL: change `prisma/schema.prisma`, add a migration (never edit an applied one), run `npm run db:generate -w @lab6/api` and commit `src/generated`. No raw SQL built from strings.
+- `moderation_audit_log` is append-only: write the entry before the change it describes.
+- Public answers go through `toDTO` in `posts/repository.ts`; `hidden` is for moderators only.
 - Secrets only from `process.env` via `src/config.ts`. Never log tokens or signed URLs.
 - Do not reintroduce `useNewUrlParser` / `useUnifiedTopology` or callback-style Mongoose APIs.

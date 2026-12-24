@@ -7,7 +7,7 @@ import { cardReactions } from '../features/feed/cardReactions';
 import { FailedUploadsBanner } from '../features/feed/FailedUploadsBanner';
 import { PostComposer } from '../features/feed/PostComposer';
 import { PostLightbox } from '../features/feed/PostLightbox';
-import { POST_CREATED, POSTS_CHANNEL } from '../features/feed/postsChannel';
+import { POST_CREATED, POST_HIDDEN, POSTS_CHANNEL } from '../features/feed/postsChannel';
 import { PostStream } from '../features/feed/PostStream';
 import { SEED_STORIES } from '../features/feed/seed';
 import { StoriesStrip } from '../features/feed/StoriesStrip';
@@ -26,7 +26,13 @@ const BASE = '/homework/1';
 function Feed({ client, user }: SignedInSession) {
   const { view, phase, error, hasMore, loadingMore, loadMore, dispatch } = usePosts();
   // Delta sync: the API publishes post.created after every insert; dedupe happens in feedReducer.
-  useRealtimePosts({ channel: POSTS_CHANNEL, event: POST_CREATED, onPost: (post) => dispatch({ type: 'remoteInserted', post }) });
+  useRealtimePosts({
+    channel: POSTS_CHANNEL,
+    event: POST_CREATED,
+    onPost: (post) => dispatch({ type: 'remoteInserted', post }),
+    hiddenEvent: POST_HIDDEN,
+    onHidden: (id) => dispatch({ type: 'remoteHidden', id }),
+  });
 
   const publish: Publish = async (draft, hooks, clientRequestId) => {
     const token = await client.getIdToken();

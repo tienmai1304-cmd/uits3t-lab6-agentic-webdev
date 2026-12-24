@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Post } from '../../types/post';
 import type { RealtimeClient } from '../realtime';
-import { usePusherDelta } from './usePusherDelta';
+import { usePusherDelta, useRealtimePosts } from './usePusherDelta';
 
 function fakeRealtime() {
   let handler: ((d: unknown) => void) | undefined;
@@ -18,6 +18,23 @@ const doc = (id: string): Post => ({
   caption: 'evidence',
   mediaUrl: 'https://cdn.example.com/x.webp',
   createdAt: '2026-12-01T10:00:00.000Z',
+});
+
+describe('useRealtimePosts', () => {
+  it('reports new and hidden posts over one connection, and ignores a malformed id', () => {
+    const handlers = new Map<string, (d: unknown) => void>();
+    const channel = { bind: (e: string, cb: (d: unknown) => void) => void handlers.set(e, cb), unbind_all: vi.fn() };
+    const factory = vi.fn((): RealtimeClient => ({ subscribe: () => channel, unsubscribe: vi.fn(), disconnect: vi.fn() }));
+    const [onPost, onHidden, onReject] = [vi.fn(), vi.fn(), vi.fn()];
+    renderHook(() => useRealtimePosts({ event: 'post.created', hiddenEvent: 'post.hidden', factory, onPost, onHidden, onReject }));
+    handlers.get('post.created')!(doc('a'));
+    handlers.get('post.hidden')!({ _id: 'a' });
+    handlers.get('post.hidden')!({ id: 'a' });
+    expect(onPost).toHaveBeenCalledWith(doc('a'));
+    expect(onHidden.mock.calls).toEqual([['a']]);
+    expect(onReject).toHaveBeenCalledOnce();
+    expect(factory).toHaveBeenCalledOnce();
+  });
 });
 
 describe('usePusherDelta', () => {

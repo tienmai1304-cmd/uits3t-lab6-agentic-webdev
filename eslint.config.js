@@ -12,7 +12,7 @@ const FORBIDDEN_IMPORTS = [
 ];
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**', 'playwright-report/**', 'test-results/**', '**/fixtures/**'] },
+  { ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**', 'playwright-report/**', 'test-results/**', '**/fixtures/**', 'apps/api/src/generated/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

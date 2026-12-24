@@ -40,6 +40,7 @@ export type FeedAction =
   | { type: 'optimisticRetried'; tempId: string }
   | { type: 'optimisticDismissed'; tempId: string }
   | { type: 'remoteInserted'; post: Post }
+  | { type: 'remoteHidden'; id: string }
   | { type: 'reactionSet'; id: string; reaction: Reaction; uid: string; on: boolean }
   | { type: 'postReplaced'; post: Post };
 
@@ -140,6 +141,8 @@ export function feedReducer(state: FeedState, action: FeedAction): FeedState {
       const mine = own ?? state.optimistic.find((o) => o.status === 'pending' && o.mediaUrl === action.post.mediaUrl);
       return mine ? confirm(state, mine.tempId, action.post) : { ...state, posts: [action.post, ...state.posts] };
     }
+    case 'remoteHidden':
+      return state.posts.some((p) => p._id === action.id) ? { ...state, posts: state.posts.filter((p) => p._id !== action.id) } : state;
     case 'reactionSet':
       return mapPost(state, action.id, (p) => withReaction(p, action.reaction, action.uid, action.on));
     case 'postReplaced':

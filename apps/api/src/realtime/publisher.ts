@@ -1,6 +1,8 @@
 /** Server → browser fan-out of feed deltas (the web app subscribes with pusher-js). */
 export const POSTS_CHANNEL = 'posts';
 export const POST_CREATED = 'post.created';
+/** A moderator hid a post; payload { _id }. The reason stays in the moderation log. */
+export const POST_HIDDEN = 'post.hidden';
 
 /** S3T Pulse petition counters; payload { dossierId, petitionCount }. */
 export const PULSE_CHANNEL = 'pulse';
