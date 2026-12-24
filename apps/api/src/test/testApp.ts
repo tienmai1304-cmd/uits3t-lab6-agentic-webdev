@@ -2,6 +2,7 @@ import { createApp } from '../app.js';
 import { demoVerifier } from '../auth/verifier.js';
 import type { CloudinaryConfig } from '../media/cloudinaryDriver.js';
 import { createLocalBucket } from '../media/localBucket.js';
+import type { StorageDriver } from '../media/storage.js';
 import { createMemoryRepository, type PostRepository } from '../posts/repository.js';
 import { createMemoryDossiers, type DossierRepository } from '../pulse/repository.js';
 import { createMemoryReels } from '../pulse/reels.js';
@@ -16,6 +17,8 @@ export const OTHER_AUTH = `Bearer demo-token.${OTHER_UID}`;
 export const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
 
 export interface TestAppOverrides {
+  /** Defaults to the local dev bucket. */
+  storage?: StorageDriver;
   cloudinary?: CloudinaryConfig;
   posts?: PostRepository;
   realtime?: RealtimePublisher;
@@ -28,7 +31,7 @@ export function testApp(overrides: TestAppOverrides = {}) {
   const bucket = createLocalBucket({ publicBaseUrl: 'http://127.0.0.1:4000' });
   return createApp({
     verify: demoVerifier,
-    storage: bucket.driver,
+    storage: overrides.storage ?? bucket.driver,
     cloudinary: overrides.cloudinary,
     posts: overrides.posts ?? createMemoryRepository(),
     corsOrigins: ['http://localhost:5173'],

@@ -1,10 +1,10 @@
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadEnv, pusherConfig } from '../config.js';
-import { AUTH, testApp } from '../test/testApp.js';
+import { AUTH, TEST_UID, testApp } from '../test/testApp.js';
 import { createPusherPublisher, noopPublisher, POST_CREATED, POSTS_CHANNEL, publishSafely } from './publisher.js';
 
-const body = { username: 'fan', caption: 'round 12', mediaUrl: 'http://127.0.0.1:4000/dev-bucket/evidence/x.png' };
+const body = { username: 'fan', caption: 'round 12', mediaUrl: `http://127.0.0.1:4000/dev-bucket/evidence/${TEST_UID}/1-a.png` };
 
 afterEach(() => vi.restoreAllMocks());
 

@@ -101,7 +101,7 @@ Known limits:
 
 - This repo cannot add `X-Content-Type-Options: nosniff` to files served by R2 or Cloudinary. The header it sends covers the API and the web app.
 - `POST /api/v2/media/sign-cloudinary` (Homework 4 contract, not used by the web app) signs only `folder` and `timestamp`, so it does not restrict the format.
-- `POST /api/v2/posts` accepts any URL as `mediaUrl`. The CSP stops the web app from loading images from other hosts.
+- `POST /api/v2/posts` accepts only an address this server hands out for the signed-in user (`isOwnEvidenceUrl`), but it does not check that the upload happened. Posts saved before this rule keep whatever address they have; the CSP stops the web app from loading images from other hosts.
 
 Checking the bytes of direct uploads would need a step after the upload, for example a worker that reads each new object and deletes the bad ones.
 

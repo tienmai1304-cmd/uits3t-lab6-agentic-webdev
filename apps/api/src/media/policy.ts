@@ -28,6 +28,10 @@ export type SignRequest = z.infer<typeof SignRequestSchema>;
 
 const safeSegment = (uid: string) => uid.replace(/[^a-zA-Z0-9_-]/g, '');
 
+const evidencePrefix = (uid: string) => `evidence/${safeSegment(uid)}/`;
+/** The file names made by `buildObjectKey`: time, random part, extension. */
+const EVIDENCE_FILE = /^\d+-[\w-]+\.(?:jpg|png|webp)$/;
+
 /** Every reel object of a user lives under this prefix; saving a reel checks the key against it. */
 export const reelPrefix = (uid: string) => `reels/${safeSegment(uid)}/`;
 
@@ -40,5 +44,15 @@ export function buildReelKey(uid: string, now = Date.now(), rand: string = crypt
  * chooses a path, so it cannot overwrite someone else's object.
  */
 export function buildObjectKey(uid: string, mimeType: AllowedMime, now = Date.now(), rand: string = crypto.randomUUID()): string {
-  return `evidence/${safeSegment(uid)}/${now}-${rand}.${EXT[mimeType]}`;
+  return `${evidencePrefix(uid)}${now}-${rand}.${EXT[mimeType]}`;
+}
+
+/**
+ * True only for an address this server hands out for an evidence image of `uid`. The address is
+ * rebuilt from the file name and compared as a whole, so another host, another folder, "..",
+ * a query string or a fragment can never match, whatever the storage driver is.
+ */
+export function isOwnEvidenceUrl(url: string, uid: string, publicUrl: (key: string) => string): boolean {
+  const file = url.slice(url.lastIndexOf('/') + 1);
+  return EVIDENCE_FILE.test(file) && url === publicUrl(evidencePrefix(uid) + file);
 }

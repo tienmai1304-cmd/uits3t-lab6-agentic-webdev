@@ -65,7 +65,7 @@ export function createApp(deps: AppDeps): Express {
     res.json({ ok: true, storage: deps.storage.name, db: deps.posts.kind, realtime: realtime.name });
   });
   app.use('/api/v2/media', mediaRouter(deps.verify, deps.storage, deps.cloudinary));
-  app.use('/api/v2/posts', postsRouter(deps.verify, deps.posts, realtime));
+  app.use('/api/v2/posts', postsRouter(deps.verify, deps.storage, deps.posts, realtime));
   app.use('/api/v2/avatar', avatarRouter(deps.verify));
   app.use(
     '/api/v2/pulse/dossiers',
