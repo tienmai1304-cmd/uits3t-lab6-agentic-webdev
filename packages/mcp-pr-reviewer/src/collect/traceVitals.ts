@@ -36,7 +36,7 @@ export function traceVitals(trace: unknown, url: string): TraceVitals {
     const parsed = TraceEvent.safeParse(e);
     return parsed.success ? [parsed.data] : [];
   });
-  const start = events.findLast((e) => e.name === 'navigationStart' && e.args?.data?.documentLoaderURL === url);
+  const start = events.filter((e) => e.name === 'navigationStart' && e.args?.data?.documentLoaderURL === url).at(-1);
   const navigation = start?.args?.data?.navigationId;
   const paints = events.filter((e) => e.name === 'largestContentfulPaint::Candidate' && e.args?.data?.navigationId === navigation);
   const durations = events

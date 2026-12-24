@@ -5,8 +5,7 @@
  */
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { defaultLaunch } from '@lab6/mcp-audit-server/audit-route';
-import type { Browser } from 'playwright';
+import { defaultLaunch, type LaunchBrowser } from '@lab6/mcp-audit-server/audit-route';
 import { z } from 'zod';
 import { INPUT_FILES } from '../inputs.ts';
 import { log } from '../log.ts';
@@ -15,6 +14,8 @@ import type { VitalsSummary } from '../tools/vitalsReport.ts';
 import { traceVitals } from './traceVitals.ts';
 
 const CATEGORIES = ['-*', 'devtools.timeline', 'loading', 'blink.user_timing', 'latencyInfo'];
+/** From the audit server, so both packages always use the same Playwright. */
+type Browser = Awaited<ReturnType<LaunchBrowser>>;
 const base = process.env.INIT_CWD ?? process.cwd();
 
 /** The pages Lighthouse audits too, so there is one list. */
