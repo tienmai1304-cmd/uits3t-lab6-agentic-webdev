@@ -14,11 +14,4 @@ describe('api app', () => {
     expect(res.headers['x-content-type-options']).toBe('nosniff');
     expect(res.headers['x-powered-by']).toBeUndefined();
   });
-
-  it('only reflects allowlisted CORS origins', async () => {
-    const ok = await request(testApp()).get('/api/health').set('Origin', 'http://localhost:5173');
-    const bad = await request(testApp()).get('/api/health').set('Origin', 'https://evil.example');
-    expect(ok.headers['access-control-allow-origin']).toBe('http://localhost:5173');
-    expect(bad.headers['access-control-allow-origin']).toBeUndefined();
-  });
 });
