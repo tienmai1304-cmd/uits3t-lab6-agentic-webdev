@@ -3,6 +3,8 @@ import { z } from 'zod';
 /** Server-only env. Storage secrets live here and never in VITE_* client vars. */
 const ServerEnvSchema = z.object({
   PORT: z.coerce.number().default(4000),
+  /** Render sets 0.0.0.0; locally the API only listens on the loopback interface. */
+  HOST: z.string().default('127.0.0.1'),
   PUBLIC_API_URL: z.url().default('http://127.0.0.1:4000'),
   /** Dev server and `vite preview`. Set it to the real web origin in production. */
   CORS_ORIGINS: z.string().default('http://localhost:5173,http://localhost:4173'),
@@ -35,8 +37,16 @@ export function demoAuthAllowed(env: Pick<ServerEnv, 'ALLOW_DEMO_AUTH' | 'NODE_E
   return env.ALLOW_DEMO_AUTH ? env.ALLOW_DEMO_AUTH === 'true' : env.NODE_ENV !== 'production';
 }
 
+/**
+ * `KEY=` or `KEY=   ` means "not set": the key is dropped before validation, so its default
+ * applies and an optional service stays off instead of failing validation and crashing.
+ */
+export function withoutBlanks<T extends Record<string, unknown>>(source: T): Partial<T> {
+  return Object.fromEntries(Object.entries(source).filter(([, v]) => !(typeof v === 'string' && v.trim() === ''))) as Partial<T>;
+}
+
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): ServerEnv {
-  return ServerEnvSchema.parse(source);
+  return ServerEnvSchema.parse(withoutBlanks(source));
 }
 
 /** Complete Pusher config or null (→ no-op publisher in demo mode). */
