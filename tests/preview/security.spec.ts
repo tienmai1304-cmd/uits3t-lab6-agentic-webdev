@@ -14,7 +14,7 @@ async function recordViolations(page: Page) {
   return seen;
 }
 
-const PATHS = ['/', '/exercises/0-2', '/homework/1', '/homework/2', '/homework/3', '/bonus/1', '/bonus/4', '/pulse', '/pulse/dossiers', `/pulse/dossier/${SEED_ID}`, '/pulse/reels', '/pulse/tracker'];
+const PATHS = ['/', '/exercises/0-2', '/homework/1', '/homework/2', '/homework/3', '/bonus/1', '/bonus/2', '/bonus/4', '/pulse', '/pulse/dossiers', `/pulse/dossier/${SEED_ID}`, '/pulse/reels', '/pulse/tracker'];
 
 test('every page renders under the production CSP without a single violation', async ({ page }) => {
   test.slow();

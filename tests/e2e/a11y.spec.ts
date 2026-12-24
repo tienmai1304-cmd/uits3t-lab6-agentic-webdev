@@ -40,6 +40,7 @@ const DIALOGS = [
   ['/exercises/0-1', 'Create account'],
   ['/homework/1', 'Sign in'],
   ['/bonus/1', 'Create account'],
+  ['/bonus/2', 'Create account'],
   ['/bonus/4', 'Create account'],
   ['/pulse', 'Sign in'],
 ] as const;
