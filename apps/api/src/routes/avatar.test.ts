@@ -38,6 +38,34 @@ describe('POST /api/v2/avatar (Multer + magic bytes)', () => {
     expect(res.body.error).toBe(`${label} images are not allowed. Use JPEG, PNG or WebP.`);
   });
 
+  it('names both types when the claim and the content differ', async () => {
+    const res = await request(testApp())
+      .post('/api/v2/avatar')
+      .set('Authorization', AUTH)
+      .attach('avatar', fixture('lossy.webp'), { filename: 'me.jpg', contentType: 'image/jpeg' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('The file was sent as JPEG but its content is WebP');
+  });
+
+  it('accepts a photo with XMP and EXIF metadata', async () => {
+    const res = await request(testApp())
+      .post('/api/v2/avatar')
+      .set('Authorization', AUTH)
+      .attach('avatar', fixture('metadata.jpg'), { filename: 'photo.jpg', contentType: 'image/jpeg' });
+    expect(res.status).toBe(201);
+    expect(res.body.detected).toBe('image/jpeg');
+  });
+
+  it('refuses a valid image that hides a script', async () => {
+    const polyglot = Buffer.concat([fixture('plain.jpg'), Buffer.from('<?php phpinfo(); ?>')]);
+    const res = await request(testApp())
+      .post('/api/v2/avatar')
+      .set('Authorization', AUTH)
+      .attach('avatar', polyglot, { filename: 'me.jpg', contentType: 'image/jpeg' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('The JPEG image also contains a script, so it was refused');
+  });
+
   it('still refuses any other declared type before reading it', async () => {
     const res = await request(testApp())
       .post('/api/v2/avatar')
