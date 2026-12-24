@@ -3,6 +3,8 @@ import { createApp } from './app.js';
 import { chainVerifiers, createFirebaseVerifier, demoVerifier, type TokenVerifier } from './auth/verifier.js';
 import { cloudinaryConfig, csv, demoAuthAllowed, loadEnv, pusherConfig } from './config.js';
 import { selectStorage } from './media/index.js';
+import { createMemoryModeration } from './moderation/memoryStore.js';
+import { createPostgresModeration } from './moderation/postgresStore.js';
 import { preparePostIndexes } from './posts/model.js';
 import { createMemoryRepository, createMongoRepository } from './posts/repository.js';
 import { broadcastPetitionChanges, type PetitionBroadcast } from './pulse/changeStream.js';
@@ -37,6 +39,10 @@ const realtime = pusher ? await connectPusher(pusher) : noopPublisher;
 let broadcast: PetitionBroadcast | null = null;
 if (env.MONGODB_URI && env.PULSE_CHANGE_STREAM === 'true') broadcast = broadcastPetitionChanges(realtime);
 
+// Everybody can be a moderator in the demo, so that needs all data to be in memory and demo sign-in to be on.
+const demoRoles = !env.DATABASE_URL && !env.MONGODB_URI && demoAuthAllowed(env);
+const moderation = env.DATABASE_URL ? createPostgresModeration(env.DATABASE_URL) : demoRoles ? createMemoryModeration() : null;
+
 const { driver, devRouter } = selectStorage(env);
 const app = createApp({
   verify: chainVerifiers(...verifiers),
@@ -45,6 +51,8 @@ const app = createApp({
   posts,
   dossiers,
   reels,
+  moderation,
+  demoRoles,
   moderatorUids: csv(env.PULSE_MODERATOR_UIDS),
   corsOrigins: csv(env.CORS_ORIGINS),
   devRouter,
@@ -55,5 +63,5 @@ const app = createApp({
 // Bind to loopback in development; a reverse proxy fronts it in production.
 const host = env.HOST;
 app.listen(env.PORT, host, () => {
-  console.log(`[api] http://${host}:${env.PORT} storage=${driver.name} db=${posts.kind} realtime=${realtime.name}`);
+  console.log(`[api] http://${host}:${env.PORT} storage=${driver.name} db=${posts.kind} realtime=${realtime.name} moderation=${moderation?.kind ?? 'off'}`);
 });

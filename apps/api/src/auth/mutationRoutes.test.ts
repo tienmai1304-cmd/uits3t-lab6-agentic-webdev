@@ -14,6 +14,8 @@ const MUTATIONS = [
   { method: 'post', path: '/api/v2/posts', body: { username: 'x', caption: 'x', mediaUrl: 'https://cdn.example.com/x.png' } },
   { method: 'patch', path: '/api/v2/posts/:id/verify', body: { verified: true } },
   { method: 'patch', path: '/api/v2/posts/:id/like', body: { liked: true } },
+  { method: 'put', path: '/api/v2/moderation/posts/:id/visibility', body: { hidden: true, reason: 'spam' } },
+  { method: 'put', path: '/api/v2/moderation/demo-role', body: {} },
   { method: 'post', path: '/api/v2/avatar', body: {} },
   { method: 'post', path: '/api/v2/pulse/dossiers', body: { title: 'A dossier', summary: 'Long enough summary.' } },
   { method: 'patch', path: '/api/v2/pulse/dossiers/:id', body: { title: 'New title' } },

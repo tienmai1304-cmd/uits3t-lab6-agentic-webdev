@@ -5,12 +5,14 @@ import { errorHandler } from './http/errors.js';
 import { securityHeaders } from './http/securityHeaders.js';
 import type { CloudinaryConfig } from './media/cloudinaryDriver.js';
 import type { StorageDriver } from './media/storage.js';
+import type { Moderation } from './moderation/store.js';
 import type { PostRepository } from './posts/repository.js';
 import { createMemoryDossiers, type DossierRepository } from './pulse/repository.js';
 import { createMemoryReels, type ReelRepository } from './pulse/reels.js';
 import { noopPublisher, type RealtimePublisher } from './realtime/publisher.js';
 import { avatarRouter } from './routes/avatar.js';
 import { mediaRouter } from './routes/media.js';
+import { moderationRouter } from './routes/moderation.js';
 import { postsRouter } from './routes/posts.js';
 import { dossiersRouter } from './routes/pulseDossiers.js';
 import { reelsRouter } from './routes/pulseReels.js';
@@ -22,6 +24,10 @@ export interface AppDeps {
   cloudinary?: CloudinaryConfig | null | undefined;
   posts: PostRepository;
   corsOrigins: readonly string[];
+  /** Roles and moderation log; without it the moderation routes answer 503. */
+  moderation?: Moderation | null | undefined;
+  /** Lets anybody signed in become a moderator. Only for the demo, where all data is in memory. */
+  demoRoles?: boolean | undefined;
   /** S3T Pulse dossiers; an empty in-memory store when omitted. */
   dossiers?: DossierRepository | undefined;
   reels?: ReelRepository | undefined;
@@ -45,10 +51,14 @@ export function createApp(deps: AppDeps): Express {
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, storage: deps.storage.name, db: deps.posts.kind, realtime: realtime.name });
+    res.json({ ok: true, storage: deps.storage.name, db: deps.posts.kind, realtime: realtime.name, ...(deps.moderation?.kind === 'postgres' ? { sql: 'postgres' } : {}) });
   });
   app.use('/api/v2/media', mediaRouter(deps.verify, deps.storage, deps.cloudinary));
   app.use('/api/v2/posts', postsRouter(deps.verify, deps.storage, deps.posts, realtime));
+  app.use(
+    '/api/v2/moderation',
+    moderationRouter({ verify: deps.verify, moderation: deps.moderation ?? null, posts: deps.posts, realtime, demoRoles: deps.demoRoles ?? false }),
+  );
   app.use('/api/v2/avatar', avatarRouter(deps.verify));
   app.use(
     '/api/v2/pulse/dossiers',
