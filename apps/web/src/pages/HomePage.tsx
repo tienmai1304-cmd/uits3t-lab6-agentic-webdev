@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { BONUSES, type BonusMeta } from '../data/bonus';
 import { EXERCISES } from '../data/exercises';
 import { HOMEWORK } from '../data/homework';
 import { HeroArt } from '../components/HeroArt';
@@ -36,7 +37,8 @@ function RouteCard({ index, heading, summary, to, linkLabel, linkText }: RouteCa
   );
 }
 
-export function HomePage() {
+/** `bonuses` is injectable for tests; the section is left out while no bonus has a page. */
+export function HomePage({ bonuses = BONUSES }: { bonuses?: readonly BonusMeta[] }) {
   return (
     <>
       <section className="hero" aria-labelledby="hero-title">
@@ -118,6 +120,30 @@ export function HomePage() {
           ))}
         </ul>
       </section>
+
+      {bonuses.length > 0 ? (
+        <section aria-labelledby="bonus-title">
+          <div className="section-head">
+            <h2 id="bonus-title">
+              <span className="tag">Bonus</span>
+            </h2>
+            <p>Optional extensions on top of the homework, each on its own route.</p>
+          </div>
+          <ul className="ex-grid">
+            {bonuses.map((b, i) => (
+              <RouteCard
+                key={b.slug}
+                index={i}
+                heading={`${b.code} · ${b.title}`}
+                summary={b.summary}
+                to={`/bonus/${b.slug}`}
+                linkLabel={`Open ${b.code}`}
+                linkText="Open bonus"
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-labelledby="pulse-home-title">
         <div className="section-head">

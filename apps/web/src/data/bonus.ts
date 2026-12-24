@@ -1,0 +1,30 @@
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+
+type PageModule = Promise<{ default: ComponentType }>;
+
+export interface BonusMeta {
+  /** URL slug, e.g. "4" → /bonus/4 */
+  slug: string;
+  /** Short label, e.g. "Bonus A4". */
+  code: string;
+  title: string;
+  summary: string;
+  /** Loads the page chunk; a bonus is listed only once its page exists. */
+  load: () => PageModule;
+  /** `lazy(load)`, made once per entry so a re-render never reloads the chunk. */
+  Page: LazyExoticComponent<ComponentType>;
+}
+
+export function defineBonus(meta: Omit<BonusMeta, 'Page'>): BonusMeta {
+  return { ...meta, Page: lazy(meta.load) };
+}
+
+/**
+ * Every bonus that has a page, in order. A new bonus adds one `defineBonus` entry here:
+ * the home page section, the /bonus/:slug route and the pager pick it up from this list.
+ */
+export const BONUSES: readonly BonusMeta[] = [];
+
+export function findBonus(slug: string | undefined, list: readonly BonusMeta[] = BONUSES): BonusMeta | undefined {
+  return list.find((b) => b.slug === slug);
+}
