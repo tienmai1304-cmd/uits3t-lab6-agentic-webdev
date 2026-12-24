@@ -49,8 +49,8 @@
 .story-player { font-weight: 500; }
 .story-headline { font-size: 0.8rem; color: var(--c-ink-soft); }
 
-.feed-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-6); align-items: start; }
-@media (max-width: 860px) { .feed-layout { grid-template-columns: 1fr; } }
+.feed-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+@media (max-width: 860px) { .feed-layout { grid-template-columns: minmax(0, 1fr); } }
 .feed-side { display: grid; gap: var(--space-5); position: sticky; top: var(--space-4); }
 
 .post-stream { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); }
@@ -62,8 +62,10 @@
   background: var(--c-surface);
 }
 .post-card img { width: 100%; height: auto; border-radius: var(--radius-m); display: block; margin-bottom: var(--space-3); }
-.post-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
-.post-head h3 { margin: 0 0 var(--space-3); }
+.post-card h3, .post-card p { min-width: 0; overflow-wrap: break-word; }
+.post-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.post-head { margin-bottom: var(--space-3); }
+.post-head h3 { margin: 0; }
 .post-head time { font-family: var(--font-mono); font-size: 0.75rem; color: var(--c-ink-soft); }
 .post-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .post-action {
@@ -85,6 +87,10 @@
 .sim-stats { color: var(--c-accent); margin: var(--space-4) 0 var(--space-2); font-size: 0.8rem; }
 .sim-log { list-style: none; padding: 0; margin: 0; font-size: 0.75rem; color: var(--c-on-invert-soft); display: grid; gap: var(--space-1); }
 
+/* minmax(0, …): a file input or a long word must not make the column wider than the screen. */
+.hw1-feed, .hw1-stream, .post-stream, .feed-side { grid-template-columns: minmax(0, 1fr); }
+.composer .field { grid-template-columns: minmax(0, 1fr); }
+.composer .field input, .composer .field textarea { width: 100%; min-width: 0; }
 .hw1-feed { display: grid; gap: var(--space-5); margin-top: var(--space-6); }
 .hw1-more { justify-self: center; }
 .hw1-stream { display: grid; gap: var(--space-5); }
