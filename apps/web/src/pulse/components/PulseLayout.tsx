@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Logo } from '../../components/Logo';
+import { ThemeToggle } from '../../components/ThemeToggle';
 import { tagRoute } from '../../lib/observability';
+import { useTheme } from '../../lib/theme';
 import { AgentBridge } from '../agent/AgentBridge';
 import { ConsentProvider } from '../agent/ConsentProvider';
-import { usePulseDispatch, usePulseState } from '../state/contexts';
+import { usePulseState } from '../state/contexts';
 import { routePattern } from '../routePattern';
 import { AuthControls } from './AuthControls';
 import { PulseErrorBoundary } from './PulseErrorBoundary';
@@ -18,8 +20,8 @@ const NAV = [
 
 /** Shell for every /pulse route: skip link, banner, navigation, main, footer and one live region. */
 export function PulseLayout() {
-  const { theme, notice } = usePulseState();
-  const dispatch = usePulseDispatch();
+  const { notice } = usePulseState();
+  const theme = useTheme();
   const { pathname } = useLocation();
   const mainRef = useRef<HTMLElement>(null);
   const previousPath = useRef(pathname);
@@ -57,14 +59,7 @@ export function PulseLayout() {
           </ul>
         </nav>
         <div className="pulse-tools">
-          <button
-            type="button"
-            className="btn btn--ghost"
-            aria-pressed={theme === 'dark'}
-            onClick={() => dispatch({ type: 'theme/toggled' })}
-          >
-            Dark theme
-          </button>
+          <ThemeToggle />
           <AuthControls />
         </div>
       </header>

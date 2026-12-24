@@ -34,8 +34,7 @@
 }
 
 /* What is not listed here is the same as in the light theme. */
-[data-theme='dark'],
-html:has(.pulse[data-theme='dark']) {
+[data-theme='dark'] {
   color-scheme: dark;
   --c-bg: #101117;
   --c-surface: #1a1b25;
@@ -53,6 +52,12 @@ html:has(.pulse[data-theme='dark']) {
   --c-drop-text: #ffb4ab;
   --c-rise-text: #8fd694;
   --c-backdrop: rgb(0 0 0 / 0.7);
+}
+
+/* Before lib/theme.ts has set data-theme: the empty page already has the colour the system asks for. */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]),
+  html:not([data-theme]) body { background: #101117; }
 }
 
 :root {

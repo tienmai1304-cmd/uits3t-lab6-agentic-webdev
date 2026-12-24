@@ -1,5 +1,3 @@
-export type Theme = 'light' | 'dark';
-
 export interface Petition {
   /** Highest count the server has confirmed. Signatures are never withdrawn, so counts only grow. */
   count: number;
@@ -12,7 +10,6 @@ export interface Petition {
 /** UI state shared across /pulse routes. Fetched pages live in useResource; only live counters are here. */
 export interface PulseState {
   petitions: Readonly<Record<string, Petition>>;
-  theme: Theme;
   /** Evidence drawer on narrow dossier pages. */
   drawerOpen: boolean;
   authOpen: boolean;
@@ -21,7 +18,6 @@ export interface PulseState {
 }
 
 export type PulseAction =
-  | { type: 'theme/toggled' }
   | { type: 'drawer/set'; open: boolean }
   | { type: 'auth/set'; open: boolean }
   | { type: 'notice/set'; message: string }
@@ -45,15 +41,11 @@ function patchPetition(state: PulseState, id: string, patch: Partial<Petition>):
   return same && state.petitions[id] ? state : { ...state, petitions: { ...state.petitions, [id]: next } };
 }
 
-export function initPulse(theme: Theme): PulseState {
-  return { petitions: {}, theme, drawerOpen: false, authOpen: false, notice: '' };
-}
+export const INITIAL_PULSE: PulseState = { petitions: {}, drawerOpen: false, authOpen: false, notice: '' };
 
 /** Pure. Returns the same reference when nothing changes, so consumers can bail out of rendering. */
 export function pulseReducer(state: PulseState, action: PulseAction): PulseState {
   switch (action.type) {
-    case 'theme/toggled':
-      return { ...state, theme: state.theme === 'light' ? 'dark' : 'light' };
     case 'drawer/set':
       return state.drawerOpen === action.open ? state : { ...state, drawerOpen: action.open };
     case 'auth/set':

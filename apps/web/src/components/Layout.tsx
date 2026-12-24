@@ -1,5 +1,6 @@
 import { NavLink, Outlet, Link } from 'react-router';
 import { Logo } from './Logo';
+import { ThemeToggle } from './ThemeToggle';
 
 const NAV = [
   { to: '/exercises/0-1', label: 'Ex 0' },
@@ -34,9 +35,12 @@ export function Layout() {
               ))}
             </ul>
           </nav>
-          <a className="btn btn--ghost btn--small" href="https://github.com/tienmai1304-cmd/uits3t-lab6-agentic-webdev" rel="noreferrer" target="_blank">
-            View repo
-          </a>
+          <div className="site-tools">
+            <ThemeToggle />
+            <a className="btn btn--ghost" href="https://github.com/tienmai1304-cmd/uits3t-lab6-agentic-webdev" rel="noreferrer" target="_blank">
+              View repo
+            </a>
+          </div>
         </header>
         <main id="main" tabIndex={-1}>
           <Outlet />

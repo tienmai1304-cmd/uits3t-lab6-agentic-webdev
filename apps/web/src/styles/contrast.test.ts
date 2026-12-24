@@ -24,7 +24,7 @@ function contrast(a: string, b: string): number {
 }
 
 const light = tokensIn(tokensCss, "[data-theme='light']");
-const dark = { ...light, ...tokensIn(tokensCss, "html:has(.pulse[data-theme='dark'])") };
+const dark = { ...light, ...tokensIn(tokensCss, "[data-theme='dark']") };
 
 const sheets = Object.entries(import.meta.glob<string>('../**/*.css', { query: '?raw', import: 'default', eager: true })).filter(
   ([path]) => !path.endsWith('/tokens.css'),
