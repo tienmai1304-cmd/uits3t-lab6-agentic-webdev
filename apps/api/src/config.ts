@@ -12,6 +12,9 @@ const ServerEnvSchema = z.object({
   R2_ACCESS_KEY_ID: z.string().optional(),
   R2_SECRET_ACCESS_KEY: z.string().optional(),
   CDN_BASE_URL: z.url().optional(),
+  CLOUDINARY_CLOUD_NAME: z.string().optional(),
+  CLOUDINARY_API_KEY: z.string().optional(),
+  CLOUDINARY_API_SECRET: z.string().optional(),
   FIREBASE_PROJECT_ID: z.string().optional(),
   NODE_ENV: z.string().optional(),
   /** Anyone can make up a demo token, so in production this is off unless it is asked for. */
@@ -40,6 +43,12 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): ServerEnv {
 export function pusherConfig(env: ServerEnv) {
   const { PUSHER_APP_ID: appId, PUSHER_KEY: key, PUSHER_SECRET: secret, PUSHER_CLUSTER: cluster } = env;
   return appId && key && secret && cluster ? { appId, key, secret, cluster } : null;
+}
+
+/** Complete Cloudinary config or null. */
+export function cloudinaryConfig(env: ServerEnv) {
+  const { CLOUDINARY_CLOUD_NAME: cloudName, CLOUDINARY_API_KEY: apiKey, CLOUDINARY_API_SECRET: apiSecret } = env;
+  return cloudName && apiKey && apiSecret ? { cloudName, apiKey, apiSecret } : null;
 }
 
 /** "a, b,,c" → ["a", "b", "c"]. */
