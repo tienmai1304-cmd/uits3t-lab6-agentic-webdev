@@ -72,6 +72,48 @@ jobs:
         env:
           MONGODB_TEST_URI: mongodb://127.0.0.1:27017/pulse_test?replicaSet=rs0
 
+  sql:
+    name: Roles, moderation log and upload limit on real PostgreSQL and Redis
+    needs: [static]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: s3t
+          POSTGRES_DB: moderation_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U s3t -d moderation_test" --health-interval 2s --health-retries 30
+      redis:
+        image: redis:8
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://s3t@127.0.0.1:5432/moderation_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: The committed Prisma client matches the schema
+        run: |
+          npm run db:generate -w @lab6/api
+          git add -A apps/api/src/generated
+          git diff --cached --exit-code
+      - name: Migrations on an empty database, then the seed twice
+        run: |
+          npm run db:migrate -w @lab6/api
+          npm run db:seed -w @lab6/api
+          npm run db:seed -w @lab6/api
+      - name: Append-only log, roles and limit
+        run: npx vitest run apps/api/src/moderation apps/api/src/http --reporter=verbose
+        env:
+          POSTGRES_TEST_URL: postgresql://s3t@127.0.0.1:5432/moderation_test
+          REDIS_TEST_URL: redis://127.0.0.1:6379
+
   e2e:
     name: Playwright E2E + axe
     needs: [static, unit]
@@ -123,7 +165,7 @@ jobs:
   required:
     name: CI required checks
     if: always()
-    needs: [static, unit, mongo, e2e, lighthouse]
+    needs: [static, unit, mongo, sql, e2e, lighthouse]
     runs-on: ubuntu-latest
     steps:
       - name: All gates green
@@ -132,5 +174,6 @@ jobs:
           test '${{ needs.static.result }}' = success
           test '${{ needs.unit.result }}' = success
           test '${{ needs.mongo.result }}' = success
+          test '${{ needs.sql.result }}' = success
           test '${{ needs.e2e.result }}' = success
           test '${{ needs.lighthouse.result }}' = success
