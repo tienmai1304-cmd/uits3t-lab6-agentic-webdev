@@ -250,6 +250,13 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **(3) Architectural root cause:** the agent's own check script had a fixed list of four workspaces, and `packages/mcp-pr-reviewer` was the fifth. Vitest does not check types, so the tests passed. The errors: a second Playwright (1.66.1 next to 1.66.0) with incompatible types, and `findLast`, which is newer than the ES2022 target.
 - **(4) Verified manual fix:** no own Playwright dependency any more, and `filter().at(-1)` — `f640212`. The script now reads the list of workspaces from the disk, and `npm run typecheck` passes in a fresh clone.
 
+## 36. Two role grants at the same time: one failed
+- **Date:** 2026-12-25 · **Area:** Bonus A2
+- **(1) Prompt issued:** "`users`, `roles`, `user_roles` (FKs, indexes)" and a seed that is safe to repeat.
+- **(2) Faulty AI output:** `upsert({ where, create, update: {} })` for the user, the role and the link between them (`1902ccf`). Two grants for one person at once: `Unique constraint failed` in 285 of 300 tries.
+- **(3) Architectural root cause:** the agent took `upsert` for an atomic statement. With an empty `update`, Prisma reads first and inserts afterwards, so both transactions find nothing. The test tried a single pair, which mostly ran one after the other while the connections opened, and passed until CI had bad luck in the next pull request.
+- **(4) Verified manual fix:** `createMany` with `skipDuplicates` (`ON CONFLICT DO NOTHING`) — `472e3bd`; the new test repeats the race 20 times and failed before.
+
 ---
 
 ## Template (copy for new entries)
