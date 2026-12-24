@@ -11,6 +11,8 @@ const ServerEnvSchema = z.object({
   MONGODB_URI: z.string().optional(),
   /** PostgreSQL for roles and the moderation log. */
   DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'Must start with postgresql://').optional(),
+  /** Shared upload limit. Without it each API process counts by itself. */
+  REDIS_URL: z.string().regex(/^rediss?:\/\//, 'Must start with redis:// or rediss://').optional(),
   R2_BUCKET: z.string().optional(),
   R2_ENDPOINT: z.url().optional(),
   R2_ACCESS_KEY_ID: z.string().optional(),

@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import { requireAuth } from '../auth/requireAuth.js';
 import type { TokenVerifier } from '../auth/verifier.js';
 import { HttpError } from '../http/errors.js';
@@ -10,7 +10,7 @@ import { CreateReelSchema, ListReelsQuery, type ReelRepository } from '../pulse/
  * /api/v2/pulse/reels. The video goes from the browser straight to object storage:
  * /sign hands out a 120 s PUT URL, and POST / stores metadata about the uploaded key.
  */
-export function reelsRouter(verify: TokenVerifier, storage: StorageDriver, reels: ReelRepository): Router {
+export function reelsRouter(verify: TokenVerifier, storage: StorageDriver, reels: ReelRepository, limit: RequestHandler): Router {
   const router = Router();
   const auth = requireAuth(verify);
 
@@ -18,7 +18,7 @@ export function reelsRouter(verify: TokenVerifier, storage: StorageDriver, reels
     res.json(await reels.list(ListReelsQuery.parse(req.query)));
   });
 
-  router.post('/sign', auth, async (req, res) => {
+  router.post('/sign', auth, limit, async (req, res) => {
     const { mimeType, size } = ReelSignRequestSchema.parse(req.body);
     res.json(await storage.presignPut(buildReelKey(req.user!.uid), mimeType, size));
   });

@@ -31,6 +31,7 @@ export interface TestAppOverrides {
   moderatorUids?: readonly string[];
   changeStreamActive?: () => boolean;
   postsStreamActive?: () => boolean;
+  signLimit?: { limit: number; windowSeconds: number };
 }
 
 export function testApp(overrides: TestAppOverrides = {}) {
@@ -50,5 +51,6 @@ export function testApp(overrides: TestAppOverrides = {}) {
     moderatorUids: overrides.moderatorUids,
     changeStreamActive: overrides.changeStreamActive,
     postsStreamActive: overrides.postsStreamActive,
+    signLimit: overrides.signLimit,
   });
 }

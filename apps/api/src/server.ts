@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { chainVerifiers, createFirebaseVerifier, demoVerifier, type TokenVerifier } from './auth/verifier.js';
 import { cloudinaryConfig, csv, demoAuthAllowed, loadEnv, pusherConfig } from './config.js';
+import { connectRedis, createRedisCounters } from './http/redisCounters.js';
 import { selectStorage } from './media/index.js';
 import { createMemoryModeration } from './moderation/memoryStore.js';
 import { createPostgresModeration } from './moderation/postgresStore.js';
@@ -56,6 +57,7 @@ const app = createApp({
   reels,
   moderation,
   demoRoles,
+  counters: env.REDIS_URL ? createRedisCounters(connectRedis(env.REDIS_URL).commands) : undefined,
   moderatorUids: csv(env.PULSE_MODERATOR_UIDS),
   corsOrigins: csv(env.CORS_ORIGINS),
   devRouter,
