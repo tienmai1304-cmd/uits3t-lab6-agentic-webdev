@@ -25,6 +25,13 @@ export function defineBonus(meta: Omit<BonusMeta, 'Page'>): BonusMeta {
  */
 export const BONUSES: readonly BonusMeta[] = [
   defineBonus({
+    slug: '1',
+    code: 'Bonus A1',
+    title: 'Optimistic UI, idempotency & offline queue',
+    summary: 'Posts appear at once, wait on your device while you are offline, and are stored exactly once, however often they are sent.',
+    load: () => import('../bonus/Bonus1Idempotency'),
+  }),
+  defineBonus({
     slug: '4',
     code: 'Bonus A4',
     title: 'Security, magic bytes & INP hardening',

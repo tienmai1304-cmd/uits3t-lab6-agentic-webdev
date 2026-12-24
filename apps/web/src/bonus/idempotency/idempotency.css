@@ -1,0 +1,5 @@
+.outbox-status { margin: 0; padding: var(--space-3) var(--space-5); font-size: 0.95rem; }
+.petition-demo > p { margin: 0; }
+.petition-demo .petition { border-bottom: 0; margin-bottom: 0; }
+.repeat-demo p { min-height: 1.6em; margin: var(--space-3) 0 0; }
+.how-list { display: grid; gap: var(--space-3); max-width: 72ch; margin: 0; padding-left: 1.3em; }

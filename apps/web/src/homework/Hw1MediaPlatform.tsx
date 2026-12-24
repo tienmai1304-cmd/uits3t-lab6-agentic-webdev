@@ -1,13 +1,13 @@
 import { useCallback } from 'react';
 import { Route, Routes } from 'react-router';
-import type { AuthUser } from '../features/auth';
+import { handleOf } from '../features/auth/handle';
 import { SignInGate, type SignedInSession } from '../features/auth/SignInGate';
 import { useAuthSession } from '../features/auth/useAuthSession';
-import type { CardReactions } from '../features/feed/EvidencePostCard';
+import { cardReactions } from '../features/feed/cardReactions';
 import { FailedUploadsBanner } from '../features/feed/FailedUploadsBanner';
-import { hasReacted } from '../features/feed/feedReducer';
 import { PostComposer } from '../features/feed/PostComposer';
 import { PostLightbox } from '../features/feed/PostLightbox';
+import { POST_CREATED, POSTS_CHANNEL } from '../features/feed/postsChannel';
 import { PostStream } from '../features/feed/PostStream';
 import { SEED_STORIES } from '../features/feed/seed';
 import { StoriesStrip } from '../features/feed/StoriesStrip';
@@ -18,20 +18,10 @@ import { useReactions } from '../features/feed/useReactions';
 import { realtimeMode } from '../features/realtime';
 import { demoBus } from '../features/realtime/demoRealtime';
 import { publishPost } from '../features/media/publishPost';
-import type { Post } from '../types/post';
 import '../features/feed/feed.css';
 import '../features/media/media.css';
 
 const BASE = '/homework/1';
-
-/** Must match apps/api/src/realtime/publisher.ts. */
-const POSTS_CHANNEL = 'posts';
-const POST_CREATED = 'post.created';
-
-/** Public handle sent with each post (the API caps it at 40 characters). */
-export function handleOf(user: AuthUser): string {
-  return (user.displayName || user.email.split('@')[0] || 'member').slice(0, 40);
-}
 
 function Feed({ client, user }: SignedInSession) {
   const { view, phase, error, hasMore, loadingMore, loadMore, dispatch } = usePosts();
@@ -50,13 +40,6 @@ function Feed({ client, user }: SignedInSession) {
   const { submit, retry, dismiss } = useOptimisticPublish(dispatch, publish, { uid: user.uid, username: handleOf(user) });
   const getToken = useCallback(() => client.getIdToken(), [client]);
   const reactions = useReactions(dispatch, getToken, user.uid);
-  const reactionsFor = (post: Post): CardReactions => ({
-    liked: hasReacted(post, 'like', user.uid),
-    verified: hasReacted(post, 'verify', user.uid),
-    likeCount: post.likedBy?.length ?? 0,
-    verifyCount: post.verifiedBy?.length ?? 0,
-    onToggle: (reaction) => void reactions.toggle(post, reaction),
-  });
 
   return (
     <div className="hw1-feed">
@@ -73,7 +56,7 @@ function Feed({ client, user }: SignedInSession) {
               posts={view.posts}
               pending={view.pending}
               detailHref={(p) => `${BASE}/post/${p._id}`}
-              reactionsFor={reactionsFor}
+              reactionsFor={(p) => cardReactions(p, user.uid, reactions.toggle)}
             />}
           {error ? (
             <p role="alert" className="field-error">
