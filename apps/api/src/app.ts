@@ -2,6 +2,7 @@ import express, { type Express, type RequestHandler, type Router } from 'express
 import type { TokenVerifier } from './auth/verifier.js';
 import { errorHandler } from './http/errors.js';
 import { securityHeaders } from './http/securityHeaders.js';
+import type { CloudinaryConfig } from './media/cloudinaryDriver.js';
 import type { StorageDriver } from './media/storage.js';
 import type { PostRepository } from './posts/repository.js';
 import { createMemoryDossiers, type DossierRepository } from './pulse/repository.js';
@@ -16,6 +17,8 @@ import { reelsRouter } from './routes/pulseReels.js';
 export interface AppDeps {
   verify: TokenVerifier;
   storage: StorageDriver;
+  /** Enables POST /api/v2/media/sign-cloudinary; without it that route answers 503. */
+  cloudinary?: CloudinaryConfig | null | undefined;
   posts: PostRepository;
   corsOrigins: readonly string[];
   /** S3T Pulse dossiers; an empty in-memory store when omitted. */
@@ -61,7 +64,7 @@ export function createApp(deps: AppDeps): Express {
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, storage: deps.storage.name, db: deps.posts.kind, realtime: realtime.name });
   });
-  app.use('/api/v2/media', mediaRouter(deps.verify, deps.storage));
+  app.use('/api/v2/media', mediaRouter(deps.verify, deps.storage, deps.cloudinary));
   app.use('/api/v2/posts', postsRouter(deps.verify, deps.posts, realtime));
   app.use('/api/v2/avatar', avatarRouter(deps.verify));
   app.use(

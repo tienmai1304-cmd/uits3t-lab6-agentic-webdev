@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { chainVerifiers, createFirebaseVerifier, demoVerifier, type TokenVerifier } from './auth/verifier.js';
-import { csv, demoAuthAllowed, loadEnv, pusherConfig } from './config.js';
+import { cloudinaryConfig, csv, demoAuthAllowed, loadEnv, pusherConfig } from './config.js';
 import { selectStorage } from './media/index.js';
 import { createMemoryRepository, createMongoRepository } from './posts/repository.js';
 import { broadcastPetitionChanges, type PetitionBroadcast } from './pulse/changeStream.js';
@@ -40,6 +40,7 @@ const { driver, devRouter } = selectStorage(env);
 const app = createApp({
   verify: chainVerifiers(...verifiers),
   storage: driver,
+  cloudinary: cloudinaryConfig(env),
   posts,
   dossiers,
   reels,

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { AUTH, PNG, testApp } from '../test/testApp.js';
@@ -46,5 +47,24 @@ describe('POST /api/v2/media/sign', () => {
 
     const feed = await request(app).get('/api/v2/posts').expect(200);
     expect(feed.body.items[0]._id).toBe(created.body._id);
+  });
+});
+
+describe('POST /api/v2/media/sign-cloudinary', () => {
+  const cloudinary = { cloudName: 'demo-cloud', apiKey: '1234567890', apiSecret: 'test-secret' };
+  const sign = (app: ReturnType<typeof testApp>) => request(app).post('/api/v2/media/sign-cloudinary').set('Authorization', AUTH);
+
+  it('returns a one-hour signature over folder and timestamp, and never the secret', async () => {
+    const res = await sign(testApp({ cloudinary })).expect(200);
+    const { timestamp, signature, ...rest } = res.body;
+    expect(rest).toEqual({ folder: 'evidence-feed', apiKey: '1234567890', cloudName: 'demo-cloud', ttl: 3600 });
+    expect(Math.abs(timestamp - Date.now() / 1000)).toBeLessThan(5);
+    expect(signature).toBe(createHash('sha1').update(`folder=evidence-feed&timestamp=${timestamp}test-secret`).digest('hex'));
+    expect(res.text).not.toContain('test-secret');
+  });
+
+  it('503 while Cloudinary is not configured', async () => {
+    const res = await sign(testApp()).expect(503);
+    expect(res.body).toEqual({ error: 'Cloudinary is not configured' });
   });
 });
