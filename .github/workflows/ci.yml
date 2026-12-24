@@ -50,7 +50,7 @@ jobs:
           REQUIRE_BROWSER: '1'
 
   mongo:
-    name: Petition on a real MongoDB replica set
+    name: Petition and posts on a real MongoDB replica set
     needs: [static]
     runs-on: ubuntu-latest
     steps:
@@ -67,8 +67,8 @@ jobs:
           timeout 60 bash -c 'until docker exec mongo mongosh --quiet --eval "db.adminCommand({ ping: 1 })"; do sleep 1; done'
           docker exec mongo mongosh --quiet --eval 'rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "127.0.0.1:27017" }] })'
           timeout 60 bash -c 'until docker exec mongo mongosh --quiet --eval "quit(db.hello().isWritablePrimary ? 0 : 1)"; do sleep 1; done'
-      - name: Concurrent signatures, retries and change stream
-        run: npx vitest run apps/api/src/pulse --reporter=verbose
+      - name: Concurrent signatures and posts, retries and change stream
+        run: npx vitest run apps/api/src/pulse apps/api/src/posts --reporter=verbose
         env:
           MONGODB_TEST_URI: mongodb://127.0.0.1:27017/pulse_test?replicaSet=rs0
 
@@ -109,7 +109,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Builds apps/web, serves it together with the API and audits /, /homework/1-3, /bonus/4 and every /pulse page.
+      # Builds apps/web, serves it together with the API and audits /, /homework/1-3, /bonus/1, /bonus/4 and every /pulse page.
       # lighthouserc.json: categories:accessibility minScore 0.95 is an error; perf/best-practices warn.
       - run: npm run lhci
       - uses: actions/upload-artifact@v4

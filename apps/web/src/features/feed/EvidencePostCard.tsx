@@ -11,9 +11,11 @@ export interface CardReactions {
   onToggle: (reaction: Reaction) => void;
 }
 
+export type PendingProgress = number | 'queued';
+
 interface EvidencePostCardProps extends PostProps {
-  /** Upload progress (0–100) while the post is optimistic; omitted once the server confirmed it. */
-  pendingProgress?: number | undefined;
+  /** Upload progress (0–100) while the post is optimistic, or 'queued' while it waits for a connection; omitted once the server confirmed it. */
+  pendingProgress?: PendingProgress | undefined;
   /** In-app route of the post's detail view; also used as the share link. */
   detailHref?: string | undefined;
   /** Omit for the local-only toggles of Exercise 0.2. */
@@ -50,7 +52,7 @@ export function EvidencePostCard({ post, pendingProgress, detailHref, reactions 
       className={`post-card${pending ? ' post-card--pending' : ''}`}
       id={post._id}
       aria-labelledby={`${post._id}-author`}
-      aria-busy={pending || undefined}
+      aria-busy={typeof pendingProgress === 'number' || undefined}
     >
       <header className="post-head">
         <h3 id={`${post._id}-author`}>@{post.username}</h3>
@@ -58,7 +60,12 @@ export function EvidencePostCard({ post, pendingProgress, detailHref, reactions 
       </header>
       <img src={post.mediaUrl} alt={post.caption || `Evidence posted by ${post.username}`} loading="lazy" width={640} height={360} />
       <p>{post.caption}</p>
-      {pending ? (
+      {pendingProgress === 'queued' ? (
+        <p className="post-queued">
+          <strong className="post-queued-badge">Pending sync</strong> Saved on this device, not sent yet.
+        </p>
+      ) : null}
+      {typeof pendingProgress === 'number' ? (
         <div className="post-pending">
           <progress className="upload-bar" max={100} value={pendingProgress} aria-label={`Upload progress for ${post.caption}`}>
             {pendingProgress}%

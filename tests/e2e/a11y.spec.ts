@@ -39,6 +39,7 @@ for (const path of LAB_PAGES) {
 const DIALOGS = [
   ['/exercises/0-1', 'Create account'],
   ['/homework/1', 'Sign in'],
+  ['/bonus/1', 'Create account'],
   ['/bonus/4', 'Create account'],
   ['/pulse', 'Sign in'],
 ] as const;

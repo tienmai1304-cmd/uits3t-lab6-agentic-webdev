@@ -32,6 +32,7 @@
   border-radius: 6px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+  overflow-wrap: break-word;
 }
 .tag--light { background: var(--c-on-invert); color: var(--c-invert); }
 

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { isDuplicateKey } from '../db/duplicateKey.js';
 import { DossierModel, SignatureModel, type DossierShape } from './model.js';
 import type { DossierRepository } from './repository.js';
 import type { DossierDTO } from './schemas.js';
@@ -26,9 +27,6 @@ export function toDossierDTO(d: LeanDossier): DossierDTO {
     updatedAt: new Date(d.updatedAt).toISOString(),
   };
 }
-
-/** E11000: a unique index refused the write. */
-const isDuplicateKey = (err: unknown) => (err as { code?: unknown } | null)?.code === 11000;
 
 /** Ids reach this layer already validated by DossierId (24 hex), so no CastError is possible. */
 export function createMongoDossiers(): DossierRepository {

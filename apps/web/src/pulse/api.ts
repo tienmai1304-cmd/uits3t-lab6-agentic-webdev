@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ApiError } from '../lib/http';
 import {
   DossierListSchema,
   DossierSchema,
@@ -18,14 +19,7 @@ import {
 const BASE = '/api/v2/pulse';
 const ErrorBody = z.object({ error: z.string() });
 
-export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+export { ApiError };
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';

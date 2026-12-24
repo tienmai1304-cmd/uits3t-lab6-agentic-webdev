@@ -15,6 +15,7 @@ One monorepo for every Lab 6 exercise. Each exercise is its own route in the web
 | `/exercises/3-2` | 3.2 Job-winning skills in 2026 | `apps/web/src/features/career` |
 | `/homework/1` (+ `/homework/1/post/:id`) | HW 1 media social platform | `apps/web/src/homework/Hw1MediaPlatform.tsx`, `features/feed`, `apps/api/src/routes/posts.ts` |
 | `/homework/2`, `/homework/3` | HW 2 MCP server and QA agent, HW 3 streak tracker | see the sections below |
+| `/bonus/1` | Bonus A1 optimistic UI, idempotency & offline queue | `apps/web/src/features/outbox`, `apps/web/src/bonus/idempotency`, `apps/api/src/posts` |
 | `/bonus/4` | Bonus A4 security, magic bytes & INP hardening | `apps/web/src/bonus`, `apps/web/src/hooks/useBatchedStream.ts`, `apps/api/src/media` |
 | `/pulse/*` | Mini project: S3T Pulse | `apps/web/src/pulse`, `apps/api/src/pulse` |
 
@@ -37,7 +38,7 @@ One monorepo for every Lab 6 exercise. Each exercise is its own route in the web
 bash scripts/s3t_pulse_verify.sh                     # all gates, prints [CHECK 1..5] VERIFIED (Git Bash on Windows)
 PW_CHANNEL=chrome bash scripts/s3t_pulse_verify.sh   # with the installed Chrome
 npm run test:preview                                 # production build under its real CSP
-MONGODB_TEST_URI=mongodb://…/pulse_test?replicaSet=rs0 npx vitest run apps/api/src/pulse   # petition on a real replica set
+MONGODB_TEST_URI=mongodb://…/pulse_test?replicaSet=rs0 npx vitest run apps/api/src/pulse apps/api/src/posts   # petition and posts on a real replica set
 ```
 WebMCP is a draft that changes often. The adapter supports the three published shapes; in Chrome it needs `--enable-blink-features=WebMCP`. Without it the page works as usual.
 Deployment: [docs/DEPLOY.md](docs/DEPLOY.md).
@@ -52,7 +53,7 @@ Deployment: [docs/DEPLOY.md](docs/DEPLOY.md).
 | Stories | APG carousel: focusable region with `aria-roledescription="carousel"`, prev/next buttons, ←/→/Home/End | `features/feed/StoriesStrip.tsx` |
 | Upload | Zod `ComposerSchema` → `POST /api/v2/media/sign` (TTL 120 s) → direct `PUT` to R2/S3/dev bucket with live progress → `POST /api/v2/posts` | `features/feed/PostComposer.tsx`, `features/media/publishPost.ts` |
 | Optimistic insert | `temp-<uuid>` card with preview + progress, swapped for the server post; on failure rolled back into a `role="alert"` banner with Retry/Discard | `features/feed/feedReducer.ts`, `useOptimisticPublish.ts` |
-| Realtime | API triggers `posts` / `post.created` via the `pusher` server SDK after insert (no-op without keys); web dedupes by `_id` and by the signed bucket URL when the echo beats our own response | `apps/api/src/realtime/publisher.ts`, `features/feed/usePusherDelta.ts` |
+| Realtime | API triggers `posts` / `post.created` via the `pusher` server SDK after insert (no-op without keys); web drops an echo whose `clientRequestId` is still pending, and dedupes by `_id` | `apps/api/src/realtime/publisher.ts`, `features/feed/usePusherDelta.ts` |
 | Detail | `/homework/1/post/:id` lightbox in `<dialog>`; deep links use `GET /api/v2/posts/:id` | `features/feed/PostLightbox.tsx` |
 | Like / verify | `PATCH /api/v2/posts/:id/{like,verify}` with absolute booleans (idempotent) behind the bearer guard; optimistic toggle with rollback and stale-response guard | `routes/posts.ts`, `features/feed/useReactions.ts` |
 | Guardrails | 401 on every mutation route (route discovery test), axe + zero-console Playwright flow | `apps/api/src/auth/mutationRoutes.test.ts`, `tests/e2e/hw1.spec.ts` |
@@ -64,7 +65,7 @@ API surface used by HW 1:
 | GET | `/api/v2/posts?cursor=&limit=` | public | `{ items, nextCursor }`, limit ≤ 50 |
 | GET | `/api/v2/posts/:id` | public | 404 when missing |
 | POST | `/api/v2/media/sign` | Bearer | `{ mimeType, size }` → presigned PUT (120 s) |
-| POST | `/api/v2/posts` | Bearer | JSON metadata only; publishes `post.created` |
+| POST | `/api/v2/posts` | Bearer | JSON metadata only; publishes `post.created`. With `clientRequestId`: 201 first, 200 for a repeat, 409 for another author |
 | PATCH | `/api/v2/posts/:id/verify` | Bearer | `{ verified: boolean }` |
 | PATCH | `/api/v2/posts/:id/like` | Bearer | `{ liked: boolean }` |
 
@@ -99,7 +100,28 @@ Git Bash rewrites `/homework/1` arguments into Windows paths; use PowerShell/cmd
 | Observability | `@sentry/react` `browserTracingIntegration()`, `Sentry.ErrorBoundary`, web-vitals LCP/INP/CLS → `Sentry.setMeasurement`; no-op without `VITE_SENTRY_DSN` | `lib/observability.ts`, `components/AppErrorBoundary.tsx` |
 | CI | streak regression step, Vitest, Playwright + axe, Lighthouse CI (`lighthouserc.json`, accessibility ≥ 0.95 is an error), one `CI required checks` gate | `.github/workflows/ci.yml` |
 
-Local Lighthouse: `npm run lhci` (builds, serves `vite preview` on :4173, audits `/`, `/homework/1-3`, `/bonus/4` and the Pulse pages). Last local run (2026-12-24): accessibility, performance and best practices 1.00 on all ten pages.
+Local Lighthouse: `npm run lhci` (builds, serves `vite preview` on :4173, audits `/`, `/homework/1-3`, `/bonus/1`, `/bonus/4` and the Pulse pages). Last local run (2026-12-25): accessibility and best practices 1.00 on all eleven pages, performance 0.99 to 1.00.
+
+## Bonus A1 — Optimistic UI, idempotency & offline queue
+`/bonus/1` shows a post at once, keeps it on the device while there is no connection, and stores it exactly once (`git log --oneline --grep "(bonus1)"`).
+
+| Concern | How | Code |
+| --- | --- | --- |
+| One id per action | `clientRequestId` is made when you press the button and sent with every attempt; Homework 1 uses it too | `features/outbox/outboxStore.ts`, `features/feed/useOptimisticPublish.ts` |
+| Stored once | unique partial index on `clientRequestId`; the API inserts first and handles the duplicate-key error, so ten requests at once still make one post | `apps/api/src/posts/model.ts`, `repository.ts` |
+| Answers | 201 for the first request, 200 with the same post for a repeat, 409 without any data for another author; Pusher hears only the first | `apps/api/src/routes/posts.ts` |
+| Older posts and clients | posts without an id stay outside the index, and requests without one work as before | `posts/mongo.integration.test.ts` |
+| Optimistic card | `useOptimistic` in `startTransition` until the post is in IndexedDB; the upload runs outside, because a pending transition would block navigation | `features/outbox/useOutbox.ts` |
+| Offline queue | image, caption, id and owner in IndexedDB, checked with Zod on read; tokens and signed URLs are never stored | `features/outbox/outboxStore.ts` |
+| Sending | on page load, on `online` and after each post; only for the signed-in account, one at a time, with a Web Lock shared by all tabs | `features/outbox/flushOutbox.ts`, `tabLock.ts` |
+| Failures | 60 s limit per attempt; network errors and 5xx get two more attempts, 4xx none; then Retry (same id) or Discard | `flushOutbox.ts`, `FailedUploadsBanner.tsx` |
+| Realtime echo | dropped while its id is pending in this tab; the echo of a post that failed here clears the failure | `useOutbox.ts`, `feedReducer.ts` |
+| Petition | the S3T Pulse petition as it is, plus a button that sends one signature five times | `bonus/idempotency/PetitionDemo.tsx` |
+
+Limits:
+- The queue is sent only while `/bonus/1` is open. There is no service worker, so the page itself does not load offline.
+- Browsers may delete IndexedDB data when the disk is full or the person clears the site data.
+- Demo accounts are gone after a reload, and so is access to their queued posts. Firebase accounts keep them.
 
 ## Bonus A4 — Security, magic bytes & INP hardening
 `/bonus/4` streams text without blocking the page and checks an uploaded file by its content (`git log --oneline --grep "(bonus4)"`).
@@ -140,6 +162,7 @@ Real services are optional: copy `apps/web/.env.example` → `apps/web/.env.loca
 ```bash
 npm run typecheck && npm run lint && npm run audit:secrets && npm test
 npx playwright install chromium && npx playwright test   # or PW_CHANNEL=chrome npx playwright test
+# Windows: if most Vitest suites fail at once, the terminal is in c:\ and not C:\. Use cd C:\... first.
 npm run lhci                                             # Lighthouse CI, accessibility >= 0.95
 bash scripts/s3t_pulse_verify.sh                         # everything above, plus the penalty guard and CSP tests
 ```

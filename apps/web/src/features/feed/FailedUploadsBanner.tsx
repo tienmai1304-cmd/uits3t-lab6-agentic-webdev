@@ -1,13 +1,17 @@
-import type { OptimisticPost } from './feedReducer';
+export interface FailedEntry {
+  tempId: string;
+  draft: { caption: string };
+  error?: string | undefined;
+}
 
-interface FailedUploadsBannerProps {
-  failed: readonly OptimisticPost[];
-  onRetry: (entry: OptimisticPost) => void;
-  onDismiss: (entry: OptimisticPost) => void;
+interface FailedUploadsBannerProps<T extends FailedEntry> {
+  failed: readonly T[];
+  onRetry: (entry: T) => void;
+  onDismiss: (entry: T) => void;
 }
 
 /** Rollback notice for optimistic posts that the server rejected; each one can be retried. */
-export function FailedUploadsBanner({ failed, onRetry, onDismiss }: FailedUploadsBannerProps) {
+export function FailedUploadsBanner<T extends FailedEntry>({ failed, onRetry, onDismiss }: FailedUploadsBannerProps<T>) {
   if (failed.length === 0) return null;
   return (
     <div role="alert" className="card upload-banner">

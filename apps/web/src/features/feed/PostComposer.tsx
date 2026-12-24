@@ -19,9 +19,12 @@ export function PostComposer({ onSubmit }: PostComposerProps) {
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** The disabled button only takes effect after a render; this stops a second submit before that. */
+  const submitting = useRef(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting.current) return;
     setFormError(null);
     const form = e.currentTarget;
     const data = new FormData(form);
@@ -34,6 +37,7 @@ export function PostComposer({ onSubmit }: PostComposerProps) {
       return;
     }
     setErrors({});
+    submitting.current = true;
     setBusy(true);
     try {
       await onSubmit(parsed.data);
@@ -41,6 +45,7 @@ export function PostComposer({ onSubmit }: PostComposerProps) {
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Upload failed');
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }

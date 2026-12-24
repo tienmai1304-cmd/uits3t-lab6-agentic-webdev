@@ -11,6 +11,8 @@ export const PostSchema = z.object({
   /** Uids that liked / verified the post (HW1 API). Optional: Ex 0.2 seeds and older payloads omit them. */
   likedBy: z.array(z.string()).optional(),
   verifiedBy: z.array(z.string()).optional(),
+  /** Id of the user action that made the post; missing on older posts. */
+  clientRequestId: z.uuid().optional(),
 });
 export type Post = z.infer<typeof PostSchema>;
 export type Reaction = 'like' | 'verify';

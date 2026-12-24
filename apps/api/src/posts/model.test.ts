@@ -9,6 +9,14 @@ describe('PostModel', () => {
     expect(indexes).toContainEqual({ createdAt: -1, _id: -1 });
   });
 
+  it('keeps clientRequestId unique, but only for posts that have one', () => {
+    const [, options] = PostModel.schema.indexes().find(([fields]) => 'clientRequestId' in fields) ?? [];
+    expect(options).toMatchObject({ unique: true, partialFilterExpression: { clientRequestId: { $type: 'string' } } });
+    // Optional: a post from an older client is still valid.
+    const old = new PostModel({ authorUid: 'u', username: 'fan', caption: 'c', mediaUrl: 'https://cdn.example.com/a.png' });
+    expect(old.validateSync()).toBeUndefined();
+  });
+
   it('enables timestamps and requires core fields', () => {
     expect(PostModel.schema.get('timestamps')).toBe(true);
     const err = new PostModel({}).validateSync();

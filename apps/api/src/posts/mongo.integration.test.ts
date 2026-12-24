@@ -1,0 +1,63 @@
+import mongoose from 'mongoose';
+import request from 'supertest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { buildObjectKey } from '../media/policy.js';
+import { AUTH, testApp, TEST_UID } from '../test/testApp.js';
+import { PostModel, preparePostIndexes } from './model.js';
+import { createMongoRepository } from './repository.js';
+
+/** Real replica set, like pulse/mongo.integration.test.ts. Skipped without MONGODB_TEST_URI; CI starts one. */
+const uri = process.env.MONGODB_TEST_URI;
+const post = { username: 'fan', caption: 'round 12', mediaUrl: `http://127.0.0.1:4000/dev-bucket/${buildObjectKey(TEST_UID, 'image/png')}` };
+const INDEX = 'clientRequestId_1';
+
+describe.skipIf(!uri)('Posts on MongoDB', () => {
+  const repo = createMongoRepository();
+
+  beforeAll(async () => {
+    await mongoose.connect(uri!);
+    // The suite deletes data, so refuse anything that is not clearly a test database.
+    if (!mongoose.connection.name.includes('test')) throw new Error('MONGODB_TEST_URI must name a *test* database');
+    await preparePostIndexes();
+  }, 30_000);
+  beforeEach(async () => {
+    await PostModel.deleteMany({});
+  });
+  afterAll(() => mongoose.disconnect());
+
+  it('10 identical HTTP requests at once create exactly one post', async () => {
+    const app = testApp({ posts: repo });
+    const payload = { ...post, clientRequestId: crypto.randomUUID() };
+    const answers = await Promise.all(
+      Array.from({ length: 10 }, () => request(app).post('/api/v2/posts').set('Authorization', AUTH).send(payload)),
+    );
+    expect(answers.map((r) => r.status).sort()).toEqual([...Array<number>(9).fill(200), 201]);
+    expect(new Set(answers.map((r) => r.body._id)).size).toBe(1);
+    expect(await PostModel.countDocuments({})).toBe(1);
+  });
+
+  it('repeats return the first post, another author gets a conflict', async () => {
+    const id = crypto.randomUUID();
+    const first = await repo.createOnce('u1', post, id);
+    expect(first.kind).toBe('created');
+    expect(await repo.createOnce('u1', { ...post, caption: 'changed' }, id)).toEqual({ ...first, kind: 'repeated' });
+    expect(await repo.createOnce('u2', post, id)).toEqual({ kind: 'conflict' });
+  });
+
+  it('the index can be built over posts that have no id, and those stay out of it', async () => {
+    await PostModel.collection.dropIndex(INDEX);
+    const old = { authorUid: 'u1', ...post, createdAt: new Date(), updatedAt: new Date() };
+    // Missing in posts from production; null is what a careless import could leave behind.
+    await PostModel.collection.insertMany([{ ...old }, { ...old }, { ...old, clientRequestId: null }, { ...old, clientRequestId: null }] as never[]);
+    await PostModel.createIndexes();
+    expect((await PostModel.collection.indexes()).find((i) => i.name === INDEX)).toMatchObject({ unique: true });
+
+    await Promise.all([repo.create('u1', post), repo.create('u1', post)]);
+    const { items } = await repo.list({ limit: 50 });
+    expect(items).toHaveLength(6);
+    expect(items.every((p) => !('clientRequestId' in p))).toBe(true);
+    const id = crypto.randomUUID();
+    await repo.createOnce('u1', post, id);
+    expect((await repo.createOnce('u1', post, id)).kind).toBe('repeated');
+  });
+});

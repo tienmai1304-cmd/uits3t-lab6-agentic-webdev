@@ -4,7 +4,7 @@ import type { PublishHooks } from '../media/publishPost';
 import type { ComposerDraft } from './composerSchema';
 import type { FeedAction, OptimisticPost } from './feedReducer';
 
-export type Publish = (draft: ComposerDraft, hooks: PublishHooks) => Promise<Post>;
+export type Publish = (draft: ComposerDraft, hooks: PublishHooks, clientRequestId: string | undefined) => Promise<Post>;
 
 interface Author {
   uid: string;
@@ -35,15 +35,19 @@ export function useOptimisticPublish(dispatch: Dispatch<FeedAction>, publish: Pu
   }, []);
 
   const run = useCallback(
-    async (tempId: string, draft: ComposerDraft, preview: string) => {
+    async (tempId: string, draft: ComposerDraft, preview: string, clientRequestId: string | undefined) => {
       const ctrl = new AbortController();
       inFlight.current.add(ctrl);
       try {
-        const post = await publishRef.current(draft, {
-          signal: ctrl.signal,
-          onSigned: (signed) => dispatch({ type: 'optimisticSigned', tempId, mediaUrl: signed.publicUrl }),
-          onProgress: (progress) => dispatch({ type: 'optimisticProgress', tempId, progress }),
-        });
+        const post = await publishRef.current(
+          draft,
+          {
+            signal: ctrl.signal,
+            onSigned: (signed) => dispatch({ type: 'optimisticSigned', tempId, mediaUrl: signed.publicUrl }),
+            onProgress: (progress) => dispatch({ type: 'optimisticProgress', tempId, progress }),
+          },
+          clientRequestId,
+        );
         dispatch({ type: 'optimisticConfirmed', tempId, post });
         URL.revokeObjectURL(preview);
       } catch (err) {
@@ -58,12 +62,13 @@ export function useOptimisticPublish(dispatch: Dispatch<FeedAction>, publish: Pu
 
   const submit = useCallback(
     (draft: ComposerDraft) => {
-      const tempId = `temp-${crypto.randomUUID()}`;
+      const clientRequestId = crypto.randomUUID();
+      const tempId = `temp-${clientRequestId}`;
       const preview = URL.createObjectURL(draft.file);
       const { uid, username } = authorRef.current;
       const post: Post = { _id: tempId, authorUid: uid, username, caption: draft.caption, mediaUrl: preview, createdAt: new Date().toISOString() };
-      dispatch({ type: 'optimisticAdded', tempId, post, draft });
-      void run(tempId, draft, preview);
+      dispatch({ type: 'optimisticAdded', tempId, post, draft, clientRequestId });
+      void run(tempId, draft, preview, clientRequestId);
     },
     [dispatch, run],
   );
@@ -71,7 +76,7 @@ export function useOptimisticPublish(dispatch: Dispatch<FeedAction>, publish: Pu
   const retry = useCallback(
     (entry: OptimisticPost) => {
       dispatch({ type: 'optimisticRetried', tempId: entry.tempId });
-      void run(entry.tempId, entry.draft, entry.post.mediaUrl);
+      void run(entry.tempId, entry.draft, entry.post.mediaUrl, entry.clientRequestId);
     },
     [dispatch, run],
   );

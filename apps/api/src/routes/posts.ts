@@ -36,12 +36,22 @@ export function postsRouter(verify: TokenVerifier, storage: Pick<StorageDriver, 
 
   // Only JSON metadata arrives here: the binary already lives in object storage.
   router.post('/', requireAuth(verify), async (req, res) => {
-    const input = CreatePostSchema.parse(req.body);
+    const { clientRequestId, ...input } = CreatePostSchema.parse(req.body);
     // Checked for new posts only: older ones may hold addresses of a previous storage setup.
     if (!isOwnEvidenceUrl(input.mediaUrl, req.user!.uid, storage.publicUrl)) {
       throw new HttpError(400, 'mediaUrl must be the address of an image you uploaded here');
     }
-    const post = await repo.create(req.user!.uid, input);
+    const uid = req.user!.uid;
+    const outcome = clientRequestId
+      ? await repo.createOnce(uid, input, clientRequestId)
+      : { kind: 'created' as const, post: await repo.create(uid, input) };
+    if (outcome.kind === 'conflict') throw new HttpError(409, 'This clientRequestId was already used');
+    if (outcome.kind === 'repeated') {
+      // Subscribers heard about this post when it was stored.
+      res.status(200).json(outcome.post);
+      return;
+    }
+    const { post } = outcome;
     // Delta sync: subscribers prepend this one document instead of refetching /posts.
     await publishSafely(realtime, POSTS_CHANNEL, POST_CREATED, post);
     res.status(201).json(post);

@@ -1,3 +1,5 @@
+import { ApiError } from '../../lib/http';
+
 /**
  * Sends a binary straight to object storage with progress events: a raw PUT
  * (R2/S3/dev bucket), or a multipart POST when storage signed form fields (Cloudinary). fetch() has no upload progress, so XMLHttpRequest is used here.
@@ -22,10 +24,14 @@ export function uploadWithProgress(
       if (xhr.status >= 200 && xhr.status < 300) {
         onProgress(100);
         resolve();
-      } else reject(new Error(`Storage rejected upload (HTTP ${xhr.status})`));
+      } else reject(new ApiError(xhr.status, `Storage rejected upload (HTTP ${xhr.status})`));
     };
-    xhr.onerror = () => reject(new Error('Network error during upload'));
+    xhr.onerror = () => reject(new ApiError(0, 'Network error during upload'));
     xhr.onabort = () => reject(new DOMException('Upload aborted', 'AbortError'));
+    if (signal?.aborted) {
+      reject(new DOMException('Upload aborted', 'AbortError'));
+      return;
+    }
     signal?.addEventListener('abort', () => xhr.abort(), { once: true });
     if (!fields) {
       xhr.send(file);

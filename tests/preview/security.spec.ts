@@ -14,7 +14,7 @@ async function recordViolations(page: Page) {
   return seen;
 }
 
-const PATHS = ['/', '/exercises/0-2', '/homework/1', '/homework/2', '/homework/3', '/bonus/4', '/pulse', '/pulse/dossiers', `/pulse/dossier/${SEED_ID}`, '/pulse/reels', '/pulse/tracker'];
+const PATHS = ['/', '/exercises/0-2', '/homework/1', '/homework/2', '/homework/3', '/bonus/1', '/bonus/4', '/pulse', '/pulse/dossiers', `/pulse/dossier/${SEED_ID}`, '/pulse/reels', '/pulse/tracker'];
 
 test('every page renders under the production CSP without a single violation', async ({ page }) => {
   test.slow();
@@ -39,6 +39,35 @@ test('the policy is enforced: injected code does not run', async ({ page }) => {
   });
   expect(ran).toBe(false);
   await expect.poll(() => violations.join()).toContain('script-src');
+});
+
+test('an offline post is stored, previewed and sent under the CSP', async ({ page, context }) => {
+  const violations = await recordViolations(page);
+  await page.goto('/bonus/1');
+  await page.getByRole('button', { name: 'Create account' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Create account' });
+  await dialog.getByLabel('Username').fill('csp_offline');
+  await dialog.getByLabel('Email').fill('csp_offline@uit.edu.vn');
+  await dialog.getByLabel('Password', { exact: true }).fill('supersecret');
+  await dialog.getByLabel('Confirm password').fill('supersecret');
+  await dialog.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('button', { name: 'Post evidence' })).toBeVisible();
+
+  const caption = `CSP offline ${Date.now()}`;
+  await context.setOffline(true);
+  await page.getByLabel('Caption').fill(caption);
+  await page.getByLabel(/^Image/).setInputFiles('apps/api/src/test/fixtures/plain.jpg');
+  await page.getByRole('button', { name: 'Post evidence' }).click();
+  const card = page.getByRole('list', { name: 'Evidence feed' }).getByRole('article').filter({ hasText: caption });
+  await expect(card).toContainText('Pending sync');
+  const width = () => card.getByRole('img').evaluate((img: HTMLImageElement) => img.naturalWidth);
+  await expect.poll(width).toBeGreaterThan(0);
+
+  await context.setOffline(false);
+  await expect(card.getByRole('img')).toHaveAttribute('src', /dev-bucket\/evidence\//);
+  await expect.poll(width).toBeGreaterThan(0);
+  await expect(card).toHaveCount(1);
+  expect(violations).toEqual([]);
 });
 
 test('signing in, captions, HUD and a direct upload all work under the CSP', async ({ page }) => {

@@ -14,6 +14,7 @@ export const LAB_PAGES = [
   '/homework/1',
   '/homework/2',
   '/homework/3',
+  '/bonus/1',
   '/bonus/4',
 ];
 

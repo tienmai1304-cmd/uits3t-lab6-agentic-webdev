@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { z } from 'zod';
+import { isDuplicateKey } from '../db/duplicateKey.js';
 import { HttpError } from '../http/errors.js';
 import { compareFeedOrder, encodeCursor, isAfterCursor, type FeedCursor } from './cursor.js';
 import { PostModel } from './model.js';
@@ -13,6 +14,8 @@ export interface PostDTO {
   createdAt: string;
   likedBy: string[];
   verifiedBy: string[];
+  /** Lets the author's own tab recognise its post. Missing on posts from older clients. */
+  clientRequestId?: string;
 }
 
 export type Reaction = 'like' | 'verify';
@@ -28,8 +31,18 @@ export const CreatePostSchema = z.object({
   username: z.string().trim().min(1).max(40),
   caption: z.string().trim().min(1).max(280),
   mediaUrl: z.url(),
+  /** Optional: clients from before Bonus A1 do not send it. */
+  clientRequestId: z.uuid().optional(),
 });
 export type CreatePostInput = z.infer<typeof CreatePostSchema>;
+export type NewPost = Omit<CreatePostInput, 'clientRequestId'>;
+
+export type CreateOutcome =
+  | { kind: 'created'; post: PostDTO }
+  /** The same author repeated the request: the first post, whatever the repeat contained. */
+  | { kind: 'repeated'; post: PostDTO }
+  /** Another author used this id. Carries no post, so nobody else's data can leak. */
+  | { kind: 'conflict' };
 
 export interface ListOptions {
   limit: number;
@@ -41,7 +54,9 @@ export interface PostRepository {
   list(options: ListOptions): Promise<PostPage>;
   /** null when no post has this id (including ids that are not valid ObjectIds). */
   get(id: string): Promise<PostDTO | null>;
-  create(authorUid: string, input: CreatePostInput): Promise<PostDTO>;
+  create(authorUid: string, input: NewPost): Promise<PostDTO>;
+  /** Stores at most one post per clientRequestId, also when the same request arrives several times at once. */
+  createOnce(authorUid: string, input: NewPost, clientRequestId: string): Promise<CreateOutcome>;
   /** Idempotent set (not toggle): adds or removes `uid` for the reaction. null when the post does not exist. */
   setReaction(id: string, reaction: Reaction, uid: string, on: boolean): Promise<PostDTO | null>;
 }
@@ -62,6 +77,7 @@ interface LeanPost {
   createdAt: Date | string;
   likedBy?: string[] | null | undefined;
   verifiedBy?: string[] | null | undefined;
+  clientRequestId?: string | null | undefined;
 }
 
 function toDTO(d: LeanPost): PostDTO {
@@ -74,6 +90,7 @@ function toDTO(d: LeanPost): PostDTO {
     createdAt: new Date(d.createdAt).toISOString(),
     likedBy: [...(d.likedBy ?? [])],
     verifiedBy: [...(d.verifiedBy ?? [])],
+    ...(d.clientRequestId ? { clientRequestId: d.clientRequestId } : {}),
   };
 }
 
@@ -100,6 +117,18 @@ export function createMongoRepository(): PostRepository {
       const doc = await PostModel.create({ ...input, authorUid });
       return toDTO(doc.toObject());
     },
+    // Insert first and let the unique index decide. "Find, then insert" lets two requests both find nothing.
+    async createOnce(authorUid, input, clientRequestId) {
+      try {
+        const doc = await PostModel.create({ ...input, authorUid, clientRequestId });
+        return { kind: 'created', post: toDTO(doc.toObject()) };
+      } catch (err) {
+        if (!isDuplicateKey(err)) throw err;
+        const existing = await PostModel.findOne({ clientRequestId }).lean();
+        if (!existing) throw err;
+        return existing.authorUid === authorUid ? { kind: 'repeated', post: toDTO(existing) } : { kind: 'conflict' };
+      }
+    },
     async setReaction(id, reaction, uid, on) {
       if (!mongoose.isValidObjectId(id)) return null;
       const field = REACTION_FIELD[reaction];
@@ -114,6 +143,19 @@ export function createMongoRepository(): PostRepository {
 export function createMemoryRepository(options: { now?: () => Date } = {}): PostRepository {
   const now = options.now ?? (() => new Date());
   const items: PostDTO[] = [];
+  const insert = (authorUid: string, input: NewPost, clientRequestId?: string): PostDTO => {
+    const post: PostDTO = {
+      _id: crypto.randomUUID(),
+      authorUid,
+      ...input,
+      createdAt: now().toISOString(),
+      likedBy: [],
+      verifiedBy: [],
+      ...(clientRequestId ? { clientRequestId } : {}),
+    };
+    items.push(post);
+    return post;
+  };
   return {
     kind: 'memory',
     async list({ limit, cursor }) {
@@ -125,16 +167,13 @@ export function createMemoryRepository(options: { now?: () => Date } = {}): Post
       return items.find((p) => p._id === id) ?? null;
     },
     async create(authorUid, input) {
-      const post: PostDTO = {
-        _id: crypto.randomUUID(),
-        authorUid,
-        ...input,
-        createdAt: now().toISOString(),
-        likedBy: [],
-        verifiedBy: [],
-      };
-      items.push(post);
-      return post;
+      return insert(authorUid, input);
+    },
+    // No await between the check and the insert, so concurrent calls cannot interleave here.
+    async createOnce(authorUid, input, clientRequestId) {
+      const existing = items.find((p) => p.clientRequestId === clientRequestId);
+      if (!existing) return { kind: 'created', post: insert(authorUid, input, clientRequestId) };
+      return existing.authorUid === authorUid ? { kind: 'repeated', post: toDTO(existing) } : { kind: 'conflict' };
     },
     async setReaction(id, reaction, uid, on) {
       const post = items.find((p) => p._id === id);

@@ -32,6 +32,14 @@ describe('EvidencePostCard', () => {
     expect(screen.getByRole('button', { name: 'Verify evidence' })).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('a queued post says "Pending sync" and shows no spinner or progress', () => {
+    render(<PostStream posts={[SEED_POSTS[0]!]} pending={new Map([[SEED_POSTS[0]!._id, 'queued']])} />);
+    expect(screen.getByText('Pending sync')).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.getByRole('article')).not.toHaveAttribute('aria-busy');
+    expect(screen.getByRole('button', { name: 'Like post' })).toBeDisabled();
+  });
+
   it('renders the stream without React key warnings', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     render(<PostStream posts={SEED_POSTS} />);
