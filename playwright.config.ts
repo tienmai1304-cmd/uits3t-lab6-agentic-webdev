@@ -5,6 +5,9 @@ const channel = process.env.PW_CHANNEL; // e.g. "chrome" to reuse a local Chrome
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
+  // All pages come unbundled from one dev server. With a worker per two threads (the default) the
+  // first pages of a run took over 15 s on a 16-thread machine and ran into the 5 s limits.
+  ...(process.env.CI ? {} : { workers: 4 }),
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
