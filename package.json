@@ -10,6 +10,7 @@
     "dev": "npm run dev -w @lab6/web",
     "dev:api": "npm run dev -w @lab6/api",
     "build": "npm run build -w @lab6/web",
+    "build:demo": "npm run build -w @lab6/web -- --mode demo",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "test": "vitest run",
@@ -19,8 +20,8 @@
     "qa:agent": "tsx packages/qa-agent/src/healCli.ts",
     "qa:pulse": "tsx packages/qa-agent/src/healCli.ts --suite pulse",
     "preview:stack": "tsx scripts/preview-stack.ts",
-    "test:preview": "npm run build && playwright test -c playwright.preview.config.ts",
-    "lhci": "npm run build && lhci autorun"
+    "test:preview": "npm run build:demo && playwright test -c playwright.preview.config.ts",
+    "lhci": "npm run build:demo && lhci autorun"
   },
   "engines": {
     "node": ">=20"

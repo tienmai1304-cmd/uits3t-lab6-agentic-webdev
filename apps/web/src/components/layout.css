@@ -11,7 +11,7 @@
   left: -999px;
   top: var(--space-2);
   background: var(--c-ink);
-  color: #fff;
+  color: var(--c-on-ink);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-s);
   z-index: 10;
@@ -25,7 +25,8 @@
   gap: var(--space-5);
   flex-wrap: wrap;
 }
-.site-header > a:first-child { text-decoration: none; }
+.site-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.site-header > a:first-child { display: inline-flex; align-items: center; min-height: var(--tap-min); text-decoration: none; }
 .logo { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 500; font-size: 1.15rem; }
 
 .nav-list { display: flex; gap: var(--space-2); list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
@@ -40,14 +41,14 @@
   border-radius: var(--radius-s);
 }
 .nav-link:hover { background: var(--c-muted); }
-.nav-link.active { background: var(--c-accent); }
+.nav-link.active { background: var(--c-accent); color: var(--c-accent-ink); }
 
 /* Keeps the footer below the fold while a lazy route loads, so it is not pushed out of view (CLS). */
 main { padding: var(--space-7) 0; outline: none; min-height: calc(100vh - 100px); }
 
 .site-footer {
-  background: var(--c-ink);
-  color: #fff;
+  background: var(--c-invert);
+  color: var(--c-on-invert);
   border-radius: var(--radius-l) var(--radius-l) 0 0;
   padding: var(--space-6);
   display: flex;
@@ -56,7 +57,7 @@ main { padding: var(--space-7) 0; outline: none; min-height: calc(100vh - 100px)
   gap: var(--space-4);
   flex-wrap: wrap;
 }
-.site-footer p { margin: 0; font-size: 0.8rem; color: #cfcfcf; }
+.site-footer p { margin: 0; font-size: 0.8rem; color: var(--c-on-invert-soft); }
 
 .exercise-head { margin-bottom: var(--space-7); max-width: 760px; }
 .exercise-head h1 { line-height: 1.35; }

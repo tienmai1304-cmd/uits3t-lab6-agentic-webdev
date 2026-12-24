@@ -3,54 +3,53 @@ import userEvent from '@testing-library/user-event';
 import { Profiler } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePulseDispatch, usePulseState } from './contexts';
-import { PulseProvider, THEME_KEY } from './PulseProvider';
+import { PulseProvider } from './PulseProvider';
 
 beforeEach(() => localStorage.clear());
 
-function ThemeButton() {
+function DrawerButton() {
   const dispatch = usePulseDispatch();
   return (
-    <button type="button" onClick={() => dispatch({ type: 'theme/toggled' })}>
-      toggle
+    <button type="button" onClick={() => dispatch({ type: 'drawer/set', open: true })}>
+      open
     </button>
   );
 }
-function ThemeReadout() {
-  return <output>{usePulseState().theme}</output>;
+function DrawerReadout() {
+  return <output>{usePulseState().drawerOpen ? 'open' : 'closed'}</output>;
 }
 
 describe('PulseProvider', () => {
-  it('does not re-render dispatch-only consumers when state changes, and persists the theme', async () => {
+  it('does not re-render dispatch-only consumers when state changes', async () => {
     const onRender = vi.fn();
     render(
       <PulseProvider>
         <Profiler id="dispatch-only" onRender={onRender}>
-          <ThemeButton />
+          <DrawerButton />
         </Profiler>
-        <ThemeReadout />
+        <DrawerReadout />
       </PulseProvider>,
     );
     await act(async () => {}); // let the auth client resolve
     onRender.mockClear();
-    await userEvent.click(screen.getByRole('button', { name: 'toggle' }));
-    expect(screen.getByRole('status')).toHaveTextContent('dark');
+    await userEvent.click(screen.getByRole('button', { name: 'open' }));
+    expect(screen.getByRole('status')).toHaveTextContent('open');
     expect(onRender).not.toHaveBeenCalled();
-    expect(localStorage.getItem(THEME_KEY)).toBe('"dark"');
   });
 
-  it('ignores a corrupted stored theme', () => {
-    localStorage.setItem(THEME_KEY, '"<script>"');
+  it('leaves the theme alone: opening Pulse saves no choice', async () => {
     render(
       <PulseProvider>
-        <ThemeReadout />
+        <DrawerReadout />
       </PulseProvider>,
     );
-    expect(screen.getByRole('status')).toHaveTextContent('light');
+    await act(async () => {});
+    expect(localStorage).toHaveLength(0);
   });
 
   it('throws a helpful error outside the provider', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(() => render(<ThemeReadout />)).toThrow('usePulseState must be used inside <PulseProvider>');
+    expect(() => render(<DrawerReadout />)).toThrow('usePulseState must be used inside <PulseProvider>');
     vi.restoreAllMocks();
   });
 });

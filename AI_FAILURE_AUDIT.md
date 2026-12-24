@@ -180,6 +180,48 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **(3) Architectural root cause:** people who control the browser by voice say what they see (WCAG 2.5.3, Label in Name). The model adds `aria-label` by reflex, even where the visible text is already a good name. Lighthouse gives this audit no weight, so the score stayed at 1.00.
 - **(4) Verified manual fix:** no `aria-label`, and a real space between the parts — `7321926`, `7d865b3`; `lighthouserc.json` treats `label-content-name-mismatch` as an error on all nine pages.
 
+## 26. A post could point at any address on the internet
+- **Date:** 2026-12-24 · **Area:** Bonus A4 (code from Ex 1.1 and 1.2)
+- **(1) Prompt issued:** "after upload, `POST /api/v2/posts` with `{ mediaUrl, caption }` only".
+- **(2) Faulty AI output:** `mediaUrl` was checked to be a URL and then stored. The refusal tests, written first, all got 201: other hosts, another user's folder, `..`, query strings.
+- **(3) Architectural root cause:** a valid format was taken for a trusted value. The server hands out the address itself, but nothing compared the two when it came back from the browser.
+- **(4) Verified manual fix:** the address is rebuilt from the file name and the signed-in user and compared as a whole, for R2, Cloudinary and the dev bucket — `7fd1e64`; `postsMediaUrl.test.ts`.
+
+## 27. An empty line in `.env` crashed the API and blanked the web app
+- **Date:** 2026-12-24 · **Area:** Bonus A4 (config code from earlier exercises)
+- **(1) Prompt issued:** "Every new service must be optional. If its variables are missing, the API must still start".
+- **(2) Faulty AI output:** optional variables written as `z.url().optional()`. `R2_ENDPOINT=` fails that check, so the API stopped at start. `VITE_FIREBASE_API_KEY=` made `env.ts` throw while loading, and the page stayed blank.
+- **(3) Architectural root cause:** in Zod "optional" means `undefined`, but a copied `.env.example` gives an empty string. The tests only covered variables that were absent.
+- **(4) Verified manual fix:** blank values are dropped before validation — `b70b19f`; the tests set every key of both templates to an empty and to a blank value, and failed with a `ZodError` before.
+
+## 28. Tests could pick up the real keys from `.env.local`
+- **Date:** 2026-12-24 · **Area:** Bonus A4 (test setup from earlier exercises)
+- **(1) Prompt issued:** "Tests must never write to my real MongoDB, Cloudinary, Pusher or Firebase."
+- **(2) Faulty AI output:** Vitest, the Playwright dev server and the preview build used the default Vite settings, which read `.env.local` in every mode. With real keys in it, the "demo" tests would have used Firebase and Pusher.
+- **(3) Architectural root cause:** the setup was written while no `.env.local` existed, so demo mode was an accident of the machine and not a rule. CI has no such file and could not show it.
+- **(4) Verified manual fix:** the modes `test` and `demo` set `envDir: false` — `3a5c802`; `demoEnv.test.ts` builds the config against a folder with fake keys.
+
+## 29. `Vary: Origin` was sent only to allowed origins
+- **Date:** 2026-12-24 · **Area:** Bonus A4 (code from Ex 1.2)
+- **(1) Prompt issued:** "CORS allowlist + security headers middleware".
+- **(2) Faulty AI output:** `res.setHeader('Vary', 'Origin')` inside `if (origins.includes(origin))`.
+- **(3) Architectural root cause:** the header was treated as part of the permission. It is an instruction to caches, and matters most for the answer *without* CORS headers: a cache could store that one and give it to the web app.
+- **(4) Verified manual fix:** the header is on every response — `92c3d48`; that case in `cors.test.ts` failed first.
+
+## 30. The plan credited `nosniff` with protecting files on other servers
+- **Date:** 2026-12-24 · **Area:** Bonus A4
+- **(1) Prompt issued:** "magic-byte sniffing on every buffer upload", with a plan before the code.
+- **(2) Faulty AI output:** the plan said a mislabelled file on R2 or Cloudinary is harmless because of `X-Content-Type-Options: nosniff`.
+- **(3) Architectural root cause:** a header protects only the responses that carry it. This repo sends it from the API and the web app, and those files come from neither.
+- **(4) Verified manual fix:** corrected before any code relied on it; `docs/ARCHITECTURE.md` lists what each storage driver really enforces, and the gaps — `8bc6143`. Documentation only, so no test.
+
+## 31. A commit was made although its test run had failed
+- **Date:** 2026-12-24 · **Area:** Bonus A4 (the agent's own way of working)
+- **(1) Prompt issued:** "typecheck, lint and the affected tests passing before each commit".
+- **(2) Faulty AI output:** a command of the form `vitest run | grep … && git commit`. 65 web tests failed and `4705b24` was committed anyway.
+- **(3) Architectural root cause:** a pipe returns the exit code of its last command, so `grep` reported success. The failures themselves did not come back: the same commit passed all 366 web tests when run from the full project path. The likely cause is the working directory of that shell, but this was not proven.
+- **(4) Verified manual fix:** no code change was needed. Checks now write to a log file, and only their own exit code allows a commit. The complete suite was run again on later commits of the branch and passed.
+
 ---
 
 ## Template (copy for new entries)

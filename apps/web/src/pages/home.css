@@ -20,7 +20,7 @@
   gap: var(--space-4);
   font-weight: 500;
   font-size: 1.15rem;
-  color: #6b6b6b;
+  color: var(--c-ink-soft);
   filter: grayscale(1);
 }
 
@@ -47,7 +47,7 @@
 }
 .ex-card h3 { font-size: 1.15rem; line-height: 1.5; margin: 0; }
 .ex-card p { margin: 0; font-size: 0.95rem; flex: 1; }
-.ex-card--dark { background: var(--c-ink); color: #fff; }
+.ex-card--dark { background: var(--c-invert); color: var(--c-on-invert); }
 .cta {
   margin-top: var(--space-8);
   background: var(--c-muted);
@@ -61,3 +61,13 @@
 .cta h2 { font-size: 1.6rem; }
 .cta p { max-width: 420px; }
 
+/* Line art. Classes and not attributes, so that it follows the theme. */
+.art-ink { fill: var(--c-ink); }
+.art-surface { fill: var(--c-surface); }
+.art-invert { fill: var(--c-invert); }
+.art-on-invert { fill: var(--c-on-invert); }
+.art-accent { fill: var(--c-accent); }
+.art-accent-ink { fill: var(--c-accent-ink); }
+.art-line { stroke: var(--c-ink); }
+.art-outline { fill: none; stroke: var(--c-ink); }
+.art-check { fill: none; stroke: var(--c-accent); }

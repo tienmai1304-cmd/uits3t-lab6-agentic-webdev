@@ -10,6 +10,7 @@ import './components/layout.css';
 
 const ExerciseRouter = lazy(() => import('./pages/ExerciseRouter'));
 const HomeworkRouter = lazy(() => import('./pages/HomeworkRouter'));
+const BonusRouter = lazy(() => import('./pages/BonusRouter'));
 const PulseRouter = lazy(() => import('./pulse/PulseRouter'));
 
 export function App() {
@@ -40,6 +41,14 @@ export function App() {
             element={
               <Suspense fallback={<p className="mono">Loading homework…</p>}>
                 <HomeworkRouter />
+              </Suspense>
+            }
+          />
+          <Route
+            path="bonus/:slug"
+            element={
+              <Suspense fallback={<p className="mono">Loading bonus…</p>}>
+                <BonusRouter />
               </Suspense>
             }
           />

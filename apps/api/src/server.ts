@@ -52,7 +52,7 @@ const app = createApp({
 });
 
 // Bind to loopback in development; a reverse proxy fronts it in production.
-const host = process.env.HOST ?? '127.0.0.1';
+const host = env.HOST;
 app.listen(env.PORT, host, () => {
   console.log(`[api] http://${host}:${env.PORT} storage=${driver.name} db=${posts.kind} realtime=${realtime.name}`);
 });

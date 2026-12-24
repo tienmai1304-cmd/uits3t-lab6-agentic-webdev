@@ -45,8 +45,8 @@ kbd {
 }
 
 pre {
-  background: var(--c-ink);
-  color: #f5f5f5;
+  background: var(--c-invert);
+  color: var(--c-on-invert);
   padding: var(--space-4);
   border-radius: var(--radius-m);
   overflow-x: auto;
@@ -57,6 +57,10 @@ pre {
   outline: none;
   box-shadow: var(--focus-ring);
   border-radius: 6px;
+}
+/* High-contrast mode removes shadows, so the ring has to be an outline there. */
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid; outline-offset: 2px; }
 }
 
 button,

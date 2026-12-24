@@ -1,5 +1,6 @@
-import express, { type Express, type RequestHandler, type Router } from 'express';
+import express, { type Express, type Router } from 'express';
 import type { TokenVerifier } from './auth/verifier.js';
+import { cors } from './http/cors.js';
 import { errorHandler } from './http/errors.js';
 import { securityHeaders } from './http/securityHeaders.js';
 import type { CloudinaryConfig } from './media/cloudinaryDriver.js';
@@ -34,24 +35,6 @@ export interface AppDeps {
   devRouter?: Router | undefined;
 }
 
-/** Strict CORS allowlist: unknown origins get no CORS headers at all. */
-function cors(origins: readonly string[]): RequestHandler {
-  return (req, res, next) => {
-    const origin = req.headers.origin;
-    if (origin && origins.includes(origin)) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
-      res.setHeader('Vary', 'Origin');
-      res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-    }
-    if (req.method === 'OPTIONS') {
-      res.status(204).end();
-      return;
-    }
-    next();
-  };
-}
-
 /** Builds the Express 5 app without listening, so tests can mount it with supertest. */
 export function createApp(deps: AppDeps): Express {
   const realtime = deps.realtime ?? noopPublisher;
@@ -65,7 +48,7 @@ export function createApp(deps: AppDeps): Express {
     res.json({ ok: true, storage: deps.storage.name, db: deps.posts.kind, realtime: realtime.name });
   });
   app.use('/api/v2/media', mediaRouter(deps.verify, deps.storage, deps.cloudinary));
-  app.use('/api/v2/posts', postsRouter(deps.verify, deps.posts, realtime));
+  app.use('/api/v2/posts', postsRouter(deps.verify, deps.storage, deps.posts, realtime));
   app.use('/api/v2/avatar', avatarRouter(deps.verify));
   app.use(
     '/api/v2/pulse/dossiers',

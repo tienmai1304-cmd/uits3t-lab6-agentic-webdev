@@ -2,24 +2,24 @@
 .hw2-tool h3 { margin: 0 0 var(--space-2); font-size: 1rem; overflow-wrap: anywhere; }
 .hw2-tool p { margin: 0 0 var(--space-3); }
 
-.perm { display: inline-block; font-family: var(--font-mono); font-size: 0.75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--c-ink); }
+.perm { display: inline-block; font-family: var(--font-mono); font-size: 0.75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--c-line); }
 .perm--read-only { background: var(--c-muted); color: var(--c-ink); }
-.perm--mutating { background: var(--c-danger); border-color: var(--c-danger); color: #fff; }
+.perm--mutating { background: var(--c-danger); border-color: var(--c-danger); color: var(--c-on-ink); }
 
 .hw2-facts { display: grid; gap: var(--space-1); margin: 0 0 var(--space-4); font-size: 0.85rem; }
 .hw2-facts dt { font-weight: 600; }
 .hw2-facts dd { margin: 0 0 var(--space-2); overflow-wrap: anywhere; }
 
 .hw2-trace details { margin-top: var(--space-2); }
-.hw2-trace summary { cursor: pointer; font-size: 0.8rem; min-height: 24px; }
+.hw2-trace summary { cursor: pointer; font-size: 0.8rem; min-height: var(--tap-min); }
 .hw2-approval-response p, .hw2-user p { font-size: 0.85rem; }
 
 .diff { font-size: 0.75rem; line-height: 1.5; max-height: 360px; overflow: auto; }
 .diff span { display: block; }
-.diff-meta { color: #d6d6dc; }
-.diff-hunk { color: #9cc4ff; }
+.diff-meta { color: var(--c-on-invert-soft); }
+.diff-hunk { color: var(--c-diff-hunk); }
 .diff-add { color: var(--c-accent); }
-.diff-del { color: #ffb4b4; }
+.diff-del { color: var(--c-diff-del); }
 
 .hw2-decisions { display: grid; gap: var(--space-2); margin: var(--space-4) 0; }
 .hw2-approval .approval { margin-top: var(--space-4); }

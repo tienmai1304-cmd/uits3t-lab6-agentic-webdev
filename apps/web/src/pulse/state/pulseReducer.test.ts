@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { initPulse, pulseReducer, selectPetition, visibleCount, type PulseAction } from './pulseReducer';
+import { INITIAL_PULSE, pulseReducer, selectPetition, visibleCount, type PulseAction } from './pulseReducer';
 
 describe('pulseReducer', () => {
-  const initial = Object.freeze(initPulse('light'));
+  const initial = Object.freeze(INITIAL_PULSE);
 
-  it('toggles the theme without mutating the input', () => {
-    const dark = pulseReducer(initial, { type: 'theme/toggled' });
-    expect(dark.theme).toBe('dark');
-    expect(initial.theme).toBe('light');
-    expect(pulseReducer(dark, { type: 'theme/toggled' })).toEqual(initial);
+  it('changes state without mutating the input', () => {
+    const open = pulseReducer(initial, { type: 'drawer/set', open: true });
+    expect(open.drawerOpen).toBe(true);
+    expect(initial.drawerOpen).toBe(false);
+    expect(pulseReducer(open, { type: 'drawer/set', open: false })).toEqual(initial);
   });
 
   it('opens and closes the drawer and the sign-in dialog independently', () => {
@@ -27,7 +27,7 @@ describe('pulseReducer', () => {
 
 describe('petition counter', () => {
   const run = (...actions: PulseAction[]) => {
-    const state = actions.reduce(pulseReducer, initPulse('light'));
+    const state = actions.reduce(pulseReducer, INITIAL_PULSE);
     return { ...selectPetition(state, 'd'), shown: visibleCount(selectPetition(state, 'd')) };
   };
   const loaded = { type: 'petition/synced', id: 'd', count: 742 } as const;

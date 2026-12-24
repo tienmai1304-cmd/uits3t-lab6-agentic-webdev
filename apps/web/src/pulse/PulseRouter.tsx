@@ -6,7 +6,6 @@ import { DossierPage } from './pages/DossierPage';
 import { PulseHome } from './pages/PulseHome';
 import { PulseNotFound } from './pages/PulseNotFound';
 import { PulseProvider } from './state/PulseProvider';
-import './styles/theme.css';
 import './styles/pulse.css';
 
 const ReelsPage = lazy(() => import('./pages/ReelsPage'));

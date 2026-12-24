@@ -109,7 +109,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Builds apps/web, serves it together with the API and audits /, /homework/1-3 and every /pulse page.
+      # Builds apps/web, serves it together with the API and audits /, /homework/1-3, /bonus/4 and every /pulse page.
       # lighthouserc.json: categories:accessibility minScore 0.95 is an error; perf/best-practices warn.
       - run: npm run lhci
       - uses: actions/upload-artifact@v4

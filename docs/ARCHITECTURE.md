@@ -77,6 +77,34 @@ flowchart LR
 - **Agents have no rights of their own.** A page tool uses the session of the signed-in person, and only the answer "approved" leads to a write.
 - **No media bytes in the API.** The browser sends the file to the bucket; the API only signs and stores metadata.
 
+## Uploads: who checks the bytes
+
+Only `POST /api/v2/avatar` receives a file in the API. There, `magicBytes.ts` detects the real type and `hiddenContent.ts` looks for HTML, scripts, programs and archives inside a valid image.
+
+**Direct uploads never pass through the API.** Evidence images and reels go from the browser straight to R2 or Cloudinary, so neither check runs on them. The API sees only the type and size the client *claims*. This protects them instead:
+
+| Layer | R2 / S3 (`s3Driver.ts`) | Cloudinary (`cloudinaryDriver.ts`) |
+| --- | --- | --- |
+| Before signing | Sign-in; Zod allows JPEG, PNG, WebP up to 5 MB (reels: MP4 up to 50 MB) | The same |
+| Type | `Content-Type` is signed; another type gets 403. The content itself is not checked. | `allowed_formats` is signed; other formats are rejected |
+| Size | `Content-Length` is signed | Cannot be signed; only the limits of the Cloudinary plan apply |
+| Name | Key built by the server from the verified uid and a random id | The same, signed as `public_id`, with `overwrite=false` |
+| Lifetime | 120 s. The URL works more than once in that time, but only for its own key. | 3600 s; a replay cannot replace the file |
+
+What remains possible on R2 is an object named `.jpg` whose bytes are something else. It does little harm:
+
+- It is served as `image/jpeg`, and browsers never turn a declared image type into HTML ([MIME Sniffing, section 7](https://mimesniff.spec.whatwg.org/#determining-the-computed-mime-type-of-a-resource)).
+- It is served from another origin, so it cannot reach the session of the web app.
+- The CSP allows that origin in `img-src` and `media-src` only, never in `script-src`.
+
+Known limits:
+
+- This repo cannot add `X-Content-Type-Options: nosniff` to files served by R2 or Cloudinary. The header it sends covers the API and the web app.
+- `POST /api/v2/media/sign-cloudinary` (Homework 4 contract, not used by the web app) signs only `folder` and `timestamp`, so it does not restrict the format.
+- `POST /api/v2/posts` accepts only an address this server hands out for the signed-in user (`isOwnEvidenceUrl`), but it does not check that the upload happened. Posts saved before this rule keep whatever address they have; the CSP stops the web app from loading images from other hosts.
+
+Checking the bytes of direct uploads would need a step after the upload, for example a worker that reads each new object and deletes the bad ones.
+
 ## Quality gates
 
 ```mermaid

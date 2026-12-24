@@ -14,17 +14,21 @@ interface SignInGateProps {
   client: AuthClient | null;
   user: AuthUser | null;
   ready: boolean;
+  /** Why to sign in, shown next to the buttons. */
+  prompt?: string;
+  /** Open the dialog without a click. Off where the gate is only one part of the page. */
+  autoOpen?: boolean;
   /** What the gate protects; rendered only with a signed-in user. */
   children: (session: SignedInSession) => ReactNode;
 }
 
 /**
  * Signed-in gate: while signed out the page shows the Exercise 0.1 AuthForm in
- * a native <dialog> (opened automatically once) and never renders the children.
+ * a native <dialog> (opened automatically once, unless `autoOpen` is off) and never renders the children.
  */
-export function SignInGate({ client, user, ready, children }: SignInGateProps) {
+export function SignInGate({ client, user, ready, prompt = 'Sign in to see and post evidence.', autoOpen = true, children }: SignInGateProps) {
   // null = the user dismissed the dialog; undefined = not chosen yet (auto-open).
-  const [mode, setMode] = useState<Mode | null | undefined>(undefined);
+  const [mode, setMode] = useState<Mode | null | undefined>(autoOpen ? undefined : null);
 
   if (!ready || !client) {
     return (
@@ -56,7 +60,7 @@ export function SignInGate({ client, user, ready, children }: SignInGateProps) {
   return (
     <>
       <div className="card auth-panel">
-        <p>Sign in to see and post evidence.</p>
+        <p>{prompt}</p>
         <div className="auth-actions">
           <button type="button" className="btn" onClick={() => setMode('signin')}>
             Sign in

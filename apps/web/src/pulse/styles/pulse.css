@@ -1,4 +1,4 @@
-/* S3T Pulse shell and pages. Colours come from theme.css tokens only. */
+/* S3T Pulse shell and pages. Colours come from tokens.css only. */
 .pulse {
   min-height: 100vh;
   display: flex;
@@ -54,27 +54,14 @@
 .pulse-hero p { font-size: 1.1rem; max-width: 60ch; }
 .pulse-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 
-/* The reserved scrollbar gutter shows the page background next to the dark shell. */
-html:has(.pulse[data-theme='dark']) { background: #101117; color-scheme: dark; }
-html:has(.pulse[data-theme='dark']) body { background: #101117; }
 @media (max-width: 480px) {
   .pulse .nav-link { padding-inline: var(--space-2); }
   .pulse-header .nav-list { gap: 0; }
 }
 
-/* Shared primitives re-coloured with theme tokens */
-.pulse .btn { color: var(--c-on-ink); }
-.pulse .btn--ghost { color: var(--c-ink); }
-.pulse .btn--ghost[aria-pressed='true'] { background: var(--c-accent); color: var(--c-accent-ink); border-color: var(--c-accent); }
-.pulse .btn--accent { color: var(--c-accent-ink); }
-.pulse .nav-link.active { color: var(--c-accent-ink); }
-.pulse .skip-link { color: var(--c-on-ink); }
-.pulse .card--dark { background: #191a23; color: #fff; }
-.pulse .dialog { background: var(--c-surface); color: var(--c-ink); }
-.pulse .dialog-close { background: var(--c-surface); color: var(--c-ink); }
 .pulse .field input,
 .pulse .field textarea,
-.pulse .field select { background: var(--c-field); width: 100%; }
+.pulse .field select { width: 100%; }
 
 /* Dossiers */
 .pulse-titlebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-5); }
@@ -148,11 +135,11 @@ html:has(.pulse[data-theme='dark']) body { background: #101117; }
 /* Reels */
 .reel-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-7); }
 .reel { max-width: 860px; }
-.reel-frame { position: relative; border-radius: var(--radius-m); overflow: hidden; background: #000; }
+.reel-frame { position: relative; border-radius: var(--radius-m); overflow: hidden; background: var(--c-video); }
 .reel-video { display: block; width: 100%; aspect-ratio: 16 / 9; }
-.hud { position: absolute; inset: var(--space-3) var(--space-3) auto auto; width: min(34%, 230px); pointer-events: none; color: #fff; }
-.hud-plot { display: block; width: 100%; background: rgb(16 17 23 / 0.72); border-radius: var(--radius-s) var(--radius-s) 0 0; }
-.hud-text { display: block; min-height: 4.9em; padding: var(--space-2); background: rgb(16 17 23 / 0.9); border-radius: 0 0 var(--radius-s) var(--radius-s); font-size: 0.75rem; line-height: 1.45; font-variant-numeric: tabular-nums; white-space: pre-wrap; }
+.hud { position: absolute; inset: var(--space-3) var(--space-3) auto auto; width: min(34%, 230px); pointer-events: none; color: var(--c-on-invert); }
+.hud-plot { display: block; width: 100%; background: var(--c-hud-plot); border-radius: var(--radius-s) var(--radius-s) 0 0; }
+.hud-text { display: block; min-height: 4.9em; padding: var(--space-2); background: var(--c-hud); border-radius: 0 0 var(--radius-s) var(--radius-s); font-size: 0.75rem; line-height: 1.45; font-variant-numeric: tabular-nums; white-space: pre-wrap; }
 @media (max-width: 600px) { .hud-text { display: none; } .hud-plot { border-radius: var(--radius-s); } }
 .reel-info { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-top: var(--space-4); }
 .reel-info h2, .reel-info h3 { font-size: 1.25rem; margin-bottom: var(--space-1); }
@@ -161,14 +148,5 @@ html:has(.pulse[data-theme='dark']) body { background: #101117; }
 .dossier-body .reel { margin-bottom: var(--space-5); }
 .field-help { margin: 0; font-size: 0.875rem; color: var(--c-ink-soft); }
 
-/* Man Dan FC tracker, re-coloured for the dark theme */
-.pulse .standings tr.is-drop { background: var(--c-drop-row); }
-.pulse .drop-tag, .pulse .move--down { color: var(--c-drop-text); }
-.pulse .move--up { color: var(--c-rise-text); }
-.pulse .form-chip--W, .pulse .form-chip--L { color: var(--c-on-ink); }
-.pulse .matchday-controls .btn { min-height: var(--tap-min); }
-.pulse .form-chip--D { color: #191a23; }
-.pulse .story, .pulse .stories-nav { background: var(--c-surface); }
-.pulse .stories-nav:hover, .pulse .story-avatar { background: var(--c-accent); color: var(--c-accent-ink); }
 .pulse-streak { margin-top: var(--space-7); }
 .pulse-streak p { max-width: 60ch; }

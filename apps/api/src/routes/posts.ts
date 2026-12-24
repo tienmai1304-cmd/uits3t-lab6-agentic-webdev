@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { requireAuth } from '../auth/requireAuth.js';
 import type { TokenVerifier } from '../auth/verifier.js';
 import { HttpError } from '../http/errors.js';
+import { isOwnEvidenceUrl } from '../media/policy.js';
+import type { StorageDriver } from '../media/storage.js';
 import { decodeCursor } from '../posts/cursor.js';
 import { CreatePostSchema, type PostRepository } from '../posts/repository.js';
 import { POST_CREATED, POSTS_CHANNEL, publishSafely, type RealtimePublisher } from '../realtime/publisher.js';
@@ -16,7 +18,7 @@ const IdParam = z.object({ id: z.string().min(1).max(64) });
 const VerifyBody = z.object({ verified: z.boolean() }).strict();
 const LikeBody = z.object({ liked: z.boolean() }).strict();
 
-export function postsRouter(verify: TokenVerifier, repo: PostRepository, realtime: RealtimePublisher): Router {
+export function postsRouter(verify: TokenVerifier, storage: Pick<StorageDriver, 'publicUrl'>, repo: PostRepository, realtime: RealtimePublisher): Router {
   const router = Router();
 
   // Keyset pagination: newest first, 20 per page, ?cursor= from the previous page's nextCursor.
@@ -35,6 +37,10 @@ export function postsRouter(verify: TokenVerifier, repo: PostRepository, realtim
   // Only JSON metadata arrives here: the binary already lives in object storage.
   router.post('/', requireAuth(verify), async (req, res) => {
     const input = CreatePostSchema.parse(req.body);
+    // Checked for new posts only: older ones may hold addresses of a previous storage setup.
+    if (!isOwnEvidenceUrl(input.mediaUrl, req.user!.uid, storage.publicUrl)) {
+      throw new HttpError(400, 'mediaUrl must be the address of an image you uploaded here');
+    }
     const post = await repo.create(req.user!.uid, input);
     // Delta sync: subscribers prepend this one document instead of refetching /posts.
     await publishSafely(realtime, POSTS_CHANNEL, POST_CREATED, post);

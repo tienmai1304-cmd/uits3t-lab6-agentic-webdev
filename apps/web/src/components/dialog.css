@@ -1,19 +1,21 @@
 .dialog {
-  border: 1px solid var(--c-ink);
+  border: 1px solid var(--c-line);
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-card);
   padding: var(--space-6);
+  background: var(--c-surface);
+  color: var(--c-ink);
   width: min(440px, calc(100vw - 32px));
 }
-.dialog::backdrop { background: rgb(25 26 35 / 0.55); }
+.dialog::backdrop { background: var(--c-backdrop); }
 .dialog-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4); }
 .dialog-head h2 { margin: 0; font-size: 1.4rem; }
 .dialog-close {
   width: var(--tap-min);
   height: var(--tap-min);
   border-radius: 50%;
-  border: 1px solid var(--c-ink);
-  background: #fff;
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
   font-size: 1.4rem;
   cursor: pointer;
 }

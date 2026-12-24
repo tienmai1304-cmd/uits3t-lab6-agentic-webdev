@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { BONUSES, type BonusMeta } from '../data/bonus';
 import { EXERCISES } from '../data/exercises';
 import { HOMEWORK } from '../data/homework';
 import { HeroArt } from '../components/HeroArt';
@@ -36,7 +37,8 @@ function RouteCard({ index, heading, summary, to, linkLabel, linkText }: RouteCa
   );
 }
 
-export function HomePage() {
+/** `bonuses` is injectable for tests; the section is left out while no bonus has a page. */
+export function HomePage({ bonuses = BONUSES }: { bonuses?: readonly BonusMeta[] }) {
   return (
     <>
       <section className="hero" aria-labelledby="hero-title">
@@ -90,10 +92,10 @@ export function HomePage() {
           </Link>
         </div>
         <svg viewBox="0 0 120 120" width="140" aria-hidden="true">
-          <circle cx="60" cy="60" r="34" fill="#191a23" />
-          <circle cx="50" cy="56" r="5" fill="#fff" />
-          <circle cx="70" cy="56" r="5" fill="#fff" />
-          <path d="M100 92l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#b9ff66" transform="translate(-20 -20)" />
+          <circle cx="60" cy="60" r="34" className="art-ink" />
+          <circle cx="50" cy="56" r="5" className="art-surface" />
+          <circle cx="70" cy="56" r="5" className="art-surface" />
+          <path d="M100 92l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" className="art-accent" transform="translate(-20 -20)" />
         </svg>
       </section>
 
@@ -118,6 +120,30 @@ export function HomePage() {
           ))}
         </ul>
       </section>
+
+      {bonuses.length > 0 ? (
+        <section aria-labelledby="bonus-title">
+          <div className="section-head">
+            <h2 id="bonus-title">
+              <span className="tag">Bonus</span>
+            </h2>
+            <p>Optional extensions on top of the homework, each on its own route.</p>
+          </div>
+          <ul className="ex-grid">
+            {bonuses.map((b, i) => (
+              <RouteCard
+                key={b.slug}
+                index={i}
+                heading={`${b.code} · ${b.title}`}
+                summary={b.summary}
+                to={`/bonus/${b.slug}`}
+                linkLabel={`Open ${b.code}`}
+                linkText="Open bonus"
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-labelledby="pulse-home-title">
         <div className="section-head">
