@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -45,4 +46,40 @@ test('/bonus/4 is linked from home and has no axe violations', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Run naive' })).toBeVisible();
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+});
+
+test('upload check: sign-in first, then the detected type or a clear reason', async ({ page }) => {
+  const fixture = (name: string) => readFileSync(`apps/api/src/test/fixtures/${name}`);
+  await page.goto('/bonus/4');
+  const section = page.getByRole('region', { name: 'Upload check' });
+  await expect(section).toContainText('checked but not stored');
+  await expect(section).toContainText('Sign in to check a file');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(section.getByLabel('File to check')).toHaveCount(0);
+
+  await section.getByRole('button', { name: 'Create account' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Create account' });
+  await dialog.getByLabel('Username').fill('checker');
+  await dialog.getByLabel('Email').fill('checker@uit.edu.vn');
+  await dialog.getByLabel('Password', { exact: true }).fill('supersecret');
+  await dialog.getByLabel('Confirm password').fill('supersecret');
+  await dialog.getByRole('button', { name: 'Create account' }).click();
+
+  const check = async (name: string, mimeType: string, buffer: Buffer) => {
+    await section.getByLabel('File to check').setInputFiles({ name, mimeType, buffer });
+    await section.getByRole('button', { name: 'Check file' }).click();
+  };
+  const result = section.getByRole('status');
+  await check('photo.jpg', 'image/jpeg', fixture('metadata.jpg'));
+  await expect(result).toContainText('Accepted: the content is image/jpeg');
+  await check('anim.gif', 'image/gif', fixture('plain.gif'));
+  await expect(result).toContainText('Refused: GIF images are not allowed. Use JPEG, PNG or WebP.');
+  await check('renamed.png', 'image/png', fixture('plain.jpg'));
+  await expect(result).toContainText('Refused: The file was sent as PNG but its content is JPEG');
+  await check('huge.png', 'image/png', Buffer.alloc(6 * 1024 * 1024));
+  await expect(result).toContainText('Too large: this file has 6.0 MB, the limit is 5 MB.');
+
+  await page.route('**/api/v2/avatar', (route) => route.abort());
+  await check('photo.png', 'image/png', fixture('plain.png'));
+  await expect(result).toContainText('The API is not reachable');
 });

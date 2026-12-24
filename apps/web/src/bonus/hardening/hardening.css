@@ -9,3 +9,6 @@
 .stream-readout > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); }
 .stream-readout dd { margin: 0; font-family: var(--font-mono); font-weight: 700; }
 .page-inp { margin: var(--space-6) 0 var(--space-3); }
+.upload-check { margin-top: var(--space-5); }
+.upload-check .muted { margin: 0; font-size: 0.9rem; }
+.upload-verdict { min-height: 1.6em; margin: var(--space-4) 0 0; font-size: 1rem; font-weight: 500; }

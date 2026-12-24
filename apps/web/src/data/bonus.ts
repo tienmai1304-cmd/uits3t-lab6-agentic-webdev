@@ -28,7 +28,7 @@ export const BONUSES: readonly BonusMeta[] = [
     slug: '4',
     code: 'Bonus A4',
     title: 'Security, magic bytes & INP hardening',
-    summary: 'Streamed text that keeps the page responsive, with the interaction delay measured live for a naive and a batched version.',
+    summary: 'Streamed text that keeps the page responsive, with the interaction delay measured live, and an upload check that reads the real file type.',
     load: () => import('../bonus/Bonus4Hardening'),
   }),
 ];
