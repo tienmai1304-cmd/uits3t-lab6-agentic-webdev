@@ -1,5 +1,10 @@
-import { loadEnv, type Plugin } from 'vite';
+import { loadEnv, type Plugin, type ResolvedConfig } from 'vite';
 import { DEV_BUCKET, HeaderEnv, netlifyHeaders, netlifyRedirects, webHeaders } from './headers.ts';
+
+/** Header settings from the env files Vite itself uses: none when `envDir` is false (demo modes). */
+export function readHeaderEnv(config: Pick<ResolvedConfig, 'mode' | 'envDir'>): HeaderEnv {
+  return HeaderEnv.parse(loadEnv(config.mode, config.envDir, ''));
+}
 
 /**
  * One source for the security headers: written to dist/_headers for the host, and sent by
@@ -11,7 +16,7 @@ export function securityHeadersPlugin(): Plugin {
   return {
     name: 's3t-security-headers',
     configResolved(config) {
-      env = HeaderEnv.parse(loadEnv(config.mode, config.envDir || config.root, ''));
+      env = readHeaderEnv(config);
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: '_headers', source: netlifyHeaders(env) });

@@ -34,4 +34,5 @@ if (!(await apiReady())) {
     await sleep(250);
   }
 }
-if (!stopping) start(['../../node_modules/vite/bin/vite.js', 'preview', '--port', '4173', '--strictPort'], 'apps/web');
+// Demo mode, like `npm run build:demo`: the preview headers ignore the .env files too.
+if (!stopping) start(['../../node_modules/vite/bin/vite.js', 'preview', '--mode', 'demo', '--port', '4173', '--strictPort'], 'apps/web');

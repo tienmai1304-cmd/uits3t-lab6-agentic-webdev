@@ -21,7 +21,8 @@ export default defineConfig({
       env: { ALLOW_DEMO_AUTH: 'true' },
     },
     {
-      command: 'npm run dev -w @lab6/web -- --strictPort',
+      // Demo mode: no .env file is read, so real keys never reach the tests.
+      command: 'npm run dev -w @lab6/web -- --strictPort --mode demo',
       url: 'http://localhost:5173',
       reuseExistingServer: !process.env.CI,
     },
