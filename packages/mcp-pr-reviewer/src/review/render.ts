@@ -26,13 +26,13 @@ type Result = 'Problem' | 'Look' | 'OK' | 'No data' | 'Note';
 type Row = [result: Result, check: string, where: string, details: string];
 
 const MAX_ROWS = 40;
-const ORDER: readonly Result[] = ['Problem', 'No data', 'Look', 'OK', 'Note'];
+const ORDER: readonly Result[] = ['Problem', 'Look', 'No data', 'OK', 'Note'];
 const DIFF_RESULT = { high: 'Problem', medium: 'Look', info: 'Look' } as const;
 
 function diffRows({ diff }: Facts): Row[] {
   if (!diff.ok) return [['No data', 'Diff', '', diff.error]];
   const { filesChanged, linesAdded, linesRemoved, findings, findingCount } = diff.data;
-  const size: Row = ['OK', 'Diff', '', `${filesChanged} files, +${linesAdded} and -${linesRemoved} lines, ${findingCount} findings`];
+  const size: Row = ['OK', 'Diff', '', `Files: ${filesChanged}. Lines: +${linesAdded}, -${linesRemoved}. Findings: ${findingCount}.`];
   return [size, ...findings.map((f): Row => [DIFF_RESULT[f.severity], f.rule, f.line === null ? f.file : `${f.file}:${f.line}`, f.message])];
 }
 
