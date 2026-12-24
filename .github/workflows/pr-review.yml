@@ -1,0 +1,47 @@
+name: PR review
+
+# `pull_request`, never `pull_request_target`: a pull request from a fork gets no secrets and a read-only token.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # Runs code of the pull request, so this job has no secrets and cannot write anywhere.
+  measure:
+    name: Preview build, accessibility snapshots, DevTools traces
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:demo
+      - name: Open every page once
+        run: |
+          npm run preview:stack > preview.log 2>&1 &
+          timeout 60 bash -c 'until curl -sf -o /dev/null http://localhost:4173/; do sleep 1; done' || { cat preview.log; exit 1; }
+          npm run collect -w @lab6/mcp-pr-reviewer -- review-input
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review-input
+          path: |
+            review-input/a11y-snapshots.json
+            review-input/web-vitals.json
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: devtools-traces
+          path: review-input/traces/
+          retention-days: 7
