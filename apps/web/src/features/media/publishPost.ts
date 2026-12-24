@@ -19,8 +19,8 @@ export interface PublishHooks {
 }
 
 /**
- * The whole direct-upload pipeline (Ex 1.1): sign → PUT the binary straight to
- * the bucket with progress → POST the JSON metadata. The API never sees the bytes.
+ * The whole direct-upload pipeline (Ex 1.1): sign → send the binary straight to
+ * storage with progress → POST the JSON metadata. The API never sees the bytes.
  */
 export async function publishPost(token: string, input: PublishInput, hooks: PublishHooks = {}): Promise<Post> {
   hooks.onPhase?.('signing');
@@ -28,7 +28,7 @@ export async function publishPost(token: string, input: PublishInput, hooks: Pub
   hooks.onSigned?.(signed);
   hooks.onPhase?.('uploading');
   hooks.onProgress?.(0);
-  await uploadWithProgress(signed.uploadUrl, input.file, signed.headers, (p) => hooks.onProgress?.(p), hooks.signal);
+  await uploadWithProgress(signed.uploadUrl, input.file, signed.headers, (p) => hooks.onProgress?.(p), hooks.signal, signed.fields);
   hooks.onPhase?.('saving');
   return createPost(token, { caption: input.caption, mediaUrl: signed.publicUrl, username: input.username });
 }

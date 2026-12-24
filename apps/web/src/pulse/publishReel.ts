@@ -33,9 +33,9 @@ export interface PublishOptions {
   onProgress: (percent: number) => void;
 }
 
-/** Sign → PUT straight to storage → save the key. The video never passes through the API. */
+/** Sign → send straight to storage → save the key. The video never passes through the API. */
 export async function publishReel(token: string, file: File, draft: ReelDraft, { signal, onProgress }: PublishOptions): Promise<Reel> {
   const signed = await requestReelUpload(token, file.size, signal);
-  await uploadWithProgress(signed.uploadUrl, file, signed.headers, onProgress, signal);
+  await uploadWithProgress(signed.uploadUrl, file, signed.headers, onProgress, signal, signed.fields);
   return createReel(token, { ...draft, key: signed.key }, signal);
 }

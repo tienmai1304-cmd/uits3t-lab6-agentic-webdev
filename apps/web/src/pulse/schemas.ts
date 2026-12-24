@@ -106,4 +106,6 @@ export const PresignedSchema = z.object({
   uploadUrl: z.url({ protocol: /^https?$/ }),
   key: z.string(),
   headers: z.record(z.string(), z.string()),
+  /** Present when storage expects a multipart POST (Cloudinary). */
+  fields: z.record(z.string(), z.string()).optional(),
 });

@@ -42,10 +42,21 @@ describe('publishReel', () => {
     });
     const file = mp4();
     await publishReel('tok', file, draft, { signal, onProgress: () => {} });
-    expect(put).toHaveBeenCalledWith(signed.uploadUrl, file, signed.headers, expect.any(Function), signal);
+    expect(put).toHaveBeenCalledWith(signed.uploadUrl, file, signed.headers, expect.any(Function), signal, undefined);
     const bodies = fetchMock.mock.calls.map(([, init]) => init?.body);
     expect(bodies.every((b) => typeof b === 'string')).toBe(true);
     expect(JSON.parse(bodies[1] as string)).toEqual({ ...draft, key: signed.key });
+  });
+
+  it('passes the signed form fields on when storage is Cloudinary', async () => {
+    const put = vi.spyOn(uploader, 'uploadWithProgress').mockResolvedValue();
+    const fields = { api_key: '123', signature: 'abc' };
+    stubFetch({
+      'POST /api/v2/pulse/reels/sign': () => ({ body: { ...signed, headers: {}, fields } }),
+      'POST /api/v2/pulse/reels': () => ({ status: 201, body: reel() }),
+    });
+    await publishReel('tok', mp4(), draft, { signal, onProgress: () => {} });
+    expect(put.mock.lastCall?.[5]).toEqual(fields);
   });
 
   it('saves nothing when storage refuses the upload', async () => {
