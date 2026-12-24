@@ -1,6 +1,6 @@
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--space-5); }
-.stat { margin: 0; border: 1px solid var(--c-ink); border-radius: var(--radius-l); padding: var(--space-5); box-shadow: var(--shadow-card); }
-.stat--dark { background: var(--c-ink); color: #fff; }
+.stat { margin: 0; border: 1px solid var(--c-line); border-radius: var(--radius-l); padding: var(--space-5); box-shadow: var(--shadow-card); }
+.stat--dark { background: var(--c-invert); color: var(--c-on-invert); }
 .stat-value { font-size: 2.6rem; font-weight: 500; margin: 0 0 var(--space-2); }
 .stat--dark .stat-value { color: var(--c-accent); }
 .stat figcaption { font-size: 0.9rem; display: grid; gap: var(--space-2); }
@@ -11,7 +11,7 @@
 
 .self-audit fieldset { border: 0; padding: 0; margin: 0; }
 .self-audit legend { font-size: 1.25rem; font-weight: 500; margin-bottom: var(--space-4); }
-.check-list li { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-2) 0; border-bottom: 1px dashed #d5d5d5; }
+.check-list li { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-2) 0; border-bottom: 1px dashed var(--c-line-soft); }
 .check-list input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--c-ink); flex: none; }
 .self-score { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin-top: var(--space-5); }
 .self-score p { margin: 0; }

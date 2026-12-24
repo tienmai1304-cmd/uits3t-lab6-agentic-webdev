@@ -92,10 +92,10 @@ export function HomePage({ bonuses = BONUSES }: { bonuses?: readonly BonusMeta[]
           </Link>
         </div>
         <svg viewBox="0 0 120 120" width="140" aria-hidden="true">
-          <circle cx="60" cy="60" r="34" fill="#191a23" />
-          <circle cx="50" cy="56" r="5" fill="#fff" />
-          <circle cx="70" cy="56" r="5" fill="#fff" />
-          <path d="M100 92l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#b9ff66" transform="translate(-20 -20)" />
+          <circle cx="60" cy="60" r="34" className="art-ink" />
+          <circle cx="50" cy="56" r="5" className="art-surface" />
+          <circle cx="70" cy="56" r="5" className="art-surface" />
+          <path d="M100 92l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" className="art-accent" transform="translate(-20 -20)" />
         </svg>
       </section>
 

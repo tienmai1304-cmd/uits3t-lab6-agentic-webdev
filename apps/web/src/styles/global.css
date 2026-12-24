@@ -45,8 +45,8 @@ kbd {
 }
 
 pre {
-  background: var(--c-ink);
-  color: #f5f5f5;
+  background: var(--c-invert);
+  color: var(--c-on-invert);
   padding: var(--space-4);
   border-radius: var(--radius-m);
   overflow-x: auto;

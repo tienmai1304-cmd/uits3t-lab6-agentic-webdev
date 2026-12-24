@@ -1,16 +1,61 @@
-/* Design tokens — black / white / lime, inspired by the reference agency template */
-:root {
+/* Design tokens — black / white / lime, inspired by the reference agency template.
+   Every colour is defined here; contrast.test.ts checks the pairs in both themes. */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
   --c-bg: #e9e9e9;
   --c-surface: #ffffff;
-  --c-ink: #191a23;
-  --c-ink-soft: #3d3f4a;
   --c-muted: #f3f3f3;
+  --c-field: #ffffff;
+  /* Text, and the background of buttons. It flips in the dark theme, so text on it is --c-on-ink. */
+  --c-ink: #191a23;
+  --c-on-ink: #ffffff;
+  --c-ink-soft: #3d3f4a;
   --c-line: #191a23;
+  --c-line-soft: #d5d5d5;
+  /* Dark in both themes: footer, dark cards, code. Text on it is --c-on-invert. */
+  --c-invert: #191a23;
+  --c-on-invert: #ffffff;
+  --c-on-invert-soft: #d6d6dc;
   --c-accent: #b9ff66;
   --c-accent-ink: #191a23;
   --c-danger: #c62828;
   --c-ok: #2e7d32;
+  --c-drop-row: #fdecec;
+  --c-drop-text: #a31515;
+  --c-rise-text: #1b5e20;
+  --c-diff-hunk: #9cc4ff;
+  --c-diff-del: #ffb4b4;
+  --c-backdrop: rgb(25 26 35 / 0.55);
+  /* On top of a video, the same in both themes. */
+  --c-video: #000000;
+  --c-hud-plot: rgb(16 17 23 / 0.72);
+  --c-hud: rgb(16 17 23 / 0.9);
+}
 
+/* What is not listed here is the same as in the light theme. */
+[data-theme='dark'],
+html:has(.pulse[data-theme='dark']) {
+  color-scheme: dark;
+  --c-bg: #101117;
+  --c-surface: #1a1b25;
+  --c-muted: #282a38;
+  --c-field: #12131a;
+  --c-ink: #f3f3f3;
+  --c-on-ink: #191a23;
+  --c-ink-soft: #c4c6d0;
+  --c-line: #7c7f92;
+  --c-line-soft: #3f4254;
+  --c-invert: #0b0c11;
+  --c-danger: #ff9b93;
+  --c-ok: #8fd694;
+  --c-drop-row: #3a1f24;
+  --c-drop-text: #ffb4ab;
+  --c-rise-text: #8fd694;
+  --c-backdrop: rgb(0 0 0 / 0.7);
+}
+
+:root {
   --font-sans: 'Space Grotesk', system-ui, sans-serif;
   --font-mono: 'Space Mono', ui-monospace, 'SFMono-Regular', monospace;
 
