@@ -58,6 +58,10 @@ pre {
   box-shadow: var(--focus-ring);
   border-radius: 6px;
 }
+/* High-contrast mode removes shadows, so the ring has to be an outline there. */
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid; outline-offset: 2px; }
+}
 
 button,
 input,

@@ -11,7 +11,7 @@
 .hw2-facts dd { margin: 0 0 var(--space-2); overflow-wrap: anywhere; }
 
 .hw2-trace details { margin-top: var(--space-2); }
-.hw2-trace summary { cursor: pointer; font-size: 0.8rem; min-height: 24px; }
+.hw2-trace summary { cursor: pointer; font-size: 0.8rem; min-height: var(--tap-min); }
 .hw2-approval-response p, .hw2-user p { font-size: 0.85rem; }
 
 .diff { font-size: 0.75rem; line-height: 1.5; max-height: 360px; overflow: auto; }

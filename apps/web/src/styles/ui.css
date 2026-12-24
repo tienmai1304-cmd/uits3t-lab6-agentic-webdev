@@ -22,7 +22,7 @@
 .btn--ghost { background: transparent; color: var(--c-ink); }
 .btn--ghost[aria-pressed='true'] { background: var(--c-accent); color: var(--c-accent-ink); border-color: var(--c-accent); }
 .btn--accent { background: var(--c-accent); color: var(--c-accent-ink); }
-.btn--small { min-height: 36px; padding: 0 var(--space-4); font-size: 0.8rem; }
+.btn--small { padding: 0 var(--space-4); font-size: 0.8rem; }
 
 .tag {
   display: inline;

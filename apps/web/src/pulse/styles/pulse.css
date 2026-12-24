@@ -148,7 +148,5 @@
 .dossier-body .reel { margin-bottom: var(--space-5); }
 .field-help { margin: 0; font-size: 0.875rem; color: var(--c-ink-soft); }
 
-/* Man Dan FC tracker */
-.pulse .matchday-controls .btn { min-height: var(--tap-min); }
 .pulse-streak { margin-top: var(--space-7); }
 .pulse-streak p { max-width: 60ch; }
