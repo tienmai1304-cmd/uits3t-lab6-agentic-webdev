@@ -14,6 +14,8 @@ Every service below is optional on its own. Without it, that part runs in demo m
 | Cloudflare R2 | Bucket with a custom domain or the `r2.dev` address. API token: *Object Read & Write*, this bucket only. CORS rule below. | Bucket, endpoint, key id, secret, public address |
 | Cloudinary (instead of R2) | Free account, no card. Nothing to configure for CORS. | Cloud name, API key, API secret |
 | Pusher | Channels app | App id, key, secret, cluster |
+| PostgreSQL (Neon or Supabase, free) | One project. Copy the *direct* connection string (not the pooled one), it is used for the migrations too. | `DATABASE_URL`, for roles and the moderation log |
+| Redis (Upstash, free) | One database. Copy the `rediss://` address. | `REDIS_URL`, for the shared upload limit |
 | Sentry | React project | DSN |
 
 R2 → bucket → Settings → CORS policy. Uploads go straight from the browser to the bucket, so without this rule they fail:
@@ -34,6 +36,17 @@ R2 → bucket → Settings → CORS policy. Uploads go straight from the browser
 3. `CORS_ORIGINS` is the Netlify address, without a slash at the end.
 4. `PULSE_MODERATOR_UIDS`: Firebase uids (comma-separated) that may mark a dossier as verified.
 5. Load the demo dossiers once, from your own machine, with `MONGODB_URI` in `apps/api/.env`: `npm run seed:pulse -w @lab6/api`. Running it again adds nothing.
+
+6. Roles and moderation log: put `DATABASE_URL` in `apps/api/.env` and run the migrations from your own machine, **before** you set it on Render. Then give somebody the role; the uid is in Firebase → Authentication, and on `/bonus/2` after signing in.
+
+   ```bash
+   npm run db:migrate -w @lab6/api
+   npm run db:seed -w @lab6/api -- --grant FIREBASE_UID=moderator
+   ```
+
+   Repeat `db:migrate` when `apps/api/prisma/migrations` has something new. Without `DATABASE_URL` moderation is off, and everything else works.
+7. `REDIS_URL` is optional: without it, the API counts uploads in its own memory, which is right for one instance.
+8. `POSTS_CHANGE_STREAM=true` sends new and hidden posts to Pusher from a MongoDB change stream. The database user needs `readWrite` on the database, because the place in the stream is saved in `change_stream_tokens`.
 
 Demo sign-in is off when `NODE_ENV=production`. Set `ALLOW_DEMO_AUTH=true` only on a throwaway demo: anyone can make up a demo token.
 Storage: set the five R2 values, or the three `CLOUDINARY_*` values. If both sets are there, R2 is used. Without either the API falls back to the bucket emulator, which loses its files at every restart.
@@ -57,7 +70,7 @@ The build writes `_redirects` (`/api/*` → `API_ORIGIN`, then the single-page f
 
 ```bash
 curl -s https://YOUR-SITE.netlify.app/api/health
-# {"ok":true,"storage":"r2" or "cloudinary","db":"mongo","realtime":"pusher"}
+# {"ok":true,"storage":"r2" or "cloudinary","db":"mongo","realtime":"pusher"}, plus "sql":"postgres" and "rateLimit":"redis" when those are set
 curl -s -o /dev/null -w '%{http_code}\n' -X POST https://YOUR-SITE.netlify.app/api/v2/pulse/dossiers   # 401
 curl -sI https://YOUR-SITE.netlify.app/pulse | grep -i -E 'content-security|strict-transport'
 curl -s https://YOUR-SITE.netlify.app/llms.txt | head -3
@@ -72,4 +85,4 @@ CI needs no secrets. `ANTHROPIC_API_KEY` is only for running the QA agent with a
 
 ## Roll back
 
-Netlify: Deploys → pick the previous one → *Publish deploy*. Render: Events → *Rollback*. Neither touches the database, and the schema has no migrations.
+Netlify: Deploys → pick the previous one → *Publish deploy*. Render: Events → *Rollback*. Neither touches a database. The PostgreSQL migrations only add tables, so an older version of the API keeps working with them.

@@ -236,6 +236,13 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **(3) Architectural root cause:** `1fr` means `minmax(auto, 1fr)`: the column never gets narrower than its content, here a file input. The 360 px check from Bonus A4 measured only the size of the buttons, and only while signed out.
 - **(4) Verified manual fix:** `minmax(0, 1fr)` and `overflow-wrap` — `f780fe0`; `bonus1.spec.ts` measures the page width signed in, and failed on both pages before.
 
+## 34. Short words broke in the middle inside the tables
+- **Date:** 2026-12-25 · **Area:** Bonus A2
+- **(1) Prompt issued:** "Look at screenshots of the pages you changed in both themes and fix what is hard to read."
+- **(2) Faulty AI output:** `overflow-wrap: anywhere` on every cell (`fb9981e`), so the log showed "Hidd / en" and the phone view "Sto / re".
+- **(3) Architectural root cause:** `anywhere` also lowers the minimum width of a column to one letter, unlike `break-word`, and the table layout used that. It was meant for long ids. Axe and the 360 px width check passed, because neither looks at line breaks.
+- **(4) Verified manual fix:** only ids and free text may break — `77df41e`; `bonus2.spec.ts` checks that "Hidden" stays on one line.
+
 ---
 
 ## Template (copy for new entries)

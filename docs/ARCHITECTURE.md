@@ -95,6 +95,26 @@ flowchart LR
 - **Two layers.** The lock saves work and keeps tabs from racing. The index is what guarantees a single post, also when a lock or an answer is lost.
 - **A retry uploads again.** The signed URL has expired by then, so the image gets a new address. The server ignores it and returns the first post; the second image stays unused in the bucket.
 
+## Moderation and the three databases (`/bonus/2`)
+
+```mermaid
+flowchart LR
+  MOD["moderator<br/>hide + reason"] --> ROLE{"requireRole<br/>PostgreSQL"}
+  ROLE -- "no: 403" --> STOP["nothing happens"]
+  ROLE -- "yes" --> LOG[("PostgreSQL<br/>append-only log")]
+  LOG -- "then" --> POST[("MongoDB<br/>post.hidden = true")]
+  POST -. "change stream + saved token" .-> PUB["publisher"]
+  PUB -- "post.hidden { _id }" --> PUSHER(("Pusher"))
+  PUSHER --> FEED["open feeds drop the post"]
+  SIGN["upload signature"] --> LIMIT{"20 per minute"}
+  LIMIT --- REDIS[("Redis<br/>or memory")]
+```
+
+- **Log first.** There is no transaction over two databases. This order can leave an entry without an effect, and a second entry then says that it failed; the other order could hide a post without a trace.
+- **The database keeps the log append-only.** Triggers refuse updates and deletes, so a bug in the API cannot rewrite it.
+- **At least once.** The resume token is saved after publishing. A crash repeats an event, and browsers ignore a post they already have. When the token is too old for the oplog, the stream starts from now.
+- **The limit fails open to memory.** An unreachable Redis costs at most half a second per request and never blocks an upload.
+
 ## Uploads: who checks the bytes
 
 Only `POST /api/v2/avatar` receives a file in the API. There, `magicBytes.ts` detects the real type and `hiddenContent.ts` looks for HTML, scripts, programs and archives inside a valid image.
