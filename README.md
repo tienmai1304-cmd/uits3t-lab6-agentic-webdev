@@ -15,6 +15,7 @@ One monorepo for every Lab 6 exercise. Each exercise is its own route in the web
 | `/exercises/3-2` | 3.2 Job-winning skills in 2026 | `apps/web/src/features/career` |
 | `/homework/1` (+ `/homework/1/post/:id`) | HW 1 media social platform | `apps/web/src/homework/Hw1MediaPlatform.tsx`, `features/feed`, `apps/api/src/routes/posts.ts` |
 | `/homework/2`, `/homework/3` | HW 2 MCP server and QA agent, HW 3 streak tracker | see the sections below |
+| `/bonus/4` | Bonus A4 security, magic bytes & INP hardening | `apps/web/src/bonus`, `apps/web/src/hooks/useBatchedStream.ts`, `apps/api/src/media` |
 | `/pulse/*` | Mini project: S3T Pulse | `apps/web/src/pulse`, `apps/api/src/pulse` |
 
 ## Mini project — S3T Pulse
@@ -98,7 +99,31 @@ Git Bash rewrites `/homework/1` arguments into Windows paths; use PowerShell/cmd
 | Observability | `@sentry/react` `browserTracingIntegration()`, `Sentry.ErrorBoundary`, web-vitals LCP/INP/CLS → `Sentry.setMeasurement`; no-op without `VITE_SENTRY_DSN` | `lib/observability.ts`, `components/AppErrorBoundary.tsx` |
 | CI | streak regression step, Vitest, Playwright + axe, Lighthouse CI (`lighthouserc.json`, accessibility ≥ 0.95 is an error), one `CI required checks` gate | `.github/workflows/ci.yml` |
 
-Local Lighthouse: `npm run lhci` (builds, serves `vite preview` on :4173, audits `/`, `/homework/1-3`). Last local run: accessibility 1.00 on all four routes, performance 0.99–1.00.
+Local Lighthouse: `npm run lhci` (builds, serves `vite preview` on :4173, audits `/`, `/homework/1-3`, `/bonus/4` and the Pulse pages). Last local run (2026-12-24): accessibility, performance and best practices 1.00 on all ten pages.
+
+## Bonus A4 — Security, magic bytes & INP hardening
+`/bonus/4` streams text without blocking the page and checks an uploaded file by its content (`git log --oneline --grep "(bonus4)"`).
+
+| Concern | How | Code |
+| --- | --- | --- |
+| Real file type | the first bytes decide, never the client's `mimetype`; GIF and AVIF are recognised and refused by name | `apps/api/src/media/magicBytes.ts`, `routes/avatar.ts` |
+| Hidden content | a valid image that also holds HTML, a script, a program or an archive is refused; XMP and EXIF metadata pass | `apps/api/src/media/hiddenContent.ts` |
+| Direct uploads | these skip the API, so neither check runs on them; what protects them instead is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | `media/s3Driver.ts`, `media/cloudinaryDriver.ts` |
+| Post address | a new post may only point at an image address issued to its author | `isOwnEvidenceUrl` in `media/policy.ts` |
+| Headers and CORS | strict CSP, HSTS preload and `nosniff` (from the mini project); CORS allowlist, `Vary: Origin` on every response | `apps/web/security`, `apps/api/src/http` |
+| Streaming | `useBatchedStream()` collects tokens and renders at most once per animation frame, inside `startTransition` | `apps/web/src/hooks/useBatchedStream.ts` |
+| Measuring | each run shows its slowest interaction (Event Timing API); INP covers the whole visit, so it is shown separately (`web-vitals`) | `apps/web/src/bonus/hardening` |
+| Dark theme | one toggle for the lab pages and Pulse; follows the system until you choose; a test checks 4.5:1 for every text and background pair in both themes | `styles/tokens.css`, `styles/contrast.test.ts`, `lib/theme.ts` |
+| Keyboard and touch | 44 px targets, visible focus rings, no keyboard traps, axe in both themes | `tests/e2e/a11y.spec.ts` |
+
+One run of the demo, production build in Chrome on one laptop, 400 tokens at 100 per second. Each paragraph takes 3 ms to render on purpose, in place of Markdown work:
+
+| | Slowest interaction | Screen updates | Time |
+| --- | --- | --- | --- |
+| Naive: `setState` per token | 80 ms | 395 | 13.7 s |
+| `useBatchedStream()` | 32 ms | 106 | 4.0 s |
+
+Every variable of `.env.example` may stay empty: an empty value counts as not set. Tests, `test:preview` and `lhci` always run in demo mode and never read `apps/web/.env.local`.
 
 ## Stack
 React 19 (`createRoot`) · TypeScript strict · Zod v4 · React Router 7 · Vite · Express 5 · Mongoose 9.13 · Multer 2.5 · R2/S3 presigner · Firebase modular · pusher-js · `@modelcontextprotocol/server` v2 · AI SDK 7 `ToolLoopAgent` · Playwright MCP · Vitest · Playwright + axe

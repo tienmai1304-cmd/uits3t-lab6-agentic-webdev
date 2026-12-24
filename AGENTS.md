@@ -4,7 +4,7 @@ Instructions for AI coding agents (Claude Code, Codex, Copilot, Gemini CLI, Curs
 A closer `AGENTS.md` inside a sub-package overrides this file for that package.
 
 ## Project map
-- `apps/web` — React 19 (`createRoot`) + TypeScript strict + Zod v4 + React Router 7 (Vite). One route per exercise: `/exercises/:slug`; homework at `/homework/:slug`.
+- `apps/web` — React 19 (`createRoot`) + TypeScript strict + Zod v4 + React Router 7 (Vite). One route per exercise: `/exercises/:slug`; homework at `/homework/:slug`; bonus at `/bonus/:slug`. Colours only in `src/styles/tokens.css` (`contrast.test.ts` fails otherwise).
 - `apps/api` — Express 5 + Mongoose + Multer 2.5 + R2/S3 presigner. See `apps/api/AGENTS.md`.
 - `packages/mcp-audit-server` — MCP server (`@modelcontextprotocol/server` v2). See its `AGENTS.md`.
 - `packages/qa-agent` — AI SDK 7 `ToolLoopAgent` + Playwright MCP. HW 2 self-healing agent: `src/selfHealingAgent.ts`, CLI `npm run qa:agent -- --route /homework/1`.
