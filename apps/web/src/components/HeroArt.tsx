@@ -16,7 +16,7 @@ export function HeroArt() {
         <circle cx="44" cy="12" r="4" className="art-on-invert" />
         <text x="14" y="52" fontFamily="Space Mono, monospace" fontSize="12" className="art-ink">$ tsc --noEmit</text>
         <text x="14" y="72" fontFamily="Space Mono, monospace" fontSize="12" className="art-ink">$ vitest run</text>
-        <rect x="12" y="82" width="70" height="16" rx="4" className="art-accent" />
+        <rect x="12" y="82" width="86" height="16" rx="4" className="art-accent" />
         <text x="18" y="94" fontFamily="Space Mono, monospace" fontSize="11" className="art-accent-ink">✔ verified</text>
       </g>
       {/* floating badges */}
