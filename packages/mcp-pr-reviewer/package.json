@@ -5,6 +5,8 @@
   "type": "module",
   "description": "Read-only PR reviewer: stateless Streamable HTTP MCP server, Gemini as the model, one Markdown comment",
   "scripts": {
+    "review": "tsx src/review/reviewCli.ts",
+    "comment": "tsx src/review/commentCli.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
