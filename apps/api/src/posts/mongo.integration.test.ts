@@ -44,6 +44,19 @@ describe.skipIf(!uri)('Posts on MongoDB', () => {
     expect(await repo.createOnce('u2', post, id)).toEqual({ kind: 'conflict' });
   });
 
+  it('a hidden post leaves the public reads and comes back, and older posts count as visible', async () => {
+    const [a, b] = [await repo.create('u1', post), await repo.create('u1', { ...post, caption: 'stays' })];
+    expect(await repo.setHidden(a._id, true)).toEqual({ ...a, hidden: true });
+    const captions = async () => (await repo.list({ limit: 50 })).items.map((p) => p._id);
+    expect(await captions()).toEqual([b._id]);
+    expect(await repo.get(a._id)).toBeNull();
+    expect(await repo.setReaction(a._id, 'like', 'u2', true)).toBeNull();
+    expect((await repo.listAll({ limit: 50 })).items.map((p) => p.hidden)).toEqual([false, true]);
+    await repo.setHidden(a._id, false);
+    expect(await captions()).toEqual([b._id, a._id]);
+    expect(await repo.setHidden('not-an-id', true)).toBeNull();
+  });
+
   it('the index can be built over posts that have no id, and those stay out of it', async () => {
     await PostModel.collection.dropIndex(INDEX);
     const old = { authorUid: 'u1', ...post, createdAt: new Date(), updatedAt: new Date() };

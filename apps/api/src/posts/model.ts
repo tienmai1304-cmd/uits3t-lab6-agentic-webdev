@@ -13,6 +13,8 @@ const PostSchema = new Schema(
     mediaUrl: { type: String, required: true },
     /** One id per user action, made in the browser. Posts from older clients do not have it. */
     clientRequestId: { type: String },
+    /** Set by a moderator. Missing means visible, so older posts need no migration. */
+    hidden: { type: Boolean },
     // Reactions store verified uids (Firebase/demo), so a user can like/verify at most once.
     likedBy: { type: [String], default: [] },
     verifiedBy: { type: [String], default: [] },
