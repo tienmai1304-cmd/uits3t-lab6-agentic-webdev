@@ -53,7 +53,8 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   Role: 'Role',
-  UserRole: 'UserRole'
+  UserRole: 'UserRole',
+  ModerationAuditLog: 'ModerationAuditLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -95,6 +96,18 @@ export const UserRoleScalarFieldEnum = {
 } as const
 
 export type UserRoleScalarFieldEnum = (typeof UserRoleScalarFieldEnum)[keyof typeof UserRoleScalarFieldEnum]
+
+
+export const ModerationAuditLogScalarFieldEnum = {
+  id: 'id',
+  actorUid: 'actorUid',
+  action: 'action',
+  targetId: 'targetId',
+  reason: 'reason',
+  actionTimestamp: 'actionTimestamp'
+} as const
+
+export type ModerationAuditLogScalarFieldEnum = (typeof ModerationAuditLogScalarFieldEnum)[keyof typeof ModerationAuditLogScalarFieldEnum]
 
 
 export const SortOrder = {

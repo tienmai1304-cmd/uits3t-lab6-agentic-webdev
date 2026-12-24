@@ -399,7 +399,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   User: 'User',
   Role: 'Role',
-  UserRole: 'UserRole'
+  UserRole: 'UserRole',
+  ModerationAuditLog: 'ModerationAuditLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -415,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "role" | "userRole"
+    modelProps: "user" | "role" | "userRole" | "moderationAuditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -641,6 +642,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ModerationAuditLog: {
+      payload: Prisma.$ModerationAuditLogPayload<ExtArgs>
+      fields: Prisma.ModerationAuditLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ModerationAuditLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModerationAuditLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ModerationAuditLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModerationAuditLogPayload>
+        }
+        findFirst: {
+          args: Prisma.ModerationAuditLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModerationAuditLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ModerationAuditLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModerationAuditLogPayload>
+        }
+        findMany: {
+          args: Prisma.ModerationAuditLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModerationAuditLogPayload>[]
+        }
+        create: {
+          args: Prisma.ModerationAuditLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModerationAuditLogPayload>
+        }
+        createMany: {
+          args: Prisma.ModerationAuditLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ModerationAuditLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModerationAuditLogPayload>[]
+        }
+        delete: {
+          args: Prisma.ModerationAuditLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModerationAuditLogPayload>
+        }
+        update: {
+          args: Prisma.ModerationAuditLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModerationAuditLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.ModerationAuditLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ModerationAuditLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ModerationAuditLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModerationAuditLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.ModerationAuditLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModerationAuditLogPayload>
+        }
+        aggregate: {
+          args: Prisma.ModerationAuditLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateModerationAuditLog>
+        }
+        groupBy: {
+          args: Prisma.ModerationAuditLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ModerationAuditLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ModerationAuditLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ModerationAuditLogCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -705,6 +780,18 @@ export const UserRoleScalarFieldEnum = {
 export type UserRoleScalarFieldEnum = (typeof UserRoleScalarFieldEnum)[keyof typeof UserRoleScalarFieldEnum]
 
 
+export const ModerationAuditLogScalarFieldEnum = {
+  id: 'id',
+  actorUid: 'actorUid',
+  action: 'action',
+  targetId: 'targetId',
+  reason: 'reason',
+  actionTimestamp: 'actionTimestamp'
+} as const
+
+export type ModerationAuditLogScalarFieldEnum = (typeof ModerationAuditLogScalarFieldEnum)[keyof typeof ModerationAuditLogScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -766,6 +853,34 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'BigInt'
+ */
+export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
+    
+
+
+/**
+ * Reference to a field of type 'BigInt[]'
+ */
+export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ModerationAction'
+ */
+export type EnumModerationActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ModerationAction'>
+    
+
+
+/**
+ * Reference to a field of type 'ModerationAction[]'
+ */
+export type ListEnumModerationActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ModerationAction[]'>
     
 
 
@@ -936,6 +1051,7 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   role?: Prisma.RoleOmit
   userRole?: Prisma.UserRoleOmit
+  moderationAuditLog?: Prisma.ModerationAuditLogOmit
 }
 
 /* Types for Logging */

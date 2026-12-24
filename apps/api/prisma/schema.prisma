@@ -13,9 +13,10 @@ datasource db {
 
 /// Someone who has a role. No e-mail or name: Firebase holds those.
 model User {
-  uid       String     @id @db.VarChar(128)
-  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  uid       String               @id @db.VarChar(128)
+  createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   roles     UserRole[]
+  actions   ModerationAuditLog[]
 
   @@map("users")
 }
@@ -38,4 +39,29 @@ model UserRole {
   @@id([userUid, roleId])
   @@index([roleId])
   @@map("user_roles")
+}
+
+enum ModerationAction {
+  post_hide
+  post_restore
+  /// The change above it was logged but could not be made in MongoDB.
+  post_change_failed
+
+  @@map("moderation_action")
+}
+
+/// Append-only: triggers in the first migration of this table refuse UPDATE, DELETE and TRUNCATE.
+model ModerationAuditLog {
+  id              BigInt           @id @default(autoincrement())
+  actorUid        String           @map("actor_uid") @db.VarChar(128)
+  action          ModerationAction
+  /// Id of the post in MongoDB. No foreign key can reach over there.
+  targetId        String           @map("target_id") @db.VarChar(64)
+  reason          String           @db.VarChar(280)
+  actionTimestamp DateTime         @default(now()) @map("action_timestamp") @db.Timestamptz(3)
+  actor           User             @relation(fields: [actorUid], references: [uid], onDelete: Restrict)
+
+  @@index([targetId, actionTimestamp])
+  @@index([actorUid])
+  @@map("moderation_audit_log")
 }

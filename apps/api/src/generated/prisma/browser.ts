@@ -32,3 +32,8 @@ export type Role = Prisma.RoleModel
  * 
  */
 export type UserRole = Prisma.UserRoleModel
+/**
+ * Model ModerationAuditLog
+ * Append-only: triggers in the first migration of this table refuse UPDATE, DELETE and TRUNCATE.
+ */
+export type ModerationAuditLog = Prisma.ModerationAuditLogModel

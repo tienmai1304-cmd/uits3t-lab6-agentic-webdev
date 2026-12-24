@@ -9,7 +9,10 @@
 * 🟢 You can import this file directly.
 */
 
+export const ModerationAction = {
+  post_hide: 'post_hide',
+  post_restore: 'post_restore',
+  post_change_failed: 'post_change_failed'
+} as const
 
-
-// This file is empty because there are no enums in the schema.
-export {}
+export type ModerationAction = (typeof ModerationAction)[keyof typeof ModerationAction]
