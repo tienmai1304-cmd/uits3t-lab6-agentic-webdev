@@ -1,0 +1,11 @@
+.stream-controls { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-5); }
+.stream-controls .field { flex: 1 1 260px; margin: 0; }
+.stream-status { min-height: 1.6em; margin: var(--space-4) 0; }
+.stream-panel h3 { margin-top: 0; }
+/* Fixed height and contained, so that growing text never moves or re-measures the page. */
+.stream-text { height: 260px; overflow: auto; contain: strict; margin: var(--space-4) 0; padding: var(--space-3); border: 1px solid var(--c-line); border-radius: var(--radius-s); font-size: 0.85rem; }
+.stream-text p { margin: 0 0 var(--space-3); }
+.stream-readout { display: grid; gap: var(--space-2); margin: 0; font-size: 0.9rem; }
+.stream-readout > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); }
+.stream-readout dd { margin: 0; font-family: var(--font-mono); font-weight: 700; }
+.page-inp { margin: var(--space-6) 0 var(--space-3); }

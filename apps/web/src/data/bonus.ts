@@ -23,7 +23,15 @@ export function defineBonus(meta: Omit<BonusMeta, 'Page'>): BonusMeta {
  * Every bonus that has a page, in order. A new bonus adds one `defineBonus` entry here:
  * the home page section, the /bonus/:slug route and the pager pick it up from this list.
  */
-export const BONUSES: readonly BonusMeta[] = [];
+export const BONUSES: readonly BonusMeta[] = [
+  defineBonus({
+    slug: '4',
+    code: 'Bonus A4',
+    title: 'Security, magic bytes & INP hardening',
+    summary: 'Streamed text that keeps the page responsive, with the interaction delay measured live for a naive and a batched version.',
+    load: () => import('../bonus/Bonus4Hardening'),
+  }),
+];
 
 export function findBonus(slug: string | undefined, list: readonly BonusMeta[] = BONUSES): BonusMeta | undefined {
   return list.find((b) => b.slug === slug);
