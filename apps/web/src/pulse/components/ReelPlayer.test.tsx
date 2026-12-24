@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { preloadFor } from '../hooks/useNearViewport';
@@ -58,6 +58,15 @@ describe('ReelPlayer', () => {
     expect(frames.pending.size).toBe(1);
     unmount();
     expect(frames.pending.size).toBe(0);
+  });
+
+  it('ends on the numbers of the last frame when a paused seek follows right after another frame', async () => {
+    const frames = fakeFrames();
+    const { container, unmount } = render(<ReelPlayer reel={reel()} />);
+    frames.show(0);
+    frames.show(0.15); // Paused: no other frame comes to correct the text.
+    await waitFor(() => expect(container.querySelector('.hud-text')).toHaveTextContent('0.15 s shots 1/2'));
+    unmount();
   });
 
   it('can switch the overlay off', async () => {

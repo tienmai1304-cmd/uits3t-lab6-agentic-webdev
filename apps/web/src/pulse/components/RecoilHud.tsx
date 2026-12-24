@@ -1,4 +1,4 @@
-import { useMemo, useRef, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useVideoFrames } from '../hooks/useVideoFrames';
 import type { Telemetry } from '../schemas';
 import { cumulativeShots, readingAt, sampleIndexAt } from '../telemetry';
@@ -17,6 +17,8 @@ export function RecoilHud({ telemetry, videoRef }: { telemetry: Telemetry; video
   const dotRef = useRef<SVGCircleElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
   const meter = useRef({ textAt: -Infinity, frames: 0, at: 0, fps: null as number | null });
+  const textTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(textTimer.current), []);
 
   const { samples } = telemetry;
   const { shots, points, viewBox, unit } = useMemo(() => {
@@ -47,13 +49,19 @@ export function RecoilHud({ telemetry, videoRef }: { telemetry: Telemetry; video
       m.at = now;
     }
     // Numbers that change 60 times a second cannot be read; ten times is enough.
-    if (now - m.textAt >= TEXT_INTERVAL_MS && textRef.current) {
-      m.textAt = now;
+    // A frame that comes too early is written later, not dropped: after a paused seek it is the last one.
+    const write = () => {
+      if (!textRef.current) return;
+      m.textAt = performance.now();
       textRef.current.textContent =
         `${(mediaMs / 1000).toFixed(2)} s  shots ${reading.shots}/${shots[shots.length - 1]}\n` +
         `climb ${degrees(reading.y)}  drift ${degrees(reading.x)}` +
         (m.fps === null ? '' : `\n${m.fps} fps shown`);
-    }
+    };
+    clearTimeout(textTimer.current);
+    const wait = m.textAt + TEXT_INTERVAL_MS - now;
+    if (wait <= 0) write();
+    else textTimer.current = setTimeout(write, wait);
   });
 
   return (
