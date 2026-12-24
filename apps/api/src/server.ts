@@ -3,6 +3,7 @@ import { createApp } from './app.js';
 import { chainVerifiers, createFirebaseVerifier, demoVerifier, type TokenVerifier } from './auth/verifier.js';
 import { cloudinaryConfig, csv, demoAuthAllowed, loadEnv, pusherConfig } from './config.js';
 import { selectStorage } from './media/index.js';
+import { preparePostIndexes } from './posts/model.js';
 import { createMemoryRepository, createMongoRepository } from './posts/repository.js';
 import { broadcastPetitionChanges, type PetitionBroadcast } from './pulse/changeStream.js';
 import { preparePulseIndexes } from './pulse/model.js';
@@ -27,7 +28,7 @@ if (env.MONGODB_URI) {
   posts = createMongoRepository();
   dossiers = createMongoDossiers();
   reels = createMongoReels();
-  await preparePulseIndexes();
+  await Promise.all([preparePostIndexes(), preparePulseIndexes()]);
 }
 
 const pusher = pusherConfig(env);
