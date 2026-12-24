@@ -38,12 +38,12 @@ function Feed({ client, user }: SignedInSession) {
   // Delta sync: the API publishes post.created after every insert; dedupe happens in feedReducer.
   useRealtimePosts({ channel: POSTS_CHANNEL, event: POST_CREATED, onPost: (post) => dispatch({ type: 'remoteInserted', post }) });
 
-  const publish: Publish = async (draft, hooks) => {
+  const publish: Publish = async (draft, hooks, clientRequestId) => {
     const token = await client.getIdToken();
     if (!token) throw new Error('Your session expired. Sign in again.');
-    const post = await publishPost(token, { file: draft.file, caption: draft.caption, username: handleOf(user) }, hooks);
+    const post = await publishPost(token, { file: draft.file, caption: draft.caption, username: handleOf(user), clientRequestId }, hooks);
     // Demo mode: the API cannot reach the in-browser bus, so replay the echo Pusher would deliver
-    // (it arrives before our own confirm, exercising the duplicate-prevention path).
+    // (it arrives before our own confirm and is dropped, because its clientRequestId is still pending here).
     if (realtimeMode === 'demo') demoBus.emit(POSTS_CHANNEL, POST_CREATED, post);
     return post;
   };

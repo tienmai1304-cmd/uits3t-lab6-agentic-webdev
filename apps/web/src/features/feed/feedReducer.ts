@@ -8,6 +8,8 @@ export interface OptimisticPost {
   tempId: string;
   post: Post;
   draft: ComposerDraft;
+  /** One id per user action, the same on every retry. */
+  clientRequestId?: string | undefined;
   status: 'pending' | 'failed';
   progress: number;
   /** Bucket URL once signed: lets a realtime echo confirm the post before our own response does. */
@@ -30,7 +32,7 @@ export type FeedAction =
   | { type: 'loaded'; page: PostPage; append: boolean }
   | { type: 'loadMoreStarted' }
   | { type: 'loadFailed'; error: string }
-  | { type: 'optimisticAdded'; tempId: string; post: Post; draft: ComposerDraft }
+  | { type: 'optimisticAdded'; tempId: string; post: Post; draft: ComposerDraft; clientRequestId?: string }
   | { type: 'optimisticSigned'; tempId: string; mediaUrl: string }
   | { type: 'optimisticProgress'; tempId: string; progress: number }
   | { type: 'optimisticConfirmed'; tempId: string; post: Post }
@@ -107,7 +109,10 @@ export function feedReducer(state: FeedState, action: FeedAction): FeedState {
       if (state.optimistic.some((o) => o.tempId === action.tempId)) return state;
       return {
         ...state,
-        optimistic: [{ tempId: action.tempId, post: action.post, draft: action.draft, status: 'pending', progress: 0 }, ...state.optimistic],
+        optimistic: [
+          { tempId: action.tempId, post: action.post, draft: action.draft, clientRequestId: action.clientRequestId, status: 'pending', progress: 0 },
+          ...state.optimistic,
+        ],
       };
     case 'optimisticSigned':
       return updateOptimistic(state, action.tempId, { mediaUrl: action.mediaUrl });
@@ -124,7 +129,12 @@ export function feedReducer(state: FeedState, action: FeedAction): FeedState {
       return { ...state, optimistic: state.optimistic.filter((o) => o.tempId !== action.tempId) };
     case 'remoteInserted': {
       if (state.posts.some((p) => p._id === action.post._id)) return state; // duplicate echo
-      const mine = state.optimistic.find((o) => o.status === 'pending' && o.mediaUrl === action.post.mediaUrl);
+      const id = action.post.clientRequestId;
+      const own = id ? state.optimistic.find((o) => o.clientRequestId === id) : undefined;
+      // Our own answer is still on its way and will bring this post.
+      if (own?.status === 'pending') return state;
+      // `own` left: it failed here (a timeout, say), yet the server did store it. Without an id: match the address.
+      const mine = own ?? state.optimistic.find((o) => o.status === 'pending' && o.mediaUrl === action.post.mediaUrl);
       return mine ? confirm(state, mine.tempId, action.post) : { ...state, posts: [action.post, ...state.posts] };
     }
     case 'reactionSet':

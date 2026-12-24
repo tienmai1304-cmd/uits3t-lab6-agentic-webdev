@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { PostComposer } from './PostComposer';
@@ -35,6 +35,25 @@ describe('PostComposer', () => {
     expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({ caption: 'round 12' });
     expect(onSubmit.mock.calls[0]?.[0].file).toBeInstanceOf(File);
     await waitFor(() => expect(screen.getByLabelText('Caption')).toHaveValue(''));
+  });
+
+  it('a second submit while the first one is pending sends nothing', async () => {
+    const user = userEvent.setup();
+    let finish!: () => void;
+    const onSubmit = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    render(<PostComposer onSubmit={onSubmit} />);
+    await user.type(screen.getByLabelText('Caption'), 'once');
+    await user.upload(screen.getByLabelText(/^Image/), png());
+    const form = screen.getByRole('form');
+    // Both in one task: the button is not disabled yet when the second one arrives.
+    act(() => {
+      fireEvent.submit(form);
+      fireEvent.submit(form);
+    });
+    expect(screen.getByRole('button', { name: 'Posting…' })).toBeDisabled();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    await act(async () => finish());
+    expect(screen.getByRole('button', { name: 'Post evidence' })).toBeEnabled();
   });
 
   it('shows a role=alert error when publishing fails', async () => {

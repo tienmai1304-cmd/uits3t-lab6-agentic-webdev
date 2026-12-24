@@ -65,8 +65,19 @@ describe('useOptimisticPublish', () => {
     await act(async () => result.current.retry(failed!));
     expect(publish).toHaveBeenCalledTimes(2);
     expect(publish.mock.calls[1]?.[0]).toBe(draft);
+    expect(publish.mock.calls[0]?.[2]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(publish.mock.calls[1]?.[2]).toBe(publish.mock.calls[0]?.[2]);
     expect(result.current.view.failed).toEqual([]);
     expect(result.current.view.posts.map((p) => p._id)).toEqual(['srv-1']);
+  });
+
+  it('gives every submit its own request id', async () => {
+    const publish = vi.fn<Publish>(async () => serverPost);
+    const { result } = setup(publish);
+    await waitFor(() => expect(result.current.phase).toBe('ready'));
+    await act(async () => result.current.submit(draft));
+    await act(async () => result.current.submit(draft));
+    expect(new Set(publish.mock.calls.map((c) => c[2])).size).toBe(2);
   });
 
   it('aborts in-flight uploads on unmount', async () => {

@@ -105,6 +105,29 @@ describe('feedReducer: dedupe against the Pusher echo', () => {
     expect(ids(s)).toEqual(['srv-1']);
   });
 
+  describe('by clientRequestId', () => {
+    const id = '7f1c1d52-6c5e-4a8e-9a53-0f3f5b7d2a10';
+    const tagged = post('srv-1', { mediaUrl: BUCKET_URL, clientRequestId: id });
+    const addTagged: FeedAction = { ...(add() as Extract<FeedAction, { type: 'optimisticAdded' }>), clientRequestId: id };
+
+    it('drops an echo that beats our answer: the card stays pending and the answer replaces it once', () => {
+      const waiting = run(addTagged);
+      expect(feedReducer(waiting, { type: 'remoteInserted', post: tagged })).toBe(waiting);
+      expect(ids(feedReducer(waiting, { type: 'optimisticConfirmed', tempId: 'temp-1', post: tagged }))).toEqual(['srv-1']);
+    });
+
+    it('drops an echo that comes after our answer', () => {
+      const s = run(addTagged, { type: 'optimisticConfirmed', tempId: 'temp-1', post: tagged });
+      expect(feedReducer(s, { type: 'remoteInserted', post: tagged })).toBe(s);
+    });
+
+    it('an echo for a post that failed here proves it was stored, so the failure goes away', () => {
+      const s = run(addTagged, { type: 'optimisticFailed', tempId: 'temp-1', error: 'timeout' }, { type: 'remoteInserted', post: tagged });
+      expect(ids(s)).toEqual(['srv-1']);
+      expect(selectFeedView(s).failed).toEqual([]);
+    });
+  });
+
   it("someone else's post is prepended while mine stays pending", () => {
     const s = run(loaded(post('a')), add(), { type: 'optimisticSigned', tempId: 'temp-1', mediaUrl: BUCKET_URL }, {
       type: 'remoteInserted',
