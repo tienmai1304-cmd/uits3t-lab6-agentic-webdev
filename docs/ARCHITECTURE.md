@@ -77,6 +77,24 @@ flowchart LR
 - **Agents have no rights of their own.** A page tool uses the session of the signed-in person, and only the answer "approved" leads to a write.
 - **No media bytes in the API.** The browser sends the file to the bucket; the API only signs and stores metadata.
 
+## Offline posts (`/bonus/1`)
+
+```mermaid
+flowchart LR
+  CLICK["Post evidence<br/>new clientRequestId"] --> CARD["card at once<br/>useOptimistic"]
+  CLICK --> IDB[("IndexedDB<br/>image, caption, id, uid")]
+  IDB -- "page load, online, submit" --> LOCK{"Web Lock<br/>one tab sends"}
+  LOCK -- "new token, new signature" --> UP["upload, then POST /api/v2/posts"]
+  UP --> IDX["unique partial index"]
+  IDX -- "first: 201 + Pusher" --> DONE["server post replaces the card"]
+  IDX -- "repeat: 200, same post" --> DONE
+  UP -- "no connection" --> IDB
+  UP -- "timeout, 4xx, 5xx after retries" --> FAIL["Retry or Discard"]
+```
+
+- **Two layers.** The lock saves work and keeps tabs from racing. The index is what guarantees a single post, also when a lock or an answer is lost.
+- **A retry uploads again.** The signed URL has expired by then, so the image gets a new address. The server ignores it and returns the first post; the second image stays unused in the bucket.
+
 ## Uploads: who checks the bytes
 
 Only `POST /api/v2/avatar` receives a file in the API. There, `magicBytes.ts` detects the real type and `hiddenContent.ts` looks for HTML, scripts, programs and archives inside a valid image.
@@ -114,7 +132,7 @@ flowchart LR
   S --> E["e2e: Playwright + axe (WCAG 2.2 AA) · production CSP"]
   U --> E
   S --> L["lighthouse: production build + API · LHCI a11y ≥ 0.95"]
-  S --> M["mongo: transactions, retries, change stream on a real replica set"]
+  S --> M["mongo: transactions, idempotent posts, retries, change stream on a real replica set"]
   M --> R
   E --> R{"CI required checks"}
   L --> R

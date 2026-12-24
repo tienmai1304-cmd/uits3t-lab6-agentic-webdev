@@ -222,6 +222,20 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **(3) Architectural root cause:** a pipe returns the exit code of its last command, so `grep` reported success. The failures themselves did not come back: the same commit passed all 366 web tests when run from the full project path. The likely cause is the working directory of that shell, but this was not proven.
 - **(4) Verified manual fix:** no code change was needed. Checks now write to a log file, and only their own exit code allows a commit. The complete suite was run again on later commits of the branch and passed.
 
+## 32. The first feed page could remove a post that had just arrived
+- **Date:** 2026-12-25 · **Area:** Bonus A1 (code from HW 1)
+- **(1) Prompt issued:** "Only flush items of the signed-in user, one at a time, on the online event and on page load."
+- **(2) Faulty AI output:** the reducer from Homework 1 answered `loaded` with `posts: appendUnique([], action.page.items)`, so everything already on screen was thrown away.
+- **(3) Architectural root cause:** the code assumed that nothing can happen before the first page is there. A Pusher event, and now a post sent on page load, can arrive while that page is still being read, and the page does not contain it yet.
+- **(4) Verified manual fix:** posts that arrived earlier stay on top — `4f9a66e`; the new case in `feedReducer.test.ts` failed first.
+
+## 33. The feed was wider than a phone screen
+- **Date:** 2026-12-25 · **Area:** Bonus A1 (styles from HW 1)
+- **(1) Prompt issued:** "Look at screenshots of the pages you changed in both themes and fix what is hard to read."
+- **(2) Faulty AI output:** `grid-template-columns: 1fr` around the feed, and a hashtag without a break point as page title. At 360 px the page was 475 px wide (`/bonus/1`) and 459 px (`/homework/1`).
+- **(3) Architectural root cause:** `1fr` means `minmax(auto, 1fr)`: the column never gets narrower than its content, here a file input. The 360 px check from Bonus A4 measured only the size of the buttons, and only while signed out.
+- **(4) Verified manual fix:** `minmax(0, 1fr)` and `overflow-wrap` — `f780fe0`; `bonus1.spec.ts` measures the page width signed in, and failed on both pages before.
+
 ---
 
 ## Template (copy for new entries)

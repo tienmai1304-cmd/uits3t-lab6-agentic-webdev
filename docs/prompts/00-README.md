@@ -20,7 +20,7 @@ Mỗi file là **một prompt riêng cho một bài** (không gộp một prompt
 | hw-1-media-social-platform.md | Homework 1 | /homework/1 | Đã làm trong repo |
 | hw-2-mcp-qa-agent.md | Homework 2 | /homework/2 | Đã làm trong repo |
 | hw-3-man-dan-fc-ci-observability.md | Homework 3 | /homework/3 | Đã làm trong repo |
-| bonus-1-optimistic-idempotency.md | Bonus A1 | /bonus/1 | Chưa làm |
+| bonus-1-optimistic-idempotency.md | Bonus A1 | /bonus/1 | Đã làm trong repo |
 | bonus-2-polyglot-postgres.md | Bonus A2 | /bonus/2 | Chưa làm |
 | bonus-3-remote-mcp-pr-reviewer.md | Bonus A3 | (CI) | Chưa làm |
 | bonus-4-hardening.md | Bonus A4 | /bonus/4 | Đã làm trong repo |
