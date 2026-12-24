@@ -219,7 +219,7 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **Date:** 2026-12-24 · **Area:** Bonus A4 (the agent's own way of working)
 - **(1) Prompt issued:** "typecheck, lint and the affected tests passing before each commit".
 - **(2) Faulty AI output:** a command of the form `vitest run | grep … && git commit`. 65 web tests failed and `4705b24` was committed anyway.
-- **(3) Architectural root cause:** a pipe returns the exit code of its last command, so `grep` reported success. The failures themselves did not come back: the same commit passed all 366 web tests when run from the full project path. The likely cause is the working directory of that shell, but this was not proven.
+- **(3) Architectural root cause:** a pipe returns the exit code of its last command, so `grep` reported success. The failures themselves did not come back: the same commit passed all 366 web tests when run from the full project path. The cause was found during Bonus A1 (2026-12-25): the shell was in `c:\…` with a small drive letter. Vitest then loads itself twice, once as `c:` and once as `C:`, and most suites fail with "Cannot read properties of undefined (reading 'config')". The same commit passes from `C:\…`.
 - **(4) Verified manual fix:** no code change was needed. Checks now write to a log file, and only their own exit code allows a commit. The complete suite was run again on later commits of the branch and passed.
 
 ## 32. The first feed page could remove a post that had just arrived
