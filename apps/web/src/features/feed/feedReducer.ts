@@ -95,7 +95,10 @@ export function feedReducer(state: FeedState, action: FeedAction): FeedState {
     case 'loaded':
       return {
         ...state,
-        posts: action.append ? appendUnique(state.posts, action.page.items) : appendUnique([], action.page.items),
+        posts: action.append
+          ? appendUnique(state.posts, action.page.items)
+          : // Already here means it arrived while this page was being read, so it is newer.
+            [...state.posts.filter((p) => !action.page.items.some((q) => q._id === p._id)), ...appendUnique([], action.page.items)],
         nextCursor: action.page.nextCursor,
         phase: 'ready',
         loadingMore: false,

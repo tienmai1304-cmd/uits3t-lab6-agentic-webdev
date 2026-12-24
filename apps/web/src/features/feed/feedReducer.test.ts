@@ -136,6 +136,11 @@ describe('feedReducer: dedupe against the Pusher echo', () => {
     expect(ids(s)).toEqual(['temp-1', 'other', 'a']);
   });
 
+  it('a first page that was read before my post was stored does not remove it', () => {
+    const s = run({ type: 'remoteInserted', post: post('mine') }, { type: 'loaded', page: { items: [post('a')], nextCursor: null }, append: false });
+    expect(ids(s)).toEqual(['mine', 'a']);
+  });
+
   it('a page loaded later does not duplicate a post that arrived over realtime', () => {
     const s = run(loaded(post('a')), { type: 'remoteInserted', post: post('b') }, {
       type: 'loaded',
