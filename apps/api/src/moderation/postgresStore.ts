@@ -32,10 +32,11 @@ export function createPostgresModeration(connectionString: string): Moderation &
       },
       async grant(uid, name) {
         await prisma.$transaction(async (tx) => {
-          const role = await tx.role.upsert({ where: { name }, create: { name }, update: {} });
-          await tx.user.upsert({ where: { uid }, create: { uid }, update: {} });
-          const userUid_roleId = { userUid: uid, roleId: role.id };
-          await tx.userRole.upsert({ where: { userUid_roleId }, create: userUid_roleId, update: {} });
+          // INSERT … ON CONFLICT DO NOTHING. An upsert with an empty update reads first, and two at once then both insert.
+          await tx.role.createMany({ data: { name }, skipDuplicates: true });
+          await tx.user.createMany({ data: { uid }, skipDuplicates: true });
+          const role = await tx.role.findUniqueOrThrow({ where: { name } });
+          await tx.userRole.createMany({ data: { userUid: uid, roleId: role.id }, skipDuplicates: true });
         });
       },
       async revoke(uid, name) {
