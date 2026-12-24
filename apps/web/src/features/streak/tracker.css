@@ -1,0 +1,43 @@
+/* HW 3 — streak tracker */
+/* minmax(0, …): the wide table and the story strip scroll inside their own boxes, not the page. */
+.hw3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.hw3-top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-5); align-items: stretch; }
+@media (max-width: 860px) { .hw3-top { grid-template-columns: 1fr; } }
+
+.streak-card { display: grid; gap: var(--space-3); }
+.streak-count { margin: 0; display: flex; align-items: baseline; gap: var(--space-4); flex-wrap: wrap; }
+.streak-num { font-size: clamp(4rem, 12vw, 7.5rem); line-height: 0.9; font-weight: 700; color: var(--c-accent); font-variant-numeric: tabular-nums; }
+.streak-label { font-size: 1.25rem; max-width: 16ch; }
+.streak-meta { margin: 0; color: #d6d6dc; font-size: 0.85rem; }
+.streak-form { display: flex; align-items: center; gap: var(--space-3); }
+.form-list { display: flex; gap: var(--space-1); list-style: none; padding: 0; margin: 0; }
+.form-chip { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-s); font-family: var(--font-mono); font-weight: 700; }
+.form-chip--W { background: var(--c-ok); color: #fff; }
+.form-chip--D { background: #f3f3f3; color: var(--c-ink); }
+.form-chip--L { background: var(--c-danger); color: #fff; }
+
+.hw3-side h3 { margin-top: 0; }
+.relegation-summary { display: grid; gap: var(--space-3); margin: 0; }
+.relegation-summary div { display: flex; justify-content: space-between; gap: var(--space-4); border-bottom: 1px solid var(--c-muted); padding-bottom: var(--space-2); }
+.relegation-summary dt { font-weight: 500; }
+.relegation-summary dd { margin: 0; font-family: var(--font-mono); }
+.hw3-next { margin: var(--space-4) 0 0; font-size: 0.85rem; }
+
+/* relative: keeps the absolutely positioned .visually-hidden texts inside the scroll box. */
+.table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--c-line); border-radius: var(--radius-m); background: var(--c-surface); }
+.standings { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.standings caption { text-align: left; padding: var(--space-3) var(--space-4); font-weight: 500; }
+.standings th, .standings td { padding: var(--space-2) var(--space-3); text-align: right; border-top: 1px solid var(--c-muted); white-space: nowrap; }
+.standings th[scope='row'], .standings thead th:nth-child(2) { text-align: left; }
+.standings thead th { font-family: var(--font-mono); font-size: 0.8rem; }
+.standings abbr { text-decoration: none; }
+.standings tr.is-club { font-weight: 700; box-shadow: inset 4px 0 0 var(--c-ink); }
+.standings tr.is-drop { background: #fdecec; }
+.standings tr.is-last-safe td, .standings tr.is-last-safe th { border-bottom: 3px dashed var(--c-danger); }
+.drop-tag { margin-left: var(--space-2); font-size: 0.7rem; font-weight: 500; font-family: var(--font-mono); color: #a31515; }
+.move--up { color: #1b5e20; }
+.move--down { color: #a31515; }
+.matchday-controls { margin-top: var(--space-4); }
+.matchday-controls p { margin: 0; font-size: 0.85rem; }
+.hw3-latest { min-height: 1.5em; margin: var(--space-4) 0 0; font-size: 0.9rem; }
+.hw3 .story { flex-basis: 230px; }

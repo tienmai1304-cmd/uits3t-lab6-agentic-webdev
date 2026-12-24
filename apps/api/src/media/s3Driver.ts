@@ -1,6 +1,6 @@
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { SIGNED_URL_TTL_SECONDS, type AllowedMime } from './policy.js';
+import { SIGNED_URL_TTL_SECONDS, type UploadMime } from './policy.js';
 import type { StorageDriver } from './storage.js';
 
 export interface S3DriverConfig {
@@ -22,11 +22,15 @@ export function createS3Driver(cfg: S3DriverConfig): StorageDriver {
   const client = new S3Client({
     region: cfg.region ?? 'auto',
     ...(cfg.endpoint ? { endpoint: cfg.endpoint } : {}),
+    // The default (WHEN_SUPPORTED) puts the CRC32 of an empty body into presigned URLs.
+    requestChecksumCalculation: 'WHEN_REQUIRED',
     credentials: { accessKeyId: cfg.accessKeyId, secretAccessKey: cfg.secretAccessKey },
   });
+  const publicUrl = (key: string) => `${cfg.cdnBaseUrl.replace(/\/$/, '')}/${key}`;
   return {
+    publicUrl,
     name: cfg.endpoint ? 'r2' : 's3',
-    async presignPut(key, mimeType: AllowedMime, size) {
+    async presignPut(key, mimeType: UploadMime, size) {
       const command = new PutObjectCommand({ Bucket: cfg.bucket, Key: key, ContentType: mimeType, ContentLength: size });
       const uploadUrl = await getSignedUrl(client, command, {
         expiresIn: SIGNED_URL_TTL_SECONDS,
@@ -34,7 +38,7 @@ export function createS3Driver(cfg: S3DriverConfig): StorageDriver {
       });
       return {
         uploadUrl,
-        publicUrl: `${cfg.cdnBaseUrl.replace(/\/$/, '')}/${key}`,
+        publicUrl: publicUrl(key),
         key,
         expiresIn: SIGNED_URL_TTL_SECONDS,
         headers: { 'Content-Type': mimeType },

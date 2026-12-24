@@ -6,6 +6,10 @@ const NAV = [
   { to: '/exercises/1-1', label: 'Ex 1' },
   { to: '/exercises/2-1', label: 'Ex 2' },
   { to: '/exercises/3-1', label: 'Ex 3' },
+  { to: '/homework/1', label: 'HW 1' },
+  { to: '/homework/2', label: 'HW 2' },
+  { to: '/homework/3', label: 'HW 3' },
+  { to: '/pulse', label: 'Pulse' },
 ] as const;
 
 export function Layout() {
@@ -16,7 +20,7 @@ export function Layout() {
       </a>
       <div className="frame">
         <header className="site-header">
-          <Link to="/" aria-label="S3T Lab 6 home">
+          <Link to="/" aria-label="S3T Lab6 home">
             <Logo />
           </Link>
           <nav aria-label="Primary">

@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { applyPatch as applyUnified } from 'diff';
 import { resolve, sep } from 'node:path';
 
 export interface PatchInput {
@@ -38,4 +39,26 @@ export async function applyPatch(root: string, input: PatchInput): Promise<Patch
   if (count !== 1) return { ok: false, message: `Expected exactly 1 match for the search text, found ${count}` };
   await writeFile(target, source.replace(input.find, input.replace));
   return { ok: true, message: `Patched ${input.path}`, diff: previewDiff(input.path, input.find, input.replace) };
+}
+
+/**
+ * MUTATING executor for HW2: applies a unified diff (as produced by the MCP tool
+ * `propose_a11y_patch`) to one file inside `root`. Refuses paths outside the
+ * workspace and diffs whose context no longer matches (stale preview).
+ */
+export async function applyUnifiedDiff(root: string, file: string, diff: string): Promise<PatchResult> {
+  const absRoot = resolve(root);
+  const target = resolve(absRoot, file);
+  if (!target.startsWith(absRoot + sep)) return { ok: false, message: `Refused: ${file} is outside the workspace` };
+  let source: string;
+  try {
+    source = await readFile(target, 'utf8');
+  } catch {
+    return { ok: false, message: `File not found: ${file}` };
+  }
+  // jsdiff auto-converts CRLF/LF between the diff and a Windows checkout.
+  const patched = applyUnified(source, diff);
+  if (patched === false) return { ok: false, message: `Diff does not apply cleanly to ${file}; re-run propose_a11y_patch` };
+  await writeFile(target, patched);
+  return { ok: true, message: `Patched ${file}`, diff };
 }

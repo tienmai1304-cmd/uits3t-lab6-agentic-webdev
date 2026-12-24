@@ -42,7 +42,8 @@
 .nav-link:hover { background: var(--c-muted); }
 .nav-link.active { background: var(--c-accent); }
 
-main { padding: var(--space-7) 0; outline: none; }
+/* Keeps the footer below the fold while a lazy route loads, so it is not pushed out of view (CLS). */
+main { padding: var(--space-7) 0; outline: none; min-height: calc(100vh - 100px); }
 
 .site-footer {
   background: var(--c-ink);
@@ -66,3 +67,4 @@ main { padding: var(--space-7) 0; outline: none; }
 .auth-panel { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 .auth-panel p { margin: 0; font-size: 1.1rem; }
 .auth-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.auth-switch { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin: var(--space-4) 0 0; }

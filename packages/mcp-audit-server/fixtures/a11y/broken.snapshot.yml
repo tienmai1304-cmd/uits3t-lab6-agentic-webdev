@@ -1,0 +1,24 @@
+- banner:
+  - link:
+    - /url: /
+  - navigation "Primary":
+    - link "Feed":
+      - /url: /feed
+- main:
+  - heading "Evidence feed" [level=1]
+  - heading "Latest posts" [level=3]
+  - article:
+    - heading "@mod_team" [level=4]
+    - paragraph: Timeline of the disputed round.
+    - button
+    - button "Verify evidence"
+    - link:
+      - /url: /post/p2
+  - textbox
+  - text: Image
+  - button "Image"
+  - checkbox
+  - combobox:
+    - option "Newest" [selected]
+  - button "Post evidence"
+  - heading "Stories" [level=2]

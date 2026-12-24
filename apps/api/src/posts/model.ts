@@ -11,11 +11,16 @@ const PostSchema = new Schema(
     username: { type: String, required: true, trim: true, maxlength: 40 },
     caption: { type: String, required: true, trim: true, maxlength: 280 },
     mediaUrl: { type: String, required: true },
+    // Reactions store verified uids (Firebase/demo), so a user can like/verify at most once.
+    likedBy: { type: [String], default: [] },
+    verifiedBy: { type: [String], default: [] },
   },
   { timestamps: true },
 );
 
 PostSchema.index({ createdAt: -1 });
+// Keyset pagination sorts by { createdAt: -1, _id: -1 } (see posts/cursor.ts).
+PostSchema.index({ createdAt: -1, _id: -1 });
 PostSchema.index({ authorUid: 1, createdAt: -1 });
 
 export type PostDoc = InferSchemaType<typeof PostSchema> & { _id: unknown };

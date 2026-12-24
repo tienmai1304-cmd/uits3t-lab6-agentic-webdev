@@ -1,0 +1,174 @@
+/* S3T Pulse shell and pages. Colours come from theme.css tokens only. */
+.pulse {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-bg);
+  color: var(--c-ink);
+}
+.pulse-header,
+.pulse > main,
+.pulse-footer {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: clamp(var(--space-4), 4vw, var(--space-6));
+}
+.pulse > main { flex: 1; min-height: calc(100vh - 60px); padding-block: var(--space-6) var(--space-8); }
+.pulse-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  padding-block: var(--space-4);
+}
+.pulse-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); text-decoration: none; font-weight: 500; }
+.pulse-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pulse-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  padding-block: var(--space-5);
+  font-size: 0.875rem;
+  color: var(--c-ink-soft);
+}
+.pulse-footer p { margin: 0; }
+.pulse-footer a { display: inline-flex; align-items: center; min-height: var(--tap-min); }
+.pulse-notice {
+  position: fixed;
+  inset: auto auto var(--space-4) 50%;
+  transform: translateX(-50%);
+  max-width: min(560px, calc(100vw - 32px));
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-s);
+  background: var(--c-ink);
+  color: var(--c-on-ink);
+  z-index: 20;
+}
+
+.pulse-hero { max-width: 760px; padding-block: var(--space-5) var(--space-7); }
+.pulse-hero h1 { line-height: 1.2; }
+.pulse-hero p { font-size: 1.1rem; max-width: 60ch; }
+.pulse-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+/* The reserved scrollbar gutter shows the page background next to the dark shell. */
+html:has(.pulse[data-theme='dark']) { background: #101117; color-scheme: dark; }
+html:has(.pulse[data-theme='dark']) body { background: #101117; }
+@media (max-width: 480px) {
+  .pulse .nav-link { padding-inline: var(--space-2); }
+  .pulse-header .nav-list { gap: 0; }
+}
+
+/* Shared primitives re-coloured with theme tokens */
+.pulse .btn { color: var(--c-on-ink); }
+.pulse .btn--ghost { color: var(--c-ink); }
+.pulse .btn--ghost[aria-pressed='true'] { background: var(--c-accent); color: var(--c-accent-ink); border-color: var(--c-accent); }
+.pulse .btn--accent { color: var(--c-accent-ink); }
+.pulse .nav-link.active { color: var(--c-accent-ink); }
+.pulse .skip-link { color: var(--c-on-ink); }
+.pulse .card--dark { background: #191a23; color: #fff; }
+.pulse .dialog { background: var(--c-surface); color: var(--c-ink); }
+.pulse .dialog-close { background: var(--c-surface); color: var(--c-ink); }
+.pulse .field input,
+.pulse .field textarea,
+.pulse .field select { background: var(--c-field); width: 100%; }
+
+/* Dossiers */
+.pulse-titlebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-5); }
+.pulse-titlebar h1 { margin: 0; }
+.pulse-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.pulse-error p { margin: 0; max-width: 60ch; }
+.dossier-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 var(--space-5); }
+.dossier-results { font-size: 0.9rem; color: var(--c-ink-soft); }
+.dossier-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); }
+/* As tall as three cards, so the section below does not jump when they arrive. */
+.latest-loading { min-height: 723px; margin: 0; }
+.dossier-card { padding: var(--space-5); border-radius: var(--radius-m); }
+.dossier-card h2, .dossier-card h3 { font-size: 1.35rem; margin-bottom: var(--space-2); }
+.dossier-card p { max-width: 70ch; }
+.dossier-link { display: inline-flex; align-items: center; min-height: var(--tap-min); }
+.dossier-count { font-weight: 500; font-variant-numeric: tabular-nums; }
+.dossier-card .dossier-count { margin: 0; }
+.dossier-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-bottom: var(--space-2); font-size: 0.875rem; color: var(--c-ink-soft); }
+.back-link { display: inline-flex; align-items: center; min-height: var(--tap-min); }
+.tag-list { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: 0; margin: 0 0 var(--space-5); color: var(--c-ink-soft); overflow-wrap: anywhere; }
+
+/* The dossier decides its layout from its own width, so it also works inside narrow parents. */
+.dossier-container { container: dossier / inline-size; }
+.dossier-layout { position: relative; overflow: clip; min-height: 480px; }
+.dossier-layout h1 { overflow-wrap: anywhere; }
+.dossier-summary { font-size: 1.1rem; max-width: 62ch; }
+.drawer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(360px, 92%);
+  overflow-y: auto;
+  padding: var(--space-5);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-m);
+  transform: translateX(100%);
+  visibility: hidden;
+  /* Visibility waits for the slide-out, but flips at once on opening: a still-hidden element cannot take focus. */
+  transition: transform 0.2s ease, visibility 0s 0.2s;
+}
+.drawer[data-open='true'] { transform: none; visibility: visible; transition: transform 0.2s ease; }
+.drawer-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-4); }
+.drawer-head h2 { margin: 0; font-size: 1.35rem; }
+.drawer-toggle { margin-bottom: var(--space-5); }
+@container dossier (min-width: 780px) {
+  .dossier-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-6); align-items: start; }
+  .drawer { position: static; width: auto; transform: none; visibility: visible; }
+  .drawer-toggle, .drawer-close { display: none; }
+}
+.evidence-list { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-4); }
+.evidence-list h3 { font-size: 1rem; margin-bottom: var(--space-1); }
+.evidence-list p { margin-bottom: var(--space-1); font-size: 0.95rem; }
+.evidence-source { display: inline-flex; align-items: center; min-height: var(--tap-min); }
+.dialog.dossier-dialog { width: min(640px, calc(100vw - 32px)); }
+.evidence-row { border: 1px solid var(--c-line); border-radius: var(--radius-s); margin: 0 0 var(--space-4); padding: var(--space-4); }
+.evidence-row legend { font-weight: 500; padding-inline: var(--space-1); }
+
+/* Petition */
+.petition { margin-block: var(--space-5); padding-block: var(--space-5); border-block: 1px solid var(--c-line); max-width: 560px; }
+.petition h2 { font-size: 1.35rem; margin-bottom: var(--space-2); }
+.petition-count { margin-bottom: var(--space-2); font-variant-numeric: tabular-nums; }
+.petition-count strong { font-size: 2rem; font-weight: 700; }
+.petition-bar { display: block; width: 100%; height: 12px; margin-bottom: var(--space-4); appearance: none; border: 1px solid var(--c-line); border-radius: 6px; background: var(--c-field); overflow: hidden; }
+.petition-bar::-webkit-progress-bar { background: var(--c-field); }
+.petition-bar::-webkit-progress-value { background: var(--c-ink); }
+.petition-bar::-moz-progress-bar { background: var(--c-ink); }
+.petition-done { margin: 0; font-weight: 500; }
+.petition .field-error { margin-top: var(--space-3); }
+
+/* Reels */
+.reel-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-7); }
+.reel { max-width: 860px; }
+.reel-frame { position: relative; border-radius: var(--radius-m); overflow: hidden; background: #000; }
+.reel-video { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.hud { position: absolute; inset: var(--space-3) var(--space-3) auto auto; width: min(34%, 230px); pointer-events: none; color: #fff; }
+.hud-plot { display: block; width: 100%; background: rgb(16 17 23 / 0.72); border-radius: var(--radius-s) var(--radius-s) 0 0; }
+.hud-text { display: block; min-height: 4.9em; padding: var(--space-2); background: rgb(16 17 23 / 0.9); border-radius: 0 0 var(--radius-s) var(--radius-s); font-size: 0.75rem; line-height: 1.45; font-variant-numeric: tabular-nums; white-space: pre-wrap; }
+@media (max-width: 600px) { .hud-text { display: none; } .hud-plot { border-radius: var(--radius-s); } }
+.reel-info { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-top: var(--space-4); }
+.reel-info h2, .reel-info h3 { font-size: 1.25rem; margin-bottom: var(--space-1); }
+.reel-summary { margin: 0; max-width: 70ch; }
+.dossier-body section > h2 { font-size: 1.35rem; }
+.dossier-body .reel { margin-bottom: var(--space-5); }
+.field-help { margin: 0; font-size: 0.875rem; color: var(--c-ink-soft); }
+
+/* Man Dan FC tracker, re-coloured for the dark theme */
+.pulse .standings tr.is-drop { background: var(--c-drop-row); }
+.pulse .drop-tag, .pulse .move--down { color: var(--c-drop-text); }
+.pulse .move--up { color: var(--c-rise-text); }
+.pulse .form-chip--W, .pulse .form-chip--L { color: var(--c-on-ink); }
+.pulse .matchday-controls .btn { min-height: var(--tap-min); }
+.pulse .form-chip--D { color: #191a23; }
+.pulse .story, .pulse .stories-nav { background: var(--c-surface); }
+.pulse .stories-nav:hover, .pulse .story-avatar { background: var(--c-accent); color: var(--c-accent-ink); }
+.pulse-streak { margin-top: var(--space-7); }
+.pulse-streak p { max-width: 60ch; }

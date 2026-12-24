@@ -34,7 +34,7 @@ test('feed: delta broadcast prepends once and duplicate _id is ignored', async (
   await expect(page.getByText('rejected: 1')).toBeVisible();
   const verify = posts.first().getByRole('button', { name: 'Verify evidence' });
   await verify.click();
-  await expect(posts.first().getByRole('button', { name: 'Remove verification' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(verify).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('signed direct upload: sign → PUT to bucket → post saved', async ({ page }) => {

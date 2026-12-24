@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import type { Post } from '../../types/post';
-import { createPost, requestSignature, validateFile } from './mediaApi';
-import { uploadWithProgress } from './uploadWithProgress';
+import { validateFile } from './mediaApi';
+import { publishPost } from './publishPost';
 
 type Phase = 'idle' | 'signing' | 'uploading' | 'saving' | 'done' | 'error';
 
@@ -47,13 +47,11 @@ export function MediaUpload({ getToken, username, onPosted }: MediaUploadProps) 
 
     abortRef.current = new AbortController();
     try {
-      setPhase('signing');
-      const signed = await requestSignature(token, file);
-      setPhase('uploading');
-      setProgress(0);
-      await uploadWithProgress(signed.uploadUrl, file, signed.headers, setProgress, abortRef.current.signal);
-      setPhase('saving');
-      const post = await createPost(token, { caption, mediaUrl: signed.publicUrl, username });
+      const post = await publishPost(
+        token,
+        { file, caption, username },
+        { onPhase: setPhase, onProgress: setProgress, signal: abortRef.current.signal },
+      );
       setResult(post);
       setPhase('done');
       onPosted?.(post);

@@ -6,6 +6,9 @@
   box-sizing: border-box;
 }
 
+/* Reserve the scrollbar's space so lazily loaded long pages don't shift the centred frame (CLS). */
+html { scrollbar-gutter: stable; }
+
 html,
 body {
   margin: 0;

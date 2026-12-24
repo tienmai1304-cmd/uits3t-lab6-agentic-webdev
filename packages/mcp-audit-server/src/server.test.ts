@@ -24,10 +24,10 @@ describe('mcp-audit-server over JSON-RPC', () => {
     vi.restoreAllMocks();
   });
 
-  it('lists both tools with JSON Schemas and read-only annotations', async () => {
-    const { tools } = await ctx.client.listTools();
-    const names = tools.map((t) => t.name).sort();
-    expect(names).toEqual(['audit_wcag_buttons', 'check_env_leaks']);
+  it('lists the directory tools with JSON Schemas and read-only annotations', async () => {
+    const { tools: all } = await ctx.client.listTools();
+    const tools = all.filter((t) => ['audit_wcag_buttons', 'check_env_leaks', 'scan_env_secrets'].includes(t.name));
+    expect(tools).toHaveLength(3);
     for (const t of tools) {
       expect(t.inputSchema.properties).toHaveProperty('dir');
       expect(t.outputSchema).toBeDefined();
@@ -64,6 +64,6 @@ describe('mcp-audit-server over JSON-RPC', () => {
     const escape = await ctx.client.callTool({ name: 'audit_wcag_buttons', arguments: { dir: '../../..' } });
     expect((escape.content as { text: string }[])[0]!.text).toMatch(/outside the workspace root/);
     // Server is still alive afterwards.
-    expect((await ctx.client.listTools()).tools).toHaveLength(2);
+    expect((await ctx.client.listTools()).tools.length).toBeGreaterThanOrEqual(3);
   });
 });

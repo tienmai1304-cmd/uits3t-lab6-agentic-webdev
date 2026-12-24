@@ -53,3 +53,12 @@ export async function readGitignore(root: string): Promise<string> {
     return '';
   }
 }
+
+/** Reads one text file inside the workspace root (size-bounded). */
+export async function readInside(root: string, file: string): Promise<string> {
+  const target = resolveInside(root, file);
+  const info = await stat(target);
+  if (!info.isFile()) throw new Error(`"${file}" is not a file`);
+  if (info.size > MAX_FILE_BYTES) throw new Error(`"${file}" is larger than ${MAX_FILE_BYTES} bytes`);
+  return readFile(target, 'utf8');
+}

@@ -13,6 +13,92 @@ One monorepo for every Lab 6 exercise. Each exercise is its own route in the web
 | `/exercises/2-2` | 2.2 ToolLoopAgent & Playwright MCP | `packages/qa-agent` |
 | `/exercises/3-1` | 3.1 AGENTS.md & CI gates | `AGENTS.md`, `.github/workflows/ci.yml`, `tests/e2e` |
 | `/exercises/3-2` | 3.2 Job-winning skills in 2026 | `apps/web/src/features/career` |
+| `/homework/1` (+ `/homework/1/post/:id`) | HW 1 media social platform | `apps/web/src/homework/Hw1MediaPlatform.tsx`, `features/feed`, `apps/api/src/routes/posts.ts` |
+| `/homework/2`, `/homework/3` | HW 2 MCP server and QA agent, HW 3 streak tracker | see the sections below |
+| `/pulse/*` | Mini project: S3T Pulse | `apps/web/src/pulse`, `apps/api/src/pulse` |
+
+## Mini project — S3T Pulse
+`/pulse` is a product of its own, built in four milestones (`git log --oneline --grep "pulse-m"`). All people, matches and numbers are made up.
+
+| Concern | How | Code |
+| --- | --- | --- |
+| Shell | own landmarks and skip link, state and dispatch in separate contexts, light and dark tokens with tested contrast | `pulse/state`, `pulse/components/PulseLayout.tsx` |
+| Dossiers | CRUD with owner and moderator rules; evidence drawer that reacts to its container (`@container`), not the window | `apps/api/src/routes/pulseDossiers.ts`, `pulse/pages` |
+| Petition | signature and `$inc` in one MongoDB transaction; a unique index and a request id make retries safe | `apps/api/src/pulse/mongoRepository.ts` |
+| Live counters | Pusher `pulse` / `petition.updated` with absolute counts, sent by the route or by a change stream | `apps/api/src/pulse/changeStream.ts`, `pulse/hooks/usePetitionFeed.ts` |
+| Reels | presigned PUT (MP4, 50 MB) with progress and cancel; HUD drawn per video frame with `requestVideoFrameCallback` | `pulse/publishReel.ts`, `pulse/components/RecoilHud.tsx` |
+| Man Dan FC | the HW 3 tracker at `/pulse/tracker`, summary on the home page | `features/streak/StreakTracker.tsx` |
+| Browser agent | WebMCP tools `open_dossier`, `sign_petition` (consent dialog on every call), `summarize_streak`; `/llms.txt` | `pulse/agent`, `apps/web/public/llms.txt` |
+| QA agent | `npm run qa:pulse`: HW 2 server and agent on every Pulse page | `packages/qa-agent/src/pulseRoutes.ts` |
+| Hardening | CSP and other headers generated from the build settings, deny-all CSP on the API, error boundary per page | `apps/web/security`, `apps/api/src/http/securityHeaders.ts` |
+
+```bash
+bash scripts/s3t_pulse_verify.sh                     # all gates, prints [CHECK 1..5] VERIFIED (Git Bash on Windows)
+PW_CHANNEL=chrome bash scripts/s3t_pulse_verify.sh   # with the installed Chrome
+npm run test:preview                                 # production build under its real CSP
+MONGODB_TEST_URI=mongodb://…/pulse_test?replicaSet=rs0 npx vitest run apps/api/src/pulse   # petition on a real replica set
+```
+WebMCP is a draft that changes often. The adapter supports the three published shapes; in Chrome it needs `--enable-blink-features=WebMCP`. Without it the page works as usual.
+Deployment: [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Homework 1 — #JusticeForHimassTanVuu media social platform
+`/homework/1` composes the exercise modules into one signed-in product page (`git log --oneline --grep "(hw1)"`).
+
+| Concern | How | Code |
+| --- | --- | --- |
+| Signed-in gate | Ex 0.1 `AuthForm` in the native `<dialog>`, auto-opened while signed out | `features/auth/SignInGate.tsx` |
+| Feed | `GET /api/v2/posts?cursor=` keyset pagination (`{ createdAt: -1, _id: -1 }`, 20/page, opaque base64url cursor); `usePosts()` aborts on unmount, Zod-parses every page, `loadMore()` | `apps/api/src/posts/cursor.ts`, `features/feed/usePosts.ts` |
+| Stories | APG carousel: focusable region with `aria-roledescription="carousel"`, prev/next buttons, ←/→/Home/End | `features/feed/StoriesStrip.tsx` |
+| Upload | Zod `ComposerSchema` → `POST /api/v2/media/sign` (TTL 120 s) → direct `PUT` to R2/S3/dev bucket with live progress → `POST /api/v2/posts` | `features/feed/PostComposer.tsx`, `features/media/publishPost.ts` |
+| Optimistic insert | `temp-<uuid>` card with preview + progress, swapped for the server post; on failure rolled back into a `role="alert"` banner with Retry/Discard | `features/feed/feedReducer.ts`, `useOptimisticPublish.ts` |
+| Realtime | API triggers `posts` / `post.created` via the `pusher` server SDK after insert (no-op without keys); web dedupes by `_id` and by the signed bucket URL when the echo beats our own response | `apps/api/src/realtime/publisher.ts`, `features/feed/usePusherDelta.ts` |
+| Detail | `/homework/1/post/:id` lightbox in `<dialog>`; deep links use `GET /api/v2/posts/:id` | `features/feed/PostLightbox.tsx` |
+| Like / verify | `PATCH /api/v2/posts/:id/{like,verify}` with absolute booleans (idempotent) behind the bearer guard; optimistic toggle with rollback and stale-response guard | `routes/posts.ts`, `features/feed/useReactions.ts` |
+| Guardrails | 401 on every mutation route (route discovery test), axe + zero-console Playwright flow | `apps/api/src/auth/mutationRoutes.test.ts`, `tests/e2e/hw1.spec.ts` |
+
+API surface used by HW 1:
+
+| Method | Path | Auth | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/v2/posts?cursor=&limit=` | public | `{ items, nextCursor }`, limit ≤ 50 |
+| GET | `/api/v2/posts/:id` | public | 404 when missing |
+| POST | `/api/v2/media/sign` | Bearer | `{ mimeType, size }` → presigned PUT (120 s) |
+| POST | `/api/v2/posts` | Bearer | JSON metadata only; publishes `post.created` |
+| PATCH | `/api/v2/posts/:id/verify` | Bearer | `{ verified: boolean }` |
+| PATCH | `/api/v2/posts/:id/like` | Bearer | `{ liked: boolean }` |
+
+Demo mode needs no keys (demo auth, in-memory posts, dev bucket, in-browser bus that replays the Pusher echo). Real services: `VITE_FIREBASE_*`, `VITE_PUSHER_KEY/CLUSTER` in `apps/web/.env.local`; `MONGODB_URI`, `R2_*`/`CDN_BASE_URL`, `FIREBASE_PROJECT_ID` (+ `GOOGLE_APPLICATION_CREDENTIALS`), `PUSHER_APP_ID/KEY/SECRET/CLUSTER` in `apps/api/.env` — then set `ALLOW_DEMO_AUTH=false`.
+
+## Homework 2 — Web-dev MCP server & self-healing QA agent
+`/homework/2` documents the tools, replays a recorded run and lets you play the approver (`git log --oneline --grep "(hw2)"`).
+
+| Piece | How | Code |
+| --- | --- | --- |
+| `scan_env_secrets` | regex scanners + TypeScript AST pass over string literals assigned to `*key*/*secret*/*token*`; flags `.env` files git does not ignore; masked excerpts | `packages/mcp-audit-server/src/secrets/` |
+| `audit_wcag_route` | headless Playwright (bundled Chromium, falls back to Chrome/Edge), localhost allowlist, `ariaSnapshot()` → `parseA11ySnapshot()` (unnamed button/link, input without name, image without alt, heading jumps) | `src/a11y/auditRoute.ts`, `src/a11y/parseA11ySnapshot.ts` |
+| `propose_a11y_patch` | `{ file, violation }` → unified diff (jsdiff), never writes | `src/patch/proposeA11yPatch.ts` |
+| Agent | `ToolLoopAgent` with the 3 tools, `stopWhen: isStepCount(15)`, `toolApproval: { propose_a11y_patch: 'user-approval' }`; approved diffs applied by `applyUnifiedDiff` | `packages/qa-agent/src/selfHealingAgent.ts`, `applyPatch.ts`, `healRun.ts` |
+| CLI | `npm run qa:agent -- --route /homework/1 [--wait-for "Sign in"] [--transcript run.json]`; without `ANTHROPIC_API_KEY` (or with `--offline`) it runs the two read-only tools only | `packages/qa-agent/src/healCli.ts` |
+| Recorded run | `npm run record:demo -w @lab6/qa-agent`: scripted model, real MCP server, real Chromium, real diffs, fixture workspace | `packages/qa-agent/src/demo/recordDemo.ts` → `apps/web/src/homework/hw2/recordedRun.json` |
+| Tests | diff generation, mock-model approval/denial/step cap, local-fixture route audit, Playwright + axe for the page | `*.test.ts` next to each module, `tests/e2e/hw2.spec.ts` |
+
+Git Bash rewrites `/homework/1` arguments into Windows paths; use PowerShell/cmd or prefix `MSYS_NO_PATHCONV=1`.
+
+## Homework 3 — Man Dan FC streak tracker, CI/CD & observability
+`/homework/3` tracks a fictional club's losing run live (`git log --oneline --grep "(hw3)"`). Architecture diagrams and deploy notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+| Concern | How | Code |
+| --- | --- | --- |
+| Data contracts | Zod `Match` (score required iff played), `StandingRow` (played = W+D+L, points = 3W+D), `FanReaction` (≤ 140 chars); fictional seed validated at load | `features/streak/schemas.ts`, `seed.ts` |
+| Streak | pure `computeStreak()`: current + longest losing run; draws break it, postponed/scheduled ignored, unsorted input and same-day kick-offs handled | `features/streak/computeStreak.ts` |
+| Table | pure `rankTable()` (points → GD → goals → name), `relegationDelta()` (position, gap to safety, places moved since last matchday), `applyResult()` | `features/streak/relegation.ts` |
+| UI | counter in an `aria-live="polite"` + `aria-atomic` region; `<table>` with `<caption>`, `scope` headers, drop zone and arrows spelled out in text | `StreakCounter.tsx`, `StandingsTable.tsx` |
+| Realtime | `matchday` channel through the shared realtime adapter (Pusher with keys, demo bus without); payloads Zod-validated; reducer idempotent per match id | `useMatchday.ts`, `leagueReducer.ts` |
+| Fan stories | reactions mapped onto the HW 1 `StoriesStrip` carousel; a post-match reaction follows each result | `fanStories.ts` |
+| Observability | `@sentry/react` `browserTracingIntegration()`, `Sentry.ErrorBoundary`, web-vitals LCP/INP/CLS → `Sentry.setMeasurement`; no-op without `VITE_SENTRY_DSN` | `lib/observability.ts`, `components/AppErrorBoundary.tsx` |
+| CI | streak regression step, Vitest, Playwright + axe, Lighthouse CI (`lighthouserc.json`, accessibility ≥ 0.95 is an error), one `CI required checks` gate | `.github/workflows/ci.yml` |
+
+Local Lighthouse: `npm run lhci` (builds, serves `vite preview` on :4173, audits `/`, `/homework/1-3`). Last local run: accessibility 1.00 on all four routes, performance 0.99–1.00.
 
 ## Stack
 React 19 (`createRoot`) · TypeScript strict · Zod v4 · React Router 7 · Vite · Express 5 · Mongoose 9.13 · Multer 2.5 · R2/S3 presigner · Firebase modular · pusher-js · `@modelcontextprotocol/server` v2 · AI SDK 7 `ToolLoopAgent` · Playwright MCP · Vitest · Playwright + axe
@@ -23,12 +109,14 @@ npm install
 npm run dev:api    # http://127.0.0.1:4000 — demo auth, in-memory posts, dev bucket emulator
 npm run dev        # http://localhost:5173
 ```
-Real services are optional: copy `apps/web/.env.example` → `apps/web/.env.local` (Firebase, Pusher) and `apps/api/.env.example` → `apps/api/.env` (MongoDB Atlas, Cloudflare R2, Firebase Admin).
+Real services are optional: copy `apps/web/.env.example` → `apps/web/.env.local` (Firebase, Pusher) and `apps/api/.env.example` → `apps/api/.env` (MongoDB Atlas, Cloudflare R2 or Cloudinary, Firebase Admin).
 
 ## Verify
 ```bash
 npm run typecheck && npm run lint && npm run audit:secrets && npm test
 npx playwright install chromium && npx playwright test   # or PW_CHANNEL=chrome npx playwright test
+npm run lhci                                             # Lighthouse CI, accessibility >= 0.95
+bash scripts/s3t_pulse_verify.sh                         # everything above, plus the penalty guard and CSP tests
 ```
 
 ## MCP & agent
@@ -36,6 +124,7 @@ npx playwright install chromium && npx playwright test   # or PW_CHANNEL=chrome 
 npm run start -w @lab6/mcp-audit-server                      # stdio MCP server (also registered in .mcp.json)
 npm run start:http -w @lab6/mcp-audit-server                 # Streamable HTTP on 127.0.0.1:3333/mcp
 ANTHROPIC_API_KEY=… npm start -w @lab6/qa-agent -- apps/web/src   # bounded QA agent, y/N patch approvals
+npm run qa:agent -- --route /homework/1 --wait-for "Sign in"         # HW 2 self-healing agent (read-only without a key)
 npm run snapshot -w @lab6/qa-agent -- http://localhost:5173/exercises/0-2   # Playwright MCP a11y audit
 ```
 
@@ -47,4 +136,5 @@ npm run snapshot -w @lab6/qa-agent -- http://localhost:5173/exercises/0-2   # Pl
 ## Deviations from the handout (with reasons)
 - **Mongoose 9.13** instead of 8.x: every 8.x release pins a `mongodb` driver with critical advisories.
 - **Model id** is configurable (`QA_MODEL`); the handout's `claude-3-5-sonnet-20241022` is retired.
-- **Dev bucket emulator** (`apps/api/src/media/localBucket.ts`) stands in for R2 when no keys are set. It enforces the same signature/expiry/content-type rules; production uses `s3Driver.ts`.
+- **Dev bucket emulator** (`apps/api/src/media/localBucket.ts`) stands in for R2 when no keys are set. It enforces the same signature/expiry/content-type rules; production uses `s3Driver.ts` or `cloudinaryDriver.ts`.
+- **Cloudinary uploads** (`cloudinaryDriver.ts`, contract route `POST /api/v2/media/sign-cloudinary`): a signature lives one hour, as the Homework 4 contract says, and cannot bind the file size. The id and format are signed and `overwrite=false`, so a replay cannot replace a file.

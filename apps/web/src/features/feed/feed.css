@@ -1,11 +1,28 @@
+.stories-carousel { position: relative; margin: 0 0 var(--space-6); }
+.stories-controls { display: flex; justify-content: flex-end; gap: var(--space-2); margin-bottom: var(--space-2); }
+.stories-nav {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border: 1px solid var(--c-ink);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+.stories-nav:hover { background: var(--c-accent); }
+/* The focusable region is the scroll container (WCAG 2.1.1 scrollable-region-focusable). */
+.stories-scroll {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  border-radius: var(--radius-m);
+}
+.stories-scroll:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 2px; }
 .stories {
   list-style: none;
   display: flex;
   gap: var(--space-4);
-  overflow-x: auto;
   padding: var(--space-2) var(--space-1) var(--space-4);
-  margin: 0 0 var(--space-6);
-  scroll-snap-type: x mandatory;
+  margin: 0;
 }
 .story {
   flex: 0 0 160px;
@@ -66,3 +83,19 @@
 .sim-ghost { color: #fff; border-color: #fff; }
 .sim-stats { color: var(--c-accent); margin: var(--space-4) 0 var(--space-2); font-size: 0.8rem; }
 .sim-log { list-style: none; padding: 0; margin: 0; font-size: 0.75rem; color: #cfcfcf; display: grid; gap: var(--space-1); }
+
+.hw1-feed { display: grid; gap: var(--space-5); margin-top: var(--space-6); }
+.hw1-more { justify-self: center; }
+.hw1-stream { display: grid; gap: var(--space-5); }
+.composer h3 { margin-bottom: var(--space-4); }
+.post-card--pending { opacity: 0.85; border-style: dashed; }
+.post-pending { display: grid; gap: var(--space-1); margin-bottom: var(--space-3); }
+.post-pending p { margin: 0; font-size: 0.8rem; }
+.post-action:disabled { opacity: 0.5; cursor: not-allowed; }
+.upload-banner { border-color: var(--c-danger); display: grid; gap: var(--space-3); }
+.upload-banner-title { margin: 0; font-weight: 500; color: var(--c-danger); }
+.upload-banner-list { display: grid; gap: var(--space-3); }
+.upload-banner-list p { margin: 0 0 var(--space-2); }
+.upload-banner-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.post-open { display: inline-flex; align-items: center; text-decoration: none; color: inherit; }
+.post-stats { margin: var(--space-3) 0 0; font-size: 0.75rem; color: var(--c-ink-soft); }

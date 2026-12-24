@@ -1,0 +1,110 @@
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "S3T Lab 6 home":
+    - /url: /
+    - text: S3T Lab6
+  - navigation "Primary":
+    - list:
+      - listitem:
+        - link "Ex 0":
+          - /url: /exercises/0-1
+      - listitem:
+        - link "Ex 1":
+          - /url: /exercises/1-1
+      - listitem:
+        - link "Ex 2":
+          - /url: /exercises/2-1
+      - listitem:
+        - link "Ex 3":
+          - /url: /exercises/3-1
+      - listitem:
+        - link "HW 1":
+          - /url: /homework/1
+      - listitem:
+        - link "HW 2":
+          - /url: /homework/2
+      - listitem:
+        - link "HW 3":
+          - /url: /homework/3
+  - link "View repo":
+    - /url: https://github.com/tienmai1304-cmd/uits3t-lab6-agentic-webdev
+- main:
+  - article:
+    - paragraph: Exercise 0.2 · Sprint 1
+    - heading "Native FormData, Stable Keys & Delta Feed Sync" [level=1]
+    - paragraph: Social evidence feed with usePusherDelta, _id dedup, clean teardown and semantic buttons.
+    - region "Evidence feed":
+      - heading "Evidence feed" [level=2]
+      - paragraph:
+        - text: "Realtime:"
+        - code: demo
+        - text: . Use the controls to simulate Pusher broadcasts and watch the delta merge.
+      - button "Previous incident stories"
+      - button "Next incident stories"
+      - region "Incident stories, use arrow keys to scroll":
+        - list:
+          - listitem: Himass Round 12 desync log
+          - listitem: TanVuu Handcam POV uploaded
+          - listitem: Referee Match report filed
+          - listitem: Mod Team Dossier v2 published
+          - listitem: Community 312 new submissions
+      - list "Evidence feed":
+        - listitem:
+          - article "@mod_team":
+            - heading "@mod_team" [level=3]
+            - time: 16:30:00 1/12/2026
+            - img "Timeline of the disputed round, verified against server logs."
+            - paragraph: Timeline of the disputed round, verified against server logs.
+            - button "Like post": Like
+            - button "Verify evidence": Verify
+            - button "Copy link to post": Share
+        - listitem:
+          - article "@fan_archive":
+            - heading "@fan_archive" [level=3]
+            - time: 16:00:00 1/12/2026
+            - img "Scoreboard screenshot from the stream VOD at 41:12."
+            - paragraph: Scoreboard screenshot from the stream VOD at 41:12.
+            - button "Like post": Like
+            - button "Verify evidence": Verify
+            - button "Copy link to post": Share
+      - complementary "Feed controls":
+        - heading "Submit evidence" [level=3]
+        - text: Caption
+        - textbox "Caption"
+        - text: Image (JPEG/PNG/WebP, max 5MB)
+        - button "Image (JPEG/PNG/WebP, max 5MB)"
+        - button "Post evidence"
+        - heading "Simulate broadcast" [level=3]
+        - button "New post"
+        - button "Duplicate _id"
+        - button "Invalid payload"
+        - paragraph: "posts: 2 · rejected: 0"
+        - list
+    - region "Audit":
+      - heading "Audit" [level=2]
+      - paragraph: Legacy Lab 6 p.23, p.27, p.29 and their replacements.
+      - heading "Eliminated Legacy anti-patterns" [level=3]
+      - list:
+        - listitem: import FormData from 'form-data' (Node-only) + hand-written multipart boundary header
+        - listitem: postDat typo → ReferenceError on submit (p.27)
+        - listitem: posts.map(post => <Post … />) without key (p.23)
+        - listitem: Full /posts refetch on every Pusher event
+        - listitem: console.log inside JSX ternaries; clickable <div className="post__option">
+        - listitem: Pusher channel never unbound on unmount
+      - heading "Production standard" [level=3]
+      - list:
+        - listitem: new FormData(form) + fetch without Content-Type (browser sets the boundary)
+        - listitem: TypeScript strict catches undefined identifiers at compile time
+        - listitem: "key={post._id} from the database"
+        - listitem: "usePusherDelta: PostSchema.safeParse → prependUnique by _id"
+        - listitem: <button aria-pressed aria-label> actions, zero console noise
+        - listitem: "cleanup: channel.unbind_all(); pusher.unsubscribe(); pusher.disconnect()"
+    - navigation "Exercise pagination":
+      - link "← Ex 0.1":
+        - /url: /exercises/0-1
+      - link "Ex 1.1 →":
+        - /url: /exercises/1-1
+- contentinfo:
+  - text: S3T Lab6
+  - paragraph: UIT · S3T · Lab 6 — Generate with AI. Verify with Engineering.

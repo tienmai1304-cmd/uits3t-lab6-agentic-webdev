@@ -27,8 +27,8 @@ jobs:
         run: npm run typecheck
       - name: ESLint (a11y + forbidden legacy imports)
         run: npm run lint
-      - name: Secret scan (same scanner as MCP check_env_leaks)
-        run: npm run audit:secrets
+      - name: Penalty guard (secrets, Heroku URLs, GridFS, committed .env, agent write policy)
+        run: bash scripts/s3t_pulse_verify.sh 2
 
   unit:
     name: Vitest
@@ -40,7 +40,37 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
+      # audit_wcag_route tests drive a real headless browser against a local fixture.
+      - run: npx playwright install --with-deps chromium
+      - name: Streak edge-case regression tests (HW 3)
+        run: npx vitest run apps/web/src/features/streak --reporter=verbose
+      - name: Vitest (all projects)
+        run: npm test
+        env:
+          REQUIRE_BROWSER: '1'
+
+  mongo:
+    name: Petition on a real MongoDB replica set
+    needs: [static]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Transactions and change streams need a replica set, which a `services:` container cannot start.
+      - name: Start a single-node replica set
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:8 --replSet rs0 --bind_ip_all
+          timeout 60 bash -c 'until docker exec mongo mongosh --quiet --eval "db.adminCommand({ ping: 1 })"; do sleep 1; done'
+          docker exec mongo mongosh --quiet --eval 'rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "127.0.0.1:27017" }] })'
+          timeout 60 bash -c 'until docker exec mongo mongosh --quiet --eval "quit(db.hello().isWritablePrimary ? 0 : 1)"; do sleep 1; done'
+      - name: Concurrent signatures, retries and change stream
+        run: npx vitest run apps/api/src/pulse --reporter=verbose
+        env:
+          MONGODB_TEST_URI: mongodb://127.0.0.1:27017/pulse_test?replicaSet=rs0
 
   e2e:
     name: Playwright E2E + axe
@@ -57,9 +87,50 @@ jobs:
       - run: npx playwright test
         env:
           CI: 'true'
+      - name: Production build under its CSP, MCP audit of every Pulse page
+        run: npm run test:preview
+        env:
+          CI: 'true'
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  lighthouse:
+    name: Lighthouse CI (accessibility ≥ 0.95)
+    needs: [static]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Builds apps/web, serves it together with the API and audits /, /homework/1-3 and every /pulse page.
+      # lighthouserc.json: categories:accessibility minScore 0.95 is an error; perf/best-practices warn.
+      - run: npm run lhci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          retention-days: 7
+
+  # Single status to mark as required in branch protection: fails unless every gate passed.
+  required:
+    name: CI required checks
+    if: always()
+    needs: [static, unit, mongo, e2e, lighthouse]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All gates green
+        run: |
+          echo '${{ toJSON(needs) }}'
+          test '${{ needs.static.result }}' = success
+          test '${{ needs.unit.result }}' = success
+          test '${{ needs.mongo.result }}' = success
+          test '${{ needs.e2e.result }}' = success
+          test '${{ needs.lighthouse.result }}' = success

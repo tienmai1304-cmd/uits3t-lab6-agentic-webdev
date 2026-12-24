@@ -49,6 +49,23 @@ describe('uploadWithProgress', () => {
     expect(progress.mock.calls.map((c) => c[0])).toEqual([50, 100]);
   });
 
+  it('POSTs a form with the signed fields and the file last, leaving Content-Type to the browser', async () => {
+    vi.stubGlobal('XMLHttpRequest', FakeXHR);
+    const file = new File(['x'], 'a.png', { type: 'image/png' });
+    const fields = { api_key: '123', signature: 'abc' };
+    const p = uploadWithProgress('https://api.cloudinary.com/v1_1/c/image/upload', file, {}, () => {}, undefined, fields);
+    const xhr = FakeXHR.last;
+    xhr.status = 200;
+    xhr.onload?.();
+    await p;
+    expect(xhr.method).toBe('POST');
+    expect(xhr.headers).toEqual({});
+    const form = xhr.body as FormData;
+    expect([...form.keys()]).toEqual(['api_key', 'signature', 'file']);
+    expect(form.get('signature')).toBe('abc');
+    expect((form.get('file') as File).name).toBe('a.png');
+  });
+
   it('rejects when storage answers 403 (expired or tampered signature)', async () => {
     vi.stubGlobal('XMLHttpRequest', FakeXHR);
     const p = uploadWithProgress('https://bucket/put', new Blob(['x']), {}, () => {});

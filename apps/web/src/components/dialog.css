@@ -17,3 +17,7 @@
   font-size: 1.4rem;
   cursor: pointer;
 }
+.dialog.lightbox { width: min(960px, calc(100vw - 32px)); }
+.lightbox-figure { margin: 0; display: grid; gap: var(--space-3); }
+.lightbox-figure img { width: 100%; height: auto; max-height: 70vh; object-fit: contain; border-radius: var(--radius-m); background: var(--c-muted); }
+.lightbox-figure p { margin: 0; }

@@ -1,34 +1,58 @@
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { chainVerifiers, createFirebaseVerifier, demoVerifier, type TokenVerifier } from './auth/verifier.js';
-import { loadEnv } from './config.js';
+import { cloudinaryConfig, csv, demoAuthAllowed, loadEnv, pusherConfig } from './config.js';
 import { selectStorage } from './media/index.js';
 import { createMemoryRepository, createMongoRepository } from './posts/repository.js';
+import { broadcastPetitionChanges, type PetitionBroadcast } from './pulse/changeStream.js';
+import { preparePulseIndexes } from './pulse/model.js';
+import { createMongoDossiers } from './pulse/mongoRepository.js';
+import { createMemoryDossiers } from './pulse/repository.js';
+import { createMemoryReels, createMongoReels } from './pulse/reels.js';
+import { SEED_DOSSIERS, SEED_REELS } from './pulse/seed.js';
+import { connectPusher, noopPublisher } from './realtime/publisher.js';
 
 const env = loadEnv();
 
 const verifiers: TokenVerifier[] = [];
 if (env.FIREBASE_PROJECT_ID) verifiers.push(await createFirebaseVerifier(env.FIREBASE_PROJECT_ID));
-if (env.ALLOW_DEMO_AUTH === 'true') verifiers.push(demoVerifier);
+if (demoAuthAllowed(env)) verifiers.push(demoVerifier);
 
 let posts = createMemoryRepository();
+let dossiers = createMemoryDossiers({ seed: SEED_DOSSIERS });
+let reels = createMemoryReels({ seed: SEED_REELS });
 if (env.MONGODB_URI) {
   // Mongoose 6+ needs no useNewUrlParser / useUnifiedTopology flags.
   await mongoose.connect(env.MONGODB_URI);
   posts = createMongoRepository();
+  dossiers = createMongoDossiers();
+  reels = createMongoReels();
+  await preparePulseIndexes();
 }
+
+const pusher = pusherConfig(env);
+const realtime = pusher ? await connectPusher(pusher) : noopPublisher;
+
+let broadcast: PetitionBroadcast | null = null;
+if (env.MONGODB_URI && env.PULSE_CHANGE_STREAM === 'true') broadcast = broadcastPetitionChanges(realtime);
 
 const { driver, devRouter } = selectStorage(env);
 const app = createApp({
   verify: chainVerifiers(...verifiers),
   storage: driver,
+  cloudinary: cloudinaryConfig(env),
   posts,
-  corsOrigins: env.CORS_ORIGINS.split(',').map((s) => s.trim()),
+  dossiers,
+  reels,
+  moderatorUids: csv(env.PULSE_MODERATOR_UIDS),
+  corsOrigins: csv(env.CORS_ORIGINS),
   devRouter,
+  changeStreamActive: () => broadcast?.active() ?? false,
+  realtime,
 });
 
 // Bind to loopback in development; a reverse proxy fronts it in production.
 const host = process.env.HOST ?? '127.0.0.1';
 app.listen(env.PORT, host, () => {
-  console.log(`[api] http://${host}:${env.PORT} storage=${driver.name} db=${posts.kind}`);
+  console.log(`[api] http://${host}:${env.PORT} storage=${driver.name} db=${posts.kind} realtime=${realtime.name}`);
 });

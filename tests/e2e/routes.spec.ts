@@ -29,7 +29,32 @@ for (const [slug, title] of ROUTES) {
   });
 }
 
+const HOMEWORK = [
+  ['1', 'Media Social Platform'],
+  ['2', 'MCP Server'],
+  ['3', 'Streak Tracker'],
+] as const;
+
+test('home links every homework route', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: /Open homework/ })).toHaveCount(HOMEWORK.length);
+});
+
+for (const [slug, title] of HOMEWORK) {
+  test(`/homework/${slug} renders without console errors`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());
+    });
+    await page.goto(`/homework/${slug}`);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
+    expect(errors).toEqual([]);
+  });
+}
+
 test('unknown routes show the 404 page', async ({ page }) => {
   await page.goto('/exercises/9-9');
+  await expect(page.getByRole('heading', { name: /404/ })).toBeVisible();
+  await page.goto('/homework/9');
   await expect(page.getByRole('heading', { name: /404/ })).toBeVisible();
 });
