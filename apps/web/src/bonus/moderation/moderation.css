@@ -1,0 +1,23 @@
+.mod-table { width: 100%; border-collapse: collapse; text-align: left; background: var(--c-surface); }
+.mod-table caption { padding: 0 0 var(--space-3); text-align: left; color: var(--c-ink-soft); }
+.mod-table th, .mod-table td { padding: var(--space-3) var(--space-4); border: 1px solid var(--c-line-soft); vertical-align: top; overflow-wrap: anywhere; }
+.mod-table thead th { background: var(--c-muted); }
+.mod-scroll { overflow-x: auto; }
+.mod-scroll:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 2px; }
+.mod-log { min-width: 820px; font-size: 0.95rem; }
+.mod-log .mod-reason { min-width: 200px; }
+.mod-log .mono { font-size: 0.8rem; }
+.mod-desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); margin-top: var(--space-4); }
+.mod-desk h3 { margin: 0 0 var(--space-4); }
+.mod-status { min-height: 1.6em; margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.mod-posts { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0 0 var(--space-4); padding: 0; }
+.mod-post { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding: var(--space-4); }
+.mod-post img { width: 96px; height: 72px; object-fit: cover; border-radius: var(--radius-s); background: var(--c-muted); }
+.mod-post-text { flex: 1 1 180px; min-width: 0; display: grid; gap: var(--space-1); justify-items: start; }
+.mod-post-text h4, .mod-post-text p { margin: 0; overflow-wrap: anywhere; }
+.mod-post-text .mono { font-size: 0.8rem; }
+.mod-badge { padding: 0.1em 0.7em; border: 1px solid var(--c-line); border-radius: 999px; background: var(--c-invert); color: var(--c-on-invert); font-size: 0.85rem; }
+.mod-no-role { display: grid; gap: var(--space-4); justify-items: start; margin-top: var(--space-4); }
+.mod-no-role p { margin: 0; overflow-wrap: anywhere; }
+.mod-quote { margin: 0 0 var(--space-4); overflow-wrap: anywhere; }
+.mod-help { margin: 0; font-size: 0.9rem; color: var(--c-ink-soft); }

@@ -32,6 +32,13 @@ export const BONUSES: readonly BonusMeta[] = [
     load: () => import('../bonus/Bonus1Idempotency'),
   }),
   defineBonus({
+    slug: '2',
+    code: 'Bonus A2',
+    title: 'Polyglot persistence: PostgreSQL, MongoDB & Redis',
+    summary: 'Moderators hide posts stored in MongoDB, PostgreSQL keeps the roles and an append-only log, and Redis limits uploads.',
+    load: () => import('../bonus/Bonus2Polyglot'),
+  }),
+  defineBonus({
     slug: '4',
     code: 'Bonus A4',
     title: 'Security, magic bytes & INP hardening',
