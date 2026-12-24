@@ -243,6 +243,13 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **(3) Architectural root cause:** `anywhere` also lowers the minimum width of a column to one letter, unlike `break-word`, and the table layout used that. It was meant for long ids. Axe and the 360 px width check passed, because neither looks at line breaks.
 - **(4) Verified manual fix:** only ids and free text may break — `77df41e`; `bonus2.spec.ts` checks that "Hidden" stays on one line.
 
+## 35. "Typecheck passes", but the new package was never checked
+- **Date:** 2026-12-25 · **Area:** Bonus A3 (the agent's own way of working)
+- **(1) Prompt issued:** "typecheck, lint and the affected tests passing before each commit".
+- **(2) Faulty AI output:** `c80d1b3` was committed and pushed with three type errors in `collectCli.ts` and `traceVitals.ts`, and the agent reported typecheck as passed. CI found them.
+- **(3) Architectural root cause:** the agent's own check script had a fixed list of four workspaces, and `packages/mcp-pr-reviewer` was the fifth. Vitest does not check types, so the tests passed. The errors: a second Playwright (1.66.1 next to 1.66.0) with incompatible types, and `findLast`, which is newer than the ES2022 target.
+- **(4) Verified manual fix:** no own Playwright dependency any more, and `filter().at(-1)` — `f640212`. The script now reads the list of workspaces from the disk, and `npm run typecheck` passes in a fresh clone.
+
 ---
 
 ## Template (copy for new entries)
