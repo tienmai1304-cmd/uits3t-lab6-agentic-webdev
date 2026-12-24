@@ -48,10 +48,17 @@ const ms = (value: number | null) => (value === null ? 'not measured' : `${Math.
 
 function vitalsRows({ vitals }: Facts): Row[] {
   if (!vitals.ok) return [['No data', 'Web vitals', '', vitals.error]];
-  return vitals.data.pages.map(({ route, lcp, lcpMs, inp, inpMs }) => {
-    const results = [VITALS_RESULT[lcp], VITALS_RESULT[inp]];
-    return [ORDER.find((r) => results.includes(r as 'OK'))!, 'Web vitals', route, `LCP ${ms(lcpMs)}, INP ${ms(inpMs)} (lab)`];
-  });
+  const good = vitals.data.pages.filter((p) => p.lcp === 'good' && p.inp === 'good');
+  const slowest = (key: 'lcpMs' | 'inpMs') => ms(Math.max(...good.map((p) => p[key] ?? 0)));
+  const rows = vitals.data.pages
+    .filter((p) => !good.includes(p))
+    .map(({ route, lcp, lcpMs, inp, inpMs }): Row => {
+      const results = [VITALS_RESULT[lcp], VITALS_RESULT[inp]];
+      return [ORDER.find((r) => results.includes(r as 'OK'))!, 'Web vitals', route, `LCP ${ms(lcpMs)}, INP ${ms(inpMs)} (lab)`];
+    });
+  // One line for all good pages: the table is for what needs attention.
+  if (good.length > 0) rows.push(['OK', 'Web vitals', '', `Good pages: ${good.length}. Slowest: LCP ${slowest('lcpMs')}, INP ${slowest('inpMs')} (lab).`]);
+  return rows;
 }
 
 export interface ReviewInput {

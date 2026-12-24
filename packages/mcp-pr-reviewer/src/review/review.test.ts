@@ -69,7 +69,7 @@ describe('reviewPullRequest', () => {
       | Problem | Accessibility | /x | button: Button has no accessible name: add visible text or aria-label. \\(WCAG 4.1.2\\) |
       | Look | Web vitals | /x | LCP 2600 ms, INP not measured \\(lab\\) |
       | OK | Diff |  | Files: 1. Lines: +1, -0. Findings: 1. |
-      | OK | Web vitals | / | LCP 412 ms, INP 24 ms \\(lab\\) |
+      | OK | Web vitals |  | Good pages: 1. Slowest: LCP 412 ms, INP 24 ms \\(lab\\). |
       | Note | Model | Agent loop | Use stopWhen in packages/p. |
 
       Commit 0123456. This is advice: a person has to review and merge.
