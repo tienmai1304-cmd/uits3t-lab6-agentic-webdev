@@ -19,7 +19,7 @@ const isInitialize = (body: unknown) => typeof body === 'object' && body !== nul
 
 /**
  * Stateless Streamable HTTP: `POST /mcp` and nothing else.
- *  - 403 for a foreign Origin or Host header (DNS rebinding), before the body is looked at
+ *  - 403 for a foreign Origin or Host header (DNS rebinding), before the body is parsed
  *  - 405 for GET and DELETE: there are no sessions to resume or to end
  *  - 400 without a supported MCP-Protocol-Version. Only `initialize` may leave it out,
  *    because that request is what negotiates the version
