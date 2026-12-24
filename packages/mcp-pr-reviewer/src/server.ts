@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { INPUT_FILES, readInput } from './inputs.ts';
+import { a11yReport, A11yReportOutput } from './tools/a11yReport.ts';
 import { diffRisk, DiffRiskOutput } from './tools/diffRisk.ts';
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
@@ -31,6 +32,20 @@ export function createReviewServer(inputDir: string): McpServer {
       annotations: READ_ONLY,
     },
     ({ diff }) => answer(async () => diffRisk(diff ?? (await readInput(inputDir, INPUT_FILES.diff)))),
+  );
+
+  server.registerTool(
+    'a11y_snapshot_report',
+    {
+      title: 'Accessibility snapshot report',
+      description:
+        'Read-only. Reads the Playwright accessibility snapshots of the preview build and reports unnamed buttons and links, ' +
+        'form controls without a label, images without alt text and heading level jumps, per page.',
+      inputSchema: z.object({}),
+      outputSchema: A11yReportOutput,
+      annotations: READ_ONLY,
+    },
+    () => answer(() => a11yReport(inputDir)),
   );
 
   return server;

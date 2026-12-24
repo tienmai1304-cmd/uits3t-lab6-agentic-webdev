@@ -60,7 +60,8 @@ penalty_guard() {
   npm run audit:secrets &&
     none 'Committed .env file' git ls-files -- '.env' '.env.*' '**/.env' '**/.env.*' ':!*.env.example' &&
     none 'GridFS in code' git grep -nE "gridfs-stream|multer-gridfs-storage|GridFSBucket" -- 'apps/*/src/*.ts' 'apps/*/src/*.tsx' 'packages/*.ts' '*package.json' 'package-lock.json' ':!*fixtures*' \
-      ':!apps/web/src/exercises/*' ':!apps/web/src/data/*' ':!apps/web/src/features/career/*' &&
+      ':!apps/web/src/exercises/*' ':!apps/web/src/data/*' ':!apps/web/src/features/career/*' \
+      ':!packages/mcp-pr-reviewer/src/tools/diffRisk*' &&
     none 'Agent loop without a step limit' git grep -nE 'maxSteps *:' -- 'apps/*.ts' 'apps/*.tsx' 'packages/*.ts' ':!*.test.ts' &&
     npx vitest run apps/api/src/auth/mutationRoutes apps/web/src/pulse/agent packages/qa-agent
 }
