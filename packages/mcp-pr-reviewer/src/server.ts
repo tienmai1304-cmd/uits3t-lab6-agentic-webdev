@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { INPUT_FILES, readInput } from './inputs.ts';
 import { a11yReport, A11yReportOutput } from './tools/a11yReport.ts';
 import { diffRisk, DiffRiskOutput } from './tools/diffRisk.ts';
+import { vitalsReport, VitalsReportOutput } from './tools/vitalsReport.ts';
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
@@ -46,6 +47,20 @@ export function createReviewServer(inputDir: string): McpServer {
       annotations: READ_ONLY,
     },
     () => answer(() => a11yReport(inputDir)),
+  );
+
+  server.registerTool(
+    'web_vitals_report',
+    {
+      title: 'Web vitals report',
+      description:
+        'Read-only. Reads LCP and INP that were measured with Chrome DevTools traces of the preview build and rates them ' +
+        '(good: LCP up to 2500 ms, INP up to 200 ms). One lab run on a CI machine, so small differences mean nothing.',
+      inputSchema: z.object({}),
+      outputSchema: VitalsReportOutput,
+      annotations: READ_ONLY,
+    },
+    () => answer(() => vitalsReport(inputDir)),
   );
 
   return server;
