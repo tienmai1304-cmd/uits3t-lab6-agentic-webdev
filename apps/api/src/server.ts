@@ -5,6 +5,7 @@ import { cloudinaryConfig, csv, demoAuthAllowed, loadEnv, pusherConfig } from '.
 import { selectStorage } from './media/index.js';
 import { createMemoryModeration } from './moderation/memoryStore.js';
 import { createPostgresModeration } from './moderation/postgresStore.js';
+import { broadcastPostChanges, type PostBroadcast } from './posts/changeStream.js';
 import { preparePostIndexes } from './posts/model.js';
 import { createMemoryRepository, createMongoRepository } from './posts/repository.js';
 import { broadcastPetitionChanges, type PetitionBroadcast } from './pulse/changeStream.js';
@@ -38,6 +39,8 @@ const realtime = pusher ? await connectPusher(pusher) : noopPublisher;
 
 let broadcast: PetitionBroadcast | null = null;
 if (env.MONGODB_URI && env.PULSE_CHANGE_STREAM === 'true') broadcast = broadcastPetitionChanges(realtime);
+let postBroadcast: PostBroadcast | null = null;
+if (env.MONGODB_URI && env.POSTS_CHANGE_STREAM === 'true') postBroadcast = await broadcastPostChanges(realtime);
 
 // Everybody can be a moderator in the demo, so that needs all data to be in memory and demo sign-in to be on.
 const demoRoles = !env.DATABASE_URL && !env.MONGODB_URI && demoAuthAllowed(env);
@@ -57,6 +60,7 @@ const app = createApp({
   corsOrigins: csv(env.CORS_ORIGINS),
   devRouter,
   changeStreamActive: () => broadcast?.active() ?? false,
+  postsStreamActive: () => postBroadcast?.active() ?? false,
   realtime,
 });
 

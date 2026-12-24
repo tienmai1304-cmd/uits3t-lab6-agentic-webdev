@@ -8,9 +8,9 @@ import { AUTH, OTHER_AUTH, OTHER_UID, testApp, TEST_UID } from '../test/testApp.
 const image = (uid: string) => `http://127.0.0.1:4000/dev-bucket/${buildObjectKey(uid, 'image/png')}`;
 const body = (over: object = {}) => ({ username: 'fan', caption: 'round 12', mediaUrl: image(TEST_UID), ...over });
 
-function setup() {
+function setup(streamActive = false) {
   const publish = vi.fn<RealtimePublisher['publish']>(async () => {});
-  const app = testApp({ posts: createMemoryRepository(), realtime: { name: 'pusher', publish } });
+  const app = testApp({ posts: createMemoryRepository(), realtime: { name: 'pusher', publish }, postsStreamActive: () => streamActive });
   const send = (payload: object, auth = AUTH) => request(app).post('/api/v2/posts').set('Authorization', auth).send(payload);
   const stored = async () => (await request(app).get('/api/v2/posts').expect(200)).body.items as { _id: string }[];
   return { publish, send, stored };
@@ -27,6 +27,12 @@ describe('POST /api/v2/posts with clientRequestId', () => {
     expect(await stored()).toHaveLength(1);
     expect(publish).toHaveBeenCalledTimes(1);
     expect(publish).toHaveBeenCalledWith('posts', 'post.created', expect.objectContaining({ _id: first.body._id, clientRequestId }));
+  });
+
+  it('leaves publishing to the change stream while that runs', async () => {
+    const { publish, send } = setup(true);
+    await send(body()).expect(201);
+    expect(publish).not.toHaveBeenCalled();
   });
 
   it('10 identical requests at once: one 201, nine 200, one post, one event', async () => {

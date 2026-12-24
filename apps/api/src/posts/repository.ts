@@ -76,7 +76,7 @@ function toPage<T extends PostDTO>(rows: T[], limit: number): PostPage<T> {
   return { items, nextCursor: rows.length > limit && last ? encodeCursor(last) : null };
 }
 
-interface LeanPost {
+export interface LeanPost {
   _id: unknown;
   authorUid: string;
   username: string;
@@ -89,7 +89,8 @@ interface LeanPost {
   hidden?: boolean | null | undefined;
 }
 
-function toDTO(d: LeanPost): PostDTO {
+/** The public shape: internal fields such as `hidden` stay out. */
+export function toDTO(d: LeanPost): PostDTO {
   return {
     _id: String(d._id),
     authorUid: d.authorUid,

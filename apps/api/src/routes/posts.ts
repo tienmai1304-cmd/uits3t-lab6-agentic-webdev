@@ -18,7 +18,7 @@ const IdParam = z.object({ id: z.string().min(1).max(64) });
 const VerifyBody = z.object({ verified: z.boolean() }).strict();
 const LikeBody = z.object({ liked: z.boolean() }).strict();
 
-export function postsRouter(verify: TokenVerifier, storage: Pick<StorageDriver, 'publicUrl'>, repo: PostRepository, realtime: RealtimePublisher): Router {
+export function postsRouter(verify: TokenVerifier, storage: Pick<StorageDriver, 'publicUrl'>, repo: PostRepository, realtime: RealtimePublisher, streamActive: () => boolean = () => false): Router {
   const router = Router();
 
   // Keyset pagination: newest first, 20 per page, ?cursor= from the previous page's nextCursor.
@@ -53,7 +53,8 @@ export function postsRouter(verify: TokenVerifier, storage: Pick<StorageDriver, 
     }
     const { post } = outcome;
     // Delta sync: subscribers prepend this one document instead of refetching /posts.
-    await publishSafely(realtime, POSTS_CHANNEL, POST_CREATED, post);
+    // The change stream sends it instead when it runs (posts/changeStream.ts).
+    if (!streamActive()) await publishSafely(realtime, POSTS_CHANNEL, POST_CREATED, post);
     res.status(201).json(post);
   });
 

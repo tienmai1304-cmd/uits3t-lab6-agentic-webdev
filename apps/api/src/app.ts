@@ -37,6 +37,8 @@ export interface AppDeps {
   realtime?: RealtimePublisher | undefined;
   /** See DossierRouterDeps.changeStreamActive. */
   changeStreamActive?: (() => boolean) | undefined;
+  /** While true, the posts change stream publishes new and hidden posts, and the routes do not. */
+  postsStreamActive?: (() => boolean) | undefined;
   /** Dev bucket emulator routes, mounted only when no R2/S3 is configured. */
   devRouter?: Router | undefined;
 }
@@ -54,10 +56,10 @@ export function createApp(deps: AppDeps): Express {
     res.json({ ok: true, storage: deps.storage.name, db: deps.posts.kind, realtime: realtime.name, ...(deps.moderation?.kind === 'postgres' ? { sql: 'postgres' } : {}) });
   });
   app.use('/api/v2/media', mediaRouter(deps.verify, deps.storage, deps.cloudinary));
-  app.use('/api/v2/posts', postsRouter(deps.verify, deps.storage, deps.posts, realtime));
+  app.use('/api/v2/posts', postsRouter(deps.verify, deps.storage, deps.posts, realtime, deps.postsStreamActive));
   app.use(
     '/api/v2/moderation',
-    moderationRouter({ verify: deps.verify, moderation: deps.moderation ?? null, posts: deps.posts, realtime, demoRoles: deps.demoRoles ?? false }),
+    moderationRouter({ verify: deps.verify, moderation: deps.moderation ?? null, posts: deps.posts, realtime, demoRoles: deps.demoRoles ?? false, streamActive: deps.postsStreamActive }),
   );
   app.use('/api/v2/avatar', avatarRouter(deps.verify));
   app.use(

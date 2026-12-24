@@ -26,10 +26,12 @@ export interface ModerationRouterDeps {
   posts: PostRepository;
   realtime: RealtimePublisher;
   demoRoles: boolean;
+  /** While true, the posts change stream publishes and this route does not. */
+  streamActive?: (() => boolean) | undefined;
 }
 
 /** /api/v2/moderation: posts live in MongoDB, roles and the log in PostgreSQL. */
-export function moderationRouter({ verify, moderation, posts, realtime, demoRoles }: ModerationRouterDeps): Router {
+export function moderationRouter({ verify, moderation, posts, realtime, demoRoles, streamActive = () => false }: ModerationRouterDeps): Router {
   const router = Router();
   router.use(requireAuth(verify));
 
@@ -93,7 +95,7 @@ export function moderationRouter({ verify, moderation, posts, realtime, demoRole
       return;
     }
     const post = await changePost({ actorUid: req.user!.uid, action: hidden ? 'post_hide' : 'post_restore', targetId: current._id, reason }, hidden);
-    if (hidden) await publishSafely(realtime, POSTS_CHANNEL, POST_HIDDEN, { _id: post._id });
+    if (hidden && !streamActive()) await publishSafely(realtime, POSTS_CHANNEL, POST_HIDDEN, { _id: post._id });
     res.json(post);
   });
 

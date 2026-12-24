@@ -34,6 +34,12 @@ describe('moderation routes', () => {
     expect(publish.mock.calls).toEqual([['posts', 'post.hidden', { _id: post._id }]]);
   });
 
+  it('leaves publishing to the change stream while that runs', async () => {
+    const { publish, change } = await setup({ postsStreamActive: () => true });
+    await change(true).expect(200);
+    expect(publish).not.toHaveBeenCalled();
+  });
+
   it('moderators still see it, can restore it, and public answers never mention `hidden`', async () => {
     const { app, post, change, log } = await setup();
     await change(true).expect(200);

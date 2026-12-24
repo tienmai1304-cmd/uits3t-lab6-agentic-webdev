@@ -30,6 +30,7 @@ export interface TestAppOverrides {
   dossiers?: DossierRepository;
   moderatorUids?: readonly string[];
   changeStreamActive?: () => boolean;
+  postsStreamActive?: () => boolean;
 }
 
 export function testApp(overrides: TestAppOverrides = {}) {
@@ -48,5 +49,6 @@ export function testApp(overrides: TestAppOverrides = {}) {
     reels: createMemoryReels({ seed: SEED_REELS }),
     moderatorUids: overrides.moderatorUids,
     changeStreamActive: overrides.changeStreamActive,
+    postsStreamActive: overrides.postsStreamActive,
   });
 }
