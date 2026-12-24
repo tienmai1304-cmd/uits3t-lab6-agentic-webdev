@@ -93,5 +93,12 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.setViewportSize({ width: 360, height: 740 });
     expect(await targetsBelow44(page)).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    // Short words in the tables stay in one piece.
+    const lines = await page.getByRole('cell', { name: 'Hidden', exact: true }).first().evaluate((cell) => {
+      const range = document.createRange();
+      range.selectNodeContents(cell);
+      return range.getClientRects().length;
+    });
+    expect(lines).toBe(1);
   });
 }

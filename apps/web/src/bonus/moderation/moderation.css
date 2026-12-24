@@ -1,11 +1,14 @@
 .mod-table { width: 100%; border-collapse: collapse; text-align: left; background: var(--c-surface); }
 .mod-table caption { padding: 0 0 var(--space-3); text-align: left; color: var(--c-ink-soft); }
-.mod-table th, .mod-table td { padding: var(--space-3) var(--space-4); border: 1px solid var(--c-line-soft); vertical-align: top; overflow-wrap: anywhere; }
+.mod-table th, .mod-table td { padding: var(--space-3) var(--space-4); border: 1px solid var(--c-line-soft); vertical-align: top; }
+/* Only ids and free text may break inside a word. */
+.mod-table .mono, .mod-table .mod-reason { overflow-wrap: anywhere; }
 .mod-table thead th { background: var(--c-muted); }
 .mod-scroll { overflow-x: auto; }
 .mod-scroll:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 2px; }
 .mod-log { min-width: 820px; font-size: 0.95rem; }
 .mod-log .mod-reason { min-width: 200px; }
+.mod-log time { white-space: nowrap; }
 .mod-log .mono { font-size: 0.8rem; }
 .mod-desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); margin-top: var(--space-4); }
 .mod-desk h3 { margin: 0 0 var(--space-4); }

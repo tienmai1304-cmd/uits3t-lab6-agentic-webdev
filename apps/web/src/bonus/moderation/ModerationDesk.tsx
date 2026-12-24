@@ -46,7 +46,7 @@ function LogTable({ entries, uid }: { entries: readonly LogEntry[]; uid: string 
   return (
     <div className="mod-scroll" role="region" aria-labelledby="mod-log-caption" tabIndex={0}>
       <table className="mod-table mod-log">
-        <caption id="mod-log-caption">Newest first, the last {entries.length} entries</caption>
+        <caption id="mod-log-caption">Newest first, up to 50 entries</caption>
         <thead>
           <tr>
             <th scope="col">Time</th>
