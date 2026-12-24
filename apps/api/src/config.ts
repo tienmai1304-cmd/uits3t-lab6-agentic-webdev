@@ -9,6 +9,8 @@ const ServerEnvSchema = z.object({
   /** Dev server and `vite preview`. Set it to the real web origin in production. */
   CORS_ORIGINS: z.string().default('http://localhost:5173,http://localhost:4173'),
   MONGODB_URI: z.string().optional(),
+  /** PostgreSQL for roles and the moderation log. */
+  DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'Must start with postgresql://').optional(),
   R2_BUCKET: z.string().optional(),
   R2_ENDPOINT: z.url().optional(),
   R2_ACCESS_KEY_ID: z.string().optional(),

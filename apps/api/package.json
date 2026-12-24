@@ -8,6 +8,7 @@
     "seed:pulse": "tsx --env-file-if-exists=.env src/pulse/seedCli.ts",
     "db:generate": "prisma generate",
     "db:migrate": "node --env-file-if-exists=.env ../../node_modules/prisma/build/index.js migrate deploy",
+    "db:seed": "tsx --env-file-if-exists=.env src/moderation/seedCli.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
