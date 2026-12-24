@@ -257,6 +257,13 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **(3) Architectural root cause:** the agent took `upsert` for an atomic statement. With an empty `update`, Prisma reads first and inserts afterwards, so both transactions find nothing. The test tried a single pair, which mostly ran one after the other while the connections opened, and passed until CI had bad luck in the next pull request.
 - **(4) Verified manual fix:** `createMany` with `skipDuplicates` (`ON CONFLICT DO NOTHING`) — `472e3bd`; the new test repeats the race 20 times and failed before.
 
+## 37. The recoil overlay stayed at 0.00 s after a seek
+- **Date:** 2026-12-25 · **Area:** Pulse M2
+- **(1) Prompt issued:** a HUD in step with the video, paused seeks included.
+- **(2) Faulty AI output:** `RecoilHud` limited its numbers to ten updates a second by ignoring every frame that came sooner than 100 ms after the last one.
+- **(3) Architectural root cause:** a limit without a last call is only safe while more frames follow. After a seek on a paused video none does. When the first frame and the sought one came close together, the dot moved but the text kept `0.00 s`. The browser test failed twice in a row on CI for pull request 6 and passed on other runs, so it looked like a slow machine.
+- **(4) Verified manual fix:** an early frame is written when the 100 ms are over — `cb56ac1`; the new component test shows two frames in a row and failed before.
+
 ---
 
 ## Template (copy for new entries)
