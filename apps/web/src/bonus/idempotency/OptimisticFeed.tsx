@@ -5,7 +5,7 @@ import { cardReactions } from '../../features/feed/cardReactions';
 import type { PendingProgress } from '../../features/feed/EvidencePostCard';
 import { FailedUploadsBanner } from '../../features/feed/FailedUploadsBanner';
 import { PostComposer } from '../../features/feed/PostComposer';
-import { POST_CREATED, POSTS_CHANNEL } from '../../features/feed/postsChannel';
+import { POST_CREATED, POST_HIDDEN, POSTS_CHANNEL } from '../../features/feed/postsChannel';
 import { PostStream } from '../../features/feed/PostStream';
 import { usePosts } from '../../features/feed/usePosts';
 import { useRealtimePosts } from '../../features/feed/usePusherDelta';
@@ -56,6 +56,8 @@ export function OptimisticFeed({ client, user }: SignedInSession) {
     onPost: (post) => {
       if (!outbox.claimsEcho(post)) dispatch({ type: 'remoteInserted', post });
     },
+    hiddenEvent: POST_HIDDEN,
+    onHidden: (id) => dispatch({ type: 'remoteHidden', id }),
   });
   const getToken = useCallback(() => client.getIdToken(), [client]);
   const reactions = useReactions(dispatch, getToken, user.uid);
