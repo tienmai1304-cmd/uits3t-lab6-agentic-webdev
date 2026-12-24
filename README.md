@@ -101,7 +101,7 @@ Git Bash rewrites `/homework/1` arguments into Windows paths; use PowerShell/cmd
 | Observability | `@sentry/react` `browserTracingIntegration()`, `Sentry.ErrorBoundary`, web-vitals LCP/INP/CLS → `Sentry.setMeasurement`; no-op without `VITE_SENTRY_DSN` | `lib/observability.ts`, `components/AppErrorBoundary.tsx` |
 | CI | streak regression step, Vitest, Playwright + axe, Lighthouse CI (`lighthouserc.json`, accessibility ≥ 0.95 is an error), one `CI required checks` gate | `.github/workflows/ci.yml` |
 
-Local Lighthouse: `npm run lhci` (builds, serves `vite preview` on :4173, audits `/`, `/homework/1-3`, `/bonus/1`, `/bonus/2`, `/bonus/4` and the Pulse pages). Last local run (2026-12-25): accessibility and best practices 1.00 on all eleven pages, performance 0.99 to 1.00.
+Local Lighthouse: `npm run lhci` (builds, serves `vite preview` on :4173, audits `/`, `/homework/1-3`, `/bonus/1`, `/bonus/2`, `/bonus/4` and the Pulse pages). Last local run (2026-12-25): accessibility and best practices 1.00 on all twelve pages, performance 0.99 to 1.00.
 
 ## Bonus A1 — Optimistic UI, idempotency & offline queue
 `/bonus/1` shows a post at once, keeps it on the device while there is no connection, and stores it exactly once (`git log --oneline --grep "(bonus1)"`).

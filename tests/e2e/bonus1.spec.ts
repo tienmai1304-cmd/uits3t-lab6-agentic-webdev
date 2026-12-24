@@ -173,6 +173,8 @@ test('a refusal is not retried by itself: Retry sends the same id, Discard forge
   await banner.getByRole('button', { name: `Retry “${first}”` }).click();
   await expect(banner).toHaveCount(0);
   await expect(cards(page, first)).toHaveCount(1);
+  // The card is there before the request goes out, so wait for the stored post.
+  await expect.poll(() => stored(page, first)).toBe(1);
   expect(sent).toHaveLength(3);
   expect(sent[2]).toBe(sent[0]);
   expect(await stored(page, second)).toBe(0);
@@ -184,8 +186,8 @@ test('a slow upload does not hold back navigation', async ({ page }) => {
   await compose(page, `Slow ${Date.now()}`);
   await postButton(page).click();
   await expect(page.getByRole('button', { name: 'Posting…' })).toBeDisabled();
-  await page.getByRole('link', { name: 'Bonus A4 →' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('INP hardening');
+  await page.getByRole('link', { name: 'Bonus A2 →' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Polyglot persistence');
 });
 
 for (const scheme of ['light', 'dark'] as const) {
