@@ -45,3 +45,65 @@ jobs:
           name: devtools-traces
           path: review-input/traces/
           retention-days: 7
+
+  # Has the model key and may write comments, so it runs only code that is already on the base branch.
+  # The pull request arrives as data: its diff, and two JSON files that are checked before use.
+  review:
+    name: Review comment
+    needs: [measure]
+    # Also after a failed measurement: the table then says "No data". Never for forks or Dependabot, which get no secrets.
+    if: >-
+      !cancelled()
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          # All branches, so the diff can be made here and not in the job that runs the pull request.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Is the reviewer on the base branch yet?
+        id: reviewer
+        run: |
+          if [ -f packages/mcp-pr-reviewer/package.json ]; then
+            echo 'present=true' >> "$GITHUB_OUTPUT"
+          else
+            echo '::notice::The base branch has no reviewer yet. Reviews start with the next pull request.'
+          fi
+      # No npm cache: the job above, which runs the pull request, could have filled it.
+      - uses: actions/setup-node@v4
+        if: steps.reviewer.outputs.present
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+        if: steps.reviewer.outputs.present
+      - uses: actions/download-artifact@v4
+        if: steps.reviewer.outputs.present && needs.measure.result == 'success'
+        with:
+          name: review-input
+          path: review-input
+      - name: Review
+        if: steps.reviewer.outputs.present
+        run: |
+          mkdir -p review-input
+          git -c core.quotepath=off diff --no-ext-diff --no-textconv "$BASE_SHA...$HEAD_SHA" > review-input/pr.diff
+          npm run review -w @lab6/mcp-pr-reviewer -- review-input review.md
+          cat review.md >> "$GITHUB_STEP_SUMMARY"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      # The only step that is given the token that can write, and it only knows how to post one comment.
+      - name: Comment
+        if: steps.reviewer.outputs.present
+        run: npm run comment -w @lab6/mcp-pr-reviewer -- review.md
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
