@@ -80,8 +80,16 @@ Then in the browser: create an account, sign a petition in one window and watch 
 
 ## 5. Protect `main`
 
-GitHub → Settings → Branches → require a pull request and the status check **CI required checks**. It appears in the list after the workflow has run once.
-CI needs no secrets. `ANTHROPIC_API_KEY` is only for running the QA agent with a real model on your own machine.
+GitHub → Settings → Branches → Add branch ruleset (or classic rule) for `main`:
+
+1. **Require a pull request before merging**, with **1 required approval** and *Dismiss stale approvals when new commits are pushed*. GitHub does not let you approve your own pull request: with a second person in the repository, ask them. If you work alone, set the number to 0 and read the diff yourself before merging.
+2. **Require status checks to pass**: *CI required checks*. It appears in the list after the workflow has run once. Do not require the jobs of *PR review*: they give advice.
+3. **Block force pushes** and **restrict deletions**.
+4. Settings → Actions → General → Workflow permissions: *Read repository contents*, and leave *Allow GitHub Actions to create and approve pull requests* **off**. No bot can then stand in for the human review.
+
+CI needs no secrets. One is optional: with a repository secret `GEMINI_API_KEY` (Settings → Secrets and variables → Actions) the *PR review* comment also has a summary and notes from Gemini. Without it the comment has the results of the rules only. A variable `GEMINI_MODEL` on the same page picks another model. The comment comes from the code on `main`, so a change to the reviewer shows only on pull requests opened or updated after it is merged.
+
+`ANTHROPIC_API_KEY` is only for running the QA agent with a real model on your own machine.
 
 ## Roll back
 

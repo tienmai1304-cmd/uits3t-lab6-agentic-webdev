@@ -243,6 +243,27 @@ Each entry follows the mandatory 4-part post-mortem: **(1) prompt/context → (2
 - **(3) Architectural root cause:** `anywhere` also lowers the minimum width of a column to one letter, unlike `break-word`, and the table layout used that. It was meant for long ids. Axe and the 360 px width check passed, because neither looks at line breaks.
 - **(4) Verified manual fix:** only ids and free text may break — `77df41e`; `bonus2.spec.ts` checks that "Hidden" stays on one line.
 
+## 35. "Typecheck passes", but the new package was never checked
+- **Date:** 2026-12-25 · **Area:** Bonus A3 (the agent's own way of working)
+- **(1) Prompt issued:** "typecheck, lint and the affected tests passing before each commit".
+- **(2) Faulty AI output:** `c80d1b3` was committed and pushed with three type errors in `collectCli.ts` and `traceVitals.ts`, and the agent reported typecheck as passed. CI found them.
+- **(3) Architectural root cause:** the agent's own check script had a fixed list of four workspaces, and `packages/mcp-pr-reviewer` was the fifth. Vitest does not check types, so the tests passed. The errors: a second Playwright (1.66.1 next to 1.66.0) with incompatible types, and `findLast`, which is newer than the ES2022 target.
+- **(4) Verified manual fix:** no own Playwright dependency any more, and `filter().at(-1)` — `f640212`. The script now reads the list of workspaces from the disk, and `npm run typecheck` passes in a fresh clone.
+
+## 36. Two role grants at the same time: one failed
+- **Date:** 2026-12-25 · **Area:** Bonus A2
+- **(1) Prompt issued:** "`users`, `roles`, `user_roles` (FKs, indexes)" and a seed that is safe to repeat.
+- **(2) Faulty AI output:** `upsert({ where, create, update: {} })` for the user, the role and the link between them (`1902ccf`). Two grants for one person at once: `Unique constraint failed` in 285 of 300 tries.
+- **(3) Architectural root cause:** the agent took `upsert` for an atomic statement. With an empty `update`, Prisma reads first and inserts afterwards, so both transactions find nothing. The test tried a single pair, which mostly ran one after the other while the connections opened, and passed until CI had bad luck in the next pull request.
+- **(4) Verified manual fix:** `createMany` with `skipDuplicates` (`ON CONFLICT DO NOTHING`) — `472e3bd`; the new test repeats the race 20 times and failed before.
+
+## 37. The recoil overlay stayed at 0.00 s after a seek
+- **Date:** 2026-12-25 · **Area:** Pulse M2
+- **(1) Prompt issued:** a HUD in step with the video, paused seeks included.
+- **(2) Faulty AI output:** `RecoilHud` limited its numbers to ten updates a second by ignoring every frame that came sooner than 100 ms after the last one.
+- **(3) Architectural root cause:** a limit without a last call is only safe while more frames follow. After a seek on a paused video none does. When the first frame and the sought one came close together, the dot moved but the text kept `0.00 s`. The browser test failed twice in a row on CI for pull request 6 and passed on other runs, so it looked like a slow machine.
+- **(4) Verified manual fix:** an early frame is written when the 100 ms are over — `cb56ac1`; the new component test shows two frames in a row and failed before.
+
 ---
 
 ## Template (copy for new entries)

@@ -11,6 +11,8 @@
     ".": "./src/server.ts",
     "./scanners": "./src/scanners/index.ts",
     "./a11y": "./src/a11y/parseA11ySnapshot.ts",
+    "./audit-route": "./src/a11y/auditRoute.ts",
+    "./node-http": "./src/nodeHttp.ts",
     "./patch": "./src/patch/proposeA11yPatch.ts",
     "./package.json": "./package.json"
   },

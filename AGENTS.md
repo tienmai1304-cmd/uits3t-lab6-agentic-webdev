@@ -8,6 +8,7 @@ A closer `AGENTS.md` inside a sub-package overrides this file for that package.
 - `apps/api` — Express 5 + Mongoose + Multer 2.5 + R2/S3 presigner. See `apps/api/AGENTS.md`.
 - `packages/mcp-audit-server` — MCP server (`@modelcontextprotocol/server` v2). See its `AGENTS.md`.
 - `packages/qa-agent` — AI SDK 7 `ToolLoopAgent` + Playwright MCP. HW 2 self-healing agent: `src/selfHealingAgent.ts`, CLI `npm run qa:agent -- --route /homework/1`.
+- `packages/mcp-pr-reviewer` — Bonus A3, read-only PR reviewer: Streamable HTTP MCP server + Gemini. See its `AGENTS.md`.
 - `tests/e2e` — Playwright + axe suites.
 
 ## Setup

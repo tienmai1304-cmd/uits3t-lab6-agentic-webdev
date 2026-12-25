@@ -30,6 +30,16 @@ describe.skipIf(!url)('moderation on PostgreSQL', () => {
     expect(await roles.rolesOf(uid)).toEqual(['member']);
   });
 
+  it('grants that run at once never collide, for a new person and a known one', async () => {
+    // Many rounds: the first ones only open connections and run one after the other.
+    for (let round = 0; round < 20; round += 1) {
+      const person = `uid-${crypto.randomUUID()}`;
+      await Promise.all([roles.grant(person, 'member'), roles.grant(person, 'moderator')]);
+      await Promise.all([roles.grant(person, 'admin'), roles.grant(person, 'admin')]);
+      expect((await roles.rolesOf(person)).sort()).toEqual(['admin', 'member', 'moderator']);
+    }
+  });
+
   it('writes a row with the text as it is, and reads one target newest first', async () => {
     await roles.grant(uid, 'moderator');
     const row = await hide();
