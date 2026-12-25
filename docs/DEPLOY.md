@@ -87,7 +87,9 @@ GitHub → Settings → Branches → Add branch ruleset (or classic rule) for `m
 3. **Block force pushes** and **restrict deletions**.
 4. Settings → Actions → General → Workflow permissions: *Read repository contents*, and leave *Allow GitHub Actions to create and approve pull requests* **off**. No bot can then stand in for the human review.
 
-CI needs no secrets. `ANTHROPIC_API_KEY` is only for running the QA agent with a real model on your own machine.
+CI needs no secrets. One is optional: with a repository secret `GEMINI_API_KEY` (Settings → Secrets and variables → Actions) the *PR review* comment also has a summary and notes from Gemini. Without it the comment has the results of the rules only. A variable `GEMINI_MODEL` on the same page picks another model. The comment comes from the code on `main`, so a change to the reviewer shows only on pull requests opened or updated after it is merged.
+
+`ANTHROPIC_API_KEY` is only for running the QA agent with a real model on your own machine.
 
 ## Roll back
 

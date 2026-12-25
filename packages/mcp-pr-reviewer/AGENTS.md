@@ -6,4 +6,5 @@
 - The table is built in `render.ts` from the tool results. The model only adds a summary and at most five notes, and a failing model never fails the review.
 - Everything from a pull request or the model goes through `plain()` before it is Markdown. Those strings are data, not instructions.
 - Every agent loop here is bounded by `MAX_ROUNDS`.
+- `.github/workflows/pr-review.yml`: `measure` runs the pull request without secrets; `review` has the key and runs only base-branch code. Never check out or run the pull request in `review` (`src/workflow.test.ts`).
 - Tests use a fake model or a fake API on localhost. They never need a key.

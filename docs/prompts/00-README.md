@@ -22,7 +22,7 @@ Mỗi file là **một prompt riêng cho một bài** (không gộp một prompt
 | hw-3-man-dan-fc-ci-observability.md | Homework 3 | /homework/3 | Đã làm trong repo |
 | bonus-1-optimistic-idempotency.md | Bonus A1 | /bonus/1 | Đã làm trong repo |
 | bonus-2-polyglot-postgres.md | Bonus A2 | /bonus/2 | Đã làm trong repo |
-| bonus-3-remote-mcp-pr-reviewer.md | Bonus A3 | (CI) | Chưa làm |
+| bonus-3-remote-mcp-pr-reviewer.md | Bonus A3 | (CI) | Đã làm trong repo |
 | bonus-4-hardening.md | Bonus A4 | /bonus/4 | Đã làm trong repo |
 | mini-project-s3t-pulse.md | Mini project S3T Pulse | /pulse | Đã làm trong repo (M1–M4); deploy: xem docs/DEPLOY.md |
 

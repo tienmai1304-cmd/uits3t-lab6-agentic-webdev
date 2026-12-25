@@ -156,7 +156,8 @@ Limits:
 | `web_vitals_report` | LCP and INP from Chrome DevTools traces, one click per page | `tools/vitalsReport.ts`, `collect/traceVitals.ts` |
 | Model | Gemini through `@google/genai`; it finds and calls the tools over Streamable HTTP, at most 6 requests | `review/opinion.ts` |
 | Table | built from the tool results, not from the model's words; all outside text is escaped | `review/render.ts` |
-| CI | builds a preview of every pull request, without secrets, and keeps snapshots and traces | `.github/workflows/pr-review.yml` |
+| CI: measure | builds a preview of every pull request, without secrets, and keeps snapshots and traces | `.github/workflows/pr-review.yml` |
+| CI: comment | a second job runs the reviewer from the base branch, reads the pull request only as data, and keeps one comment up to date; skipped for forks; it cannot approve or merge | `.github/workflows/pr-review.yml`, `workflow.test.ts` |
 
 Why Gemini: the MCP connector of the Anthropic API connects from Anthropic's servers, so this server would need a public address. With Gemini the MCP client runs next to the server, which stays on the loopback interface. The model sees file names, routes, measurements and masked findings, never the source code itself.
 
