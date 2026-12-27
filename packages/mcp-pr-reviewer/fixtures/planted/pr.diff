@@ -1,0 +1,26 @@
+diff --git a/apps/web/src/features/share/ShareCard.tsx b/apps/web/src/features/share/ShareCard.tsx
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/apps/web/src/features/share/ShareCard.tsx
+@@ -0,0 +1,14 @@
++import firebase from 'firebase';
++
++const secretAccessKey = 'r2-plantedSecretValue-0123456789';
++
++export function ShareCard() {
++  const db = firebase.firestore();
++  return (
++    <article>
++      <button onClick={() => db.collection('shares').add({ secretAccessKey })}>
++        <svg viewBox="0 0 24 24" />
++      </button>
++    </article>
++  );
++}
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -10,1 +10,1 @@
+-  contents: read
++  contents: write

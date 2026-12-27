@@ -1,0 +1,12 @@
+{
+  "pages": [
+    {
+      "route": "/",
+      "snapshot": "- heading \"Home\" [level=1]"
+    },
+    {
+      "route": "/share",
+      "snapshot": "- heading \"Share\" [level=1]\n- button"
+    }
+  ]
+}
