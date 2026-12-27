@@ -1,0 +1,14 @@
+{
+  "pages": [
+    {
+      "route": "/",
+      "lcpMs": 640,
+      "inpMs": 32
+    },
+    {
+      "route": "/share",
+      "lcpMs": 910,
+      "inpMs": 344
+    }
+  ]
+}

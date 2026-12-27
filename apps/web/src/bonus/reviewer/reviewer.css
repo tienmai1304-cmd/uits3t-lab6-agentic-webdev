@@ -1,0 +1,13 @@
+.rev-steps { grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }
+.rev-scroll { overflow-x: auto; }
+.rev-scroll:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 2px; }
+.rev-table { width: 100%; border-collapse: collapse; text-align: left; background: var(--c-surface); }
+.rev-table--wide { min-width: 760px; }
+.rev-table th, .rev-table td { padding: var(--space-3) var(--space-4); border: 1px solid var(--c-line-soft); vertical-align: top; }
+.rev-table thead th { background: var(--c-muted); }
+.rev-table tbody th, .rev-check { white-space: nowrap; }
+.rev-table .mono { font-size: 0.8rem; overflow-wrap: anywhere; }
+.rev-problem { color: var(--c-danger); }
+.rev-tool h3 { margin: 0 0 var(--space-3); font-size: 1rem; overflow-wrap: anywhere; }
+.rev-tool p { margin: 0; }
+.rev-links { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-5); }

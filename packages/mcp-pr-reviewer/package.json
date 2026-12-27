@@ -8,6 +8,7 @@
     "collect": "tsx src/collect/collectCli.ts",
     "review": "tsx src/review/reviewCli.ts",
     "comment": "tsx src/review/commentCli.ts",
+    "record:demo": "tsx src/demo/recordCli.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

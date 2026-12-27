@@ -3,7 +3,7 @@ import ciYml from '../../../../.github/workflows/ci.yml?raw';
 import { CodeBlock } from '../components/CodeBlock';
 
 const GATES = [
-  { n: '01', name: 'Typecheck', cmd: 'npm run typecheck', what: 'tsc --noEmit in all 4 workspaces (strict, noUncheckedIndexedAccess)' },
+  { n: '01', name: 'Typecheck', cmd: 'npm run typecheck', what: 'tsc --noEmit in every workspace (strict, noUncheckedIndexedAccess)' },
   { n: '02', name: 'Lint', cmd: 'npm run lint', what: 'ESLint 9: typescript-eslint, react-hooks, jsx-a11y, forbidden legacy imports, no Heroku URLs' },
   { n: '03', name: 'Secret scan', cmd: 'npm run audit:secrets', what: 'Same scanner as MCP check_env_leaks, over the whole repo' },
   { n: '04', name: 'Vitest', cmd: 'npm test', what: 'Unit + integration: web (jsdom) and node (API, MCP server, agent)' },

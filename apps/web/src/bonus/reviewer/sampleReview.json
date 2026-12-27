@@ -1,0 +1,53 @@
+{
+  "title": "Automated review: 3 problems, 3 to look at",
+  "rows": [
+    {
+      "result": "Problem",
+      "check": "forbidden-code",
+      "where": "apps/web/src/features/share/ShareCard.tsx:1",
+      "details": "Firebase v8 namespaced SDK: import from firebase/app or firebase/auth"
+    },
+    {
+      "result": "Problem",
+      "check": "secret",
+      "where": "apps/web/src/features/share/ShareCard.tsx:3",
+      "details": "generic-secret-assignment: secret…9' (52 chars)"
+    },
+    {
+      "result": "Problem",
+      "check": "Accessibility",
+      "where": "/share",
+      "details": "button: Button has no accessible name: add visible text or aria-label. (WCAG 4.1.2)"
+    },
+    {
+      "result": "Look",
+      "check": "missing-tests",
+      "where": "apps/web",
+      "details": "14 new lines of source and no changed test"
+    },
+    {
+      "result": "Look",
+      "check": "sensitive-file",
+      "where": ".github/workflows/ci.yml",
+      "details": "Changes what CI runs and what it may do"
+    },
+    {
+      "result": "Look",
+      "check": "Web vitals",
+      "where": "/share",
+      "details": "LCP 910 ms, INP 344 ms (lab)"
+    },
+    {
+      "result": "OK",
+      "check": "Diff",
+      "where": "",
+      "details": "Files: 2. Lines: +15, -1. Findings: 4."
+    },
+    {
+      "result": "OK",
+      "check": "Web vitals",
+      "where": "",
+      "details": "Good pages: 1. Slowest: LCP 640 ms, INP 32 ms (lab)."
+    }
+  ]
+}

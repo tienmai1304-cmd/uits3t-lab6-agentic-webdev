@@ -1,6 +1,12 @@
 # UIT S3T Lab 6 — Agentic Web Dev
 
-One monorepo for every Lab 6 exercise. Each exercise is its own route in the web app, with its own atomic commit history (`git log --oneline --grep "(ex1.2)"`).
+One monorepo for all of Lab 6: 8 exercises, 3 homeworks, 4 bonuses and the mini project. Each part has its own page in the web app and its own atomic commits (`git log --oneline --grep "(ex1.2)"`).
+
+- **Live site:** <https://uits3t-lab6-agentic-webdev-web.netlify.app>. The API is on a free plan and sleeps when nobody uses it, so the first request can take a minute or fail once. Reload the page then.
+- **CI on `main`:** [CI quality gates](https://github.com/tienmai1304-cmd/uits3t-lab6-agentic-webdev/actions/workflows/ci.yml?query=branch%3Amain) · [PR review runs](https://github.com/tienmai1304-cmd/uits3t-lab6-agentic-webdev/actions/workflows/pr-review.yml)
+- **Where to look:** [AI failure audit](AI_FAILURE_AUDIT.md) · [rules for agents](AGENTS.md) · [architecture](docs/ARCHITECTURE.md) · [prompts per exercise](docs/prompts/00-README.md) · [deployment](docs/DEPLOY.md)
+- **What the live site has switched on:** [/api/health](https://uits3t-lab6-agentic-webdev-web.netlify.app/api/health). Moderation in Bonus A2 needs PostgreSQL, so it works there only if the answer has `"sql":"postgres"`. It always works [on your own machine](#run-locally-no-keys-needed), without keys, in memory.
+- **Homework 4, 5 and 6** of the handout are the reference contracts of Homework 1, 2 and 3 and are part of those.
 
 | Route | Exercise | Main code |
 | --- | --- | --- |
@@ -17,6 +23,7 @@ One monorepo for every Lab 6 exercise. Each exercise is its own route in the web
 | `/homework/2`, `/homework/3` | HW 2 MCP server and QA agent, HW 3 streak tracker | see the sections below |
 | `/bonus/1` | Bonus A1 optimistic UI, idempotency & offline queue | `apps/web/src/features/outbox`, `apps/web/src/bonus/idempotency`, `apps/api/src/posts` |
 | `/bonus/2` | Bonus A2 polyglot persistence: PostgreSQL, MongoDB & Redis | `apps/api/prisma`, `apps/api/src/moderation`, `apps/api/src/http/rateLimit.ts`, `apps/web/src/bonus/moderation` |
+| `/bonus/3` (explains it; the reviewer runs in CI) | Bonus A3 pull request reviewer over Streamable HTTP MCP | `packages/mcp-pr-reviewer`, `.github/workflows/pr-review.yml` |
 | `/bonus/4` | Bonus A4 security, magic bytes & INP hardening | `apps/web/src/bonus`, `apps/web/src/hooks/useBatchedStream.ts`, `apps/api/src/media` |
 | `/pulse/*` | Mini project: S3T Pulse | `apps/web/src/pulse`, `apps/api/src/pulse` |
 
@@ -101,7 +108,7 @@ Git Bash rewrites `/homework/1` arguments into Windows paths; use PowerShell/cmd
 | Observability | `@sentry/react` `browserTracingIntegration()`, `Sentry.ErrorBoundary`, web-vitals LCP/INP/CLS → `Sentry.setMeasurement`; no-op without `VITE_SENTRY_DSN` | `lib/observability.ts`, `components/AppErrorBoundary.tsx` |
 | CI | streak regression step, Vitest, Playwright + axe, Lighthouse CI (`lighthouserc.json`, accessibility ≥ 0.95 is an error), one `CI required checks` gate | `.github/workflows/ci.yml` |
 
-Local Lighthouse: `npm run lhci` (builds, serves `vite preview` on :4173, audits `/`, `/homework/1-3`, `/bonus/1`, `/bonus/2`, `/bonus/4` and the Pulse pages). Last local run (2026-12-25): accessibility and best practices 1.00 on all twelve pages, performance 0.99 to 1.00.
+Local Lighthouse: `npm run lhci` (builds, serves `vite preview` on :4173, audits `/`, `/homework/1-3`, `/bonus/1-4` and the Pulse pages). Last local run (2026-12-27): accessibility and best practices 1.00 on all thirteen pages, performance 0.99 to 1.00.
 
 ## Bonus A1 — Optimistic UI, idempotency & offline queue
 `/bonus/1` shows a post at once, keeps it on the device while there is no connection, and stores it exactly once (`git log --oneline --grep "(bonus1)"`).
@@ -146,7 +153,7 @@ Limits:
 - Each API process with the change stream on sends every event, so several instances send duplicates; browsers ignore them.
 
 ## Bonus A3 — Streamable HTTP MCP PR reviewer
-`packages/mcp-pr-reviewer` checks a pull request and writes one Markdown table (`git log --oneline --grep "(bonus3)"`).
+`packages/mcp-pr-reviewer` checks a pull request and writes one Markdown table; `/bonus/3` explains it with an example (`git log --oneline --grep "(bonus3)"`).
 
 | Concern | How | Code (`packages/mcp-pr-reviewer/src`) |
 | --- | --- | --- |
@@ -168,6 +175,8 @@ git diff --output=review-input/pr.diff origin/main...HEAD
 npm run review -w @lab6/mcp-pr-reviewer -- review-input review-input/review.md
 ```
 Without `GEMINI_API_KEY` in the environment the table has only the results of the rules.
+
+The example on `/bonus/3` is real output for the made-up pull request in `packages/mcp-pr-reviewer/fixtures/planted`. `npm run record:demo -w @lab6/mcp-pr-reviewer` writes it again, and a test fails when it is out of date.
 
 Limits: LCP and INP come from one lab run on a fast connection. The rules look at single lines, so they cannot judge logic; that is what the human review is for.
 
@@ -225,7 +234,7 @@ npm run snapshot -w @lab6/qa-agent -- http://localhost:5173/exercises/0-2   # Pl
 ```
 
 ## Governance
-- `AGENTS.md` (+ scoped copies in `apps/api`, `packages/mcp-audit-server`) — rules for AI coding agents
+- `AGENTS.md` (+ scoped copies in `apps/api`, `packages/mcp-audit-server`, `packages/mcp-pr-reviewer`) — rules for AI coding agents
 - `AI_FAILURE_AUDIT.md` — logged AI failures with root cause and fix commits
 - `docs/prompts/` — the per-exercise prompts used to drive the AI agent
 
