@@ -39,6 +39,13 @@ export const BONUSES: readonly BonusMeta[] = [
     load: () => import('../bonus/Bonus2Polyglot'),
   }),
   defineBonus({
+    slug: '3',
+    code: 'Bonus A3',
+    title: 'Pull request reviewer over Streamable HTTP MCP',
+    summary: 'Every pull request gets one table with risky changes, accessibility and web vitals. It runs in GitHub Actions and can only advise.',
+    load: () => import('../bonus/Bonus3Reviewer'),
+  }),
+  defineBonus({
     slug: '4',
     code: 'Bonus A4',
     title: 'Security, magic bytes & INP hardening',
