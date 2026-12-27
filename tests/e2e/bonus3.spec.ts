@@ -10,7 +10,7 @@ test('/bonus/3 is linked from home, sits between A2 and A4, and shows the exampl
   await expect(pager.getByRole('link', { name: 'Bonus A4 →' })).toHaveAttribute('href', '/bonus/4');
 });
 
-test('on a 360 px screen the page does not scroll sideways, the tables do', async ({ page }) => {
+test('on a 360 px screen the page does not scroll sideways, the wide table does', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/bonus/3');
   await expect(page.getByRole('table').first()).toBeVisible();

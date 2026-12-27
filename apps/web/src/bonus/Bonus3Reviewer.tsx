@@ -39,7 +39,7 @@ export default function Bonus3Reviewer() {
           </h2>
           <p>The reviewer runs in GitHub Actions, not on this website. This page explains it and shows an example.</p>
         </div>
-        <ol className="flow">
+        <ol className="flow rev-steps">
           {STEPS.map((s, i) => (
             <li key={s.n} className={`flow-step${i === 1 ? ' flow-step--dark' : ''}`}>
               <span className="flow-n mono">{s.n}</span>
@@ -64,9 +64,9 @@ export default function Bonus3Reviewer() {
           </h2>
           <p>Real output of the reviewer for a made-up pull request with planted mistakes, without a model.</p>
         </div>
+        <h3 id="rev-caption">{SAMPLE_REVIEW.title}</h3>
         <div className="rev-scroll" role="region" aria-labelledby="rev-caption" tabIndex={0}>
-          <table className="rev-table">
-            <caption id="rev-caption">{SAMPLE_REVIEW.title}</caption>
+          <table className="rev-table rev-table--wide" aria-labelledby="rev-caption">
             <thead>
               <tr>
                 <th scope="col">Result</th>
@@ -81,7 +81,7 @@ export default function Bonus3Reviewer() {
                   <th scope="row" className={r.result === 'Problem' ? 'rev-problem' : undefined}>
                     {r.result}
                   </th>
-                  <td>{r.check}</td>
+                  <td className="rev-check">{r.check}</td>
                   <td className="mono">{r.where || 'whole pull request'}</td>
                   <td>{r.details}</td>
                 </tr>
@@ -115,24 +115,22 @@ export default function Bonus3Reviewer() {
           </h2>
           <p>The server is stateless, has one address, POST /mcp, and listens on 127.0.0.1 only.</p>
         </div>
-        <div className="rev-scroll" role="region" aria-labelledby="rev-guards" tabIndex={0}>
-          <table className="rev-table" aria-labelledby="rev-guards">
-            <thead>
-              <tr>
-                <th scope="col">Request</th>
-                <th scope="col">Answer</th>
+        <table className="rev-table" aria-labelledby="rev-guards">
+          <thead>
+            <tr>
+              <th scope="col">Request</th>
+              <th scope="col">Answer</th>
+            </tr>
+          </thead>
+          <tbody>
+            {GUARDS.map((g) => (
+              <tr key={g.sent}>
+                <td>{g.sent}</td>
+                <td>{g.answer}</td>
               </tr>
-            </thead>
-            <tbody>
-              {GUARDS.map((g) => (
-                <tr key={g.sent}>
-                  <td>{g.sent}</td>
-                  <td>{g.answer}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
       </section>
     </>
   );
